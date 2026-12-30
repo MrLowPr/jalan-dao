@@ -83,35 +83,43 @@ foto 10-setelah-tribulasi
 perintah '/kultivasi info'
 foto 11-info
 
-# bangun tiap struktur di dunia datar (permukaan rumput di y=-61) lalu foto dari udara
+# bangun tiap struktur di dunia datar (permukaan rumput di y=-61) lalu foto dari udara.
+# Pemain harus dipindah dekat dulu: area yang belum dimuat tidak bisa diisi.
 perintah '/gamemode spectator'
-perintah '/place template jalandao:paviliun 100 -61 0'
-perintah '/place template jalandao:altar_urat 140 -61 0'
-perintah '/place template jalandao:makam_kuno 180 -69 0'
-perintah '/place template jalandao:sekte 220 -61 0'
-tombol F1 1
-lihat() { tombol F1 1; perintah "$1"; tombol F1 6; foto "$2"; }
+perintah '/gamerule doDaylightCycle false'
+perintah '/time set noon'
+perintah '/effect give @s minecraft:night_vision infinite 0 true'
+lihat() { perintah "$1"; tombol F1 6; foto "$2"; tombol F1 1; }
+taruh() { perintah "/tp @s $1 -40 $2"; sleep 8; perintah "/place template jalandao:$3 $1 -61 $2"; }
+
+taruh 100 0 paviliun
 lihat '/tp @s 105 -52 -9 0 28' 12-paviliun
+taruh 140 0 altar_urat
 lihat '/tp @s 146 -50 -10 0 32' 13-altar
-lihat '/tp @s 186 -53 -12 0 24' 14-makam
-lihat '/tp @s 236 -38 -24 0 30' 15-sekte
-lihat '/tp @s 236 -52 8 0 18' 16-sekte-aula
-tombol F1 1
+# dunia datar terlalu dangkal untuk mengubur makam, jadi ditaruh di atas tanah
+taruh 180 0 makam_kuno
+lihat '/tp @s 196 -46 -10 35 24' 14-makam
+lihat '/tp @s 186 -60 10.5 0 8' 15-makam-dalam
+taruh 220 0 sekte
+lihat '/tp @s 236 -38 -24 0 30' 16-sekte
+lihat '/tp @s 236.5 -57 13 0 8' 17-sekte-aula
 
-# makam: lihat ruang bawah tanahnya
-lihat '/tp @s 186 -66 10 0 10' 17-makam-dalam
-
-# bersila di altar: harus muncul bonus aura
-perintah '/gamemode survival'
+# bersila di altar (matras + urat spirit): harus muncul bonus aura
 perintah '/tp @s 146.5 -59.8 4.5 0 10'
+sleep 6
+perintah '/gamemode survival'
 sleep 3
 tombol m 8
 foto 18-bersila-di-altar
 tombol m 3
 
 # pastikan struktur jigsaw-nya sendiri sah
+perintah '/gamemode spectator'
+perintah '/tp @s 120 -30 80'
+sleep 8
 perintah '/place structure jalandao:paviliun 100 -60 80'
-perintah '/place structure jalandao:sekte 220 -60 80'
+perintah '/place structure jalandao:altar_urat 130 -60 80'
+foto 19-place-structure
 
 gagal=0
 pgrep -f 'forgeclientuserdev' > /dev/null || { echo 'Client mati saat diuji'; gagal=1; }
