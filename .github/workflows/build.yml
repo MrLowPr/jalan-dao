@@ -56,6 +56,23 @@ jobs:
             shots/
             client.log
             server.log
+      - name: Simpan screenshot ke cabang screenshot-uji
+        if: always() && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls shots/*.png >/dev/null 2>&1 || exit 0
+          url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}"
+          dir="$RUNNER_TEMP/foto"
+          git clone --depth 1 --branch screenshot-uji "$url" "$dir" || { git init -q -b screenshot-uji "$dir"; git -C "$dir" remote add origin "$url"; }
+          cp shots/*.png "$dir"/
+          cd "$dir"
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add .
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Screenshot uji ${GITHUB_SHA::7}"
+          git push -q origin screenshot-uji
 
   rilis:
     needs: [build, uji-client]
