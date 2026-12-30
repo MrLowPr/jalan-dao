@@ -15,6 +15,7 @@ EOF
 echo '[{"uuid":"380df991-f603-344c-a090-369bad2a924a","name":"Dev","level":4,"bypassesPlayerLimit":false}]' > run/ops.json
 cat > run/client/options.txt <<'EOF'
 onboardAccessibility:false
+lang:id_id
 skipMultiplayerWarning:true
 joinedFirstServer:true
 pauseOnLostFocus:false
@@ -62,7 +63,9 @@ xdotool mousedown 3; sleep 0.6; xdotool mouseup 3; sleep 2
 xdotool keydown space; sleep 2; xdotool keyup space; sleep 2
 foto 05-terbang
 tombol F5 6
-foto 06-terbang-kamera-lain
+foto 06-terbang-belakang
+tombol F5 6
+foto 07-terbang-depan
 
 gagal=0
 pgrep -f 'forgeclientuserdev' > /dev/null || { echo 'Client mati saat diuji'; gagal=1; }

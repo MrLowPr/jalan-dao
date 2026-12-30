@@ -31,6 +31,12 @@ public final class SwordFlight {
         } else {
             if (data.meditating) Cultivation.stopMeditation(player, data, "message.jalandao.meditate_stop");
             data.swordFlight = true;
+            // Client mematikan mode terbang begitu menyentuh tanah, jadi angkat sedikit dulu.
+            // Posisi harus dikirim sebelum kemampuan terbang.
+            if (player.onGround() && player.level().noCollision(player, player.getBoundingBox().move(0, 0.6, 0))) {
+                player.teleportTo(player.getX(), player.getY() + 0.6, player.getZ());
+            }
+            player.fallDistance = 0;
             player.getAbilities().mayfly = true;
             player.getAbilities().flying = true;
             player.onUpdateAbilities();
