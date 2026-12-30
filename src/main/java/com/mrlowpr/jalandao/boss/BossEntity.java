@@ -332,9 +332,9 @@ public abstract class BossEntity extends Monster {
             // tidak ada bos yang tumbang dalam satu-dua pukulan
             amount = Math.min(amount, getMaxHealth() * MAX_HIT_FRACTION);
         }
-        boolean hit = super.hurt(source, amount);
-        if (hit && source.getEntity() instanceof ServerPlayer player) participants.add(player.getUUID());
-        return hit;
+        // dicatat SEBELUM super.hurt: pukulan terakhir memanggil die() dari dalamnya
+        if (source.getEntity() instanceof ServerPlayer player) participants.add(player.getUUID());
+        return super.hurt(source, amount);
     }
 
     @Override

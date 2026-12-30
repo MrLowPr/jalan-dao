@@ -182,4 +182,6 @@ pgrep -f 'forgeclientuserdev' > /dev/null || { echo 'Client mati saat diuji'; ga
 grep -E 'Mixin apply failed|InvalidInjectionException|MixinApplyError|Reported exception|#@!@#' client.log && gagal=1
 grep -E 'at com\.mrlowpr' client.log server.log && gagal=1
 grep -E 'Dev lost connection' server.log && gagal=1
+# ketiga bos harus memberi hadiah, termasuk saat pukulan pertama pemain langsung mematikan
+grep -q 'Tanda Dao: 3 / 3' client.log || { echo 'Hadiah bos tidak lengkap'; grep -E 'Tanda Dao' client.log; gagal=1; }
 exit $gagal
