@@ -2,6 +2,12 @@ package com.mrlowpr.jalandao.registry;
 
 import com.mrlowpr.jalandao.JalanDao;
 import com.mrlowpr.jalandao.block.MeditationMatBlock;
+import com.mrlowpr.jalandao.boss.BossKind;
+import com.mrlowpr.jalandao.boss.BossSealBlock;
+import com.mrlowpr.jalandao.boss.TalismanItem;
+import com.mrlowpr.jalandao.cultivation.Techniques;
+import com.mrlowpr.jalandao.item.ArtifactSwordItem;
+import com.mrlowpr.jalandao.item.BloodPearlItem;
 import com.mrlowpr.jalandao.block.SpiritGrassBlock;
 import com.mrlowpr.jalandao.item.DaoScrollItem;
 import com.mrlowpr.jalandao.item.FlyingSwordItem;
@@ -56,6 +62,18 @@ public final class ModContent {
     public static final RegistryObject<Item> FLYING_SWORD = ITEMS.register("flying_sword", () -> new FlyingSwordItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
     public static final RegistryObject<Item> DAO_SCROLL = ITEMS.register("dao_scroll", () -> new DaoScrollItem(new Item.Properties().stacksTo(1)));
 
+    public static final RegistryObject<Block> SEAL_TIGER = seal("seal_tiger", BossKind.TIGER);
+    public static final RegistryObject<Block> SEAL_REMNANT = seal("seal_remnant", BossKind.REMNANT);
+    public static final RegistryObject<Block> SEAL_DEMON = seal("seal_demon", BossKind.DEMON);
+
+    public static final RegistryObject<Item> TALISMAN_TIGER = ITEMS.register("talisman_tiger", () -> new TalismanItem(BossKind.TIGER, new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
+    public static final RegistryObject<Item> TALISMAN_REMNANT = ITEMS.register("talisman_remnant", () -> new TalismanItem(BossKind.REMNANT, new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> TALISMAN_DEMON = ITEMS.register("talisman_demon", () -> new TalismanItem(BossKind.DEMON, new Item.Properties().stacksTo(16).rarity(Rarity.EPIC)));
+
+    public static final RegistryObject<Item> JADE_CLAW = ITEMS.register("jade_claw", () -> new ArtifactSwordItem(Techniques.Artifact.CLAW, 3, -2.0f, new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> SOUL_SWORD = ITEMS.register("soul_sword", () -> new ArtifactSwordItem(Techniques.Artifact.SOUL, 4, -2.4f, new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> BLOOD_PEARL = ITEMS.register("blood_pearl", () -> new BloodPearlItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+
     static {
         TABS.register("main", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.jalandao"))
@@ -70,6 +88,12 @@ public final class ModContent {
         RegistryObject<Block> block = BLOCKS.register(name, supplier);
         ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
         return block;
+    }
+
+    private static RegistryObject<Block> seal(String name, BossKind kind) {
+        // tidak bisa dihancurkan di mode bertahan hidup, supaya bos bisa dilawan lagi
+        return block(name, () -> new BossSealBlock(kind, BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE)
+                .strength(-1.0f, 3600000.0f).noLootTable().sound(SoundType.STONE).lightLevel(s -> 7)));
     }
 
     public static void register(IEventBus bus) {

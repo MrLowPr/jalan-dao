@@ -1,5 +1,6 @@
 package com.mrlowpr.jalandao.client;
 
+import com.mrlowpr.jalandao.boss.BossKind;
 import com.mrlowpr.jalandao.cultivation.Cultivation;
 import com.mrlowpr.jalandao.cultivation.CultivationData;
 import com.mrlowpr.jalandao.cultivation.Technique;
@@ -13,7 +14,7 @@ import net.minecraft.network.chat.MutableComponent;
 /** Panel status sekaligus panduan singkat. */
 public class CultivationScreen extends Screen {
     private static final int W = 300;
-    private static final int H = 216;
+    private static final int H = 236;
     private boolean guide;
 
     public CultivationScreen() {
@@ -46,7 +47,7 @@ public class CultivationScreen extends Screen {
         g.drawCenteredString(font, title, width / 2, y + 7, 0xFFFFD866);
         int line = y + 22;
         if (guide) {
-            for (int i = 1; i <= 7; i++) {
+            for (int i = 1; i <= 8; i++) {
                 var lines = font.split(Component.translatable("guide.jalandao." + i), W - 16);
                 for (var text : lines) {
                     g.drawString(font, text, x + 8, line, 0xFFD8D8E0);
@@ -65,6 +66,8 @@ public class CultivationScreen extends Screen {
             line = row(g, x, line, "screen.jalandao.chance", data.isMajorStep() && data.realm.tribulationStrikes() > 0
                     ? Component.translatable("screen.jalandao.tribulation", percent, data.realm.tribulationStrikes())
                     : Component.literal(percent));
+            line = row(g, x, line, "screen.jalandao.marks",
+                    Component.literal(data.markCount() + " / " + BossKind.values().length));
             line += 6;
             g.drawString(font, Component.translatable("screen.jalandao.techniques"), x + 8, line, 0xFFFFD866);
             line += 12;

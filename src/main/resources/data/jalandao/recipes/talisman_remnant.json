@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SOS",
+    "BPB",
+    "SOS"
+  ],
+  "key": {
+    "S": {
+      "item": "jalandao:spirit_stone"
+    },
+    "B": {
+      "item": "jalandao:beast_core"
+    },
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "O": {
+      "item": "minecraft:bone"
+    }
+  },
+  "result": {
+    "item": "jalandao:talisman_remnant",
+    "count": 1
+  }
+}

@@ -200,6 +200,7 @@ def altar():
     for x, z in ((4, 4), (8, 4), (4, 8), (8, 8)):
         b.set(x, 1, z, "amethyst_cluster", facing="up", waterlogged=False)
     b.chest(6, 1, 9, "altar")
+    b.set(6, 1, 3, "jalandao:seal_tiger", dormant=False)
     b.save("altar_urat")
 
 
@@ -248,6 +249,7 @@ def makam():
     b.spawner(3, 1, 17, "skeleton")
     b.spawner(9, 1, 13, "zombie")
     b.chest(6, 1, 19, "makam")
+    b.set(6, 1, 12, "jalandao:seal_remnant", dormant=False)
     b.chest(2, 1, 19, "makam_kecil")
     b.chest(10, 1, 19, "makam_kecil")
     for x, y, z in ((2, 5, 10), (10, 5, 10), (2, 5, 19), (10, 5, 19), (6, 5, 12), (4, 4, 19), (10, 4, 16)):
@@ -340,6 +342,7 @@ def sekte():
         b.set(x, 1, z, "stone_brick_wall", up=True, north="none", south="none", east="none", west="none",
               waterlogged=False)
         b.lantern(x, 2, z)
+    b.set(16, 1, 11, "jalandao:seal_demon", dormant=False)
     b.save("sekte")
 
 

@@ -2,6 +2,7 @@ package com.mrlowpr.jalandao;
 
 import com.mrlowpr.jalandao.network.Net;
 import com.mrlowpr.jalandao.registry.ModContent;
+import com.mrlowpr.jalandao.registry.ModEntities;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
@@ -14,6 +15,7 @@ public class JalanDao {
     public JalanDao() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         ModContent.register(bus);
+        ModEntities.register(bus);
         Net.register();
     }
 

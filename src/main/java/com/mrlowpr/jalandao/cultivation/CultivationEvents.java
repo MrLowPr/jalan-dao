@@ -2,16 +2,20 @@ package com.mrlowpr.jalandao.cultivation;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mrlowpr.jalandao.JalanDao;
+import com.mrlowpr.jalandao.boss.BossKind;
+import com.mrlowpr.jalandao.boss.BossSummoning;
 import com.mrlowpr.jalandao.network.Net;
 import com.mrlowpr.jalandao.registry.ModContent;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
@@ -156,6 +160,15 @@ public final class CultivationEvents {
                     .then(Commands.argument("lapis", IntegerArgumentType.integer(1, r.stages()))
                             .executes(c -> setRealm(c.getSource().getPlayerOrException(), r, IntegerArgumentType.getInteger(c, "lapis") - 1))));
         }
+        var boss = Commands.literal("bos").requires(s -> s.hasPermission(2));
+        for (BossKind kind : BossKind.values()) {
+            boss.then(Commands.literal(kind.id).executes(c -> {
+                ServerPlayer player = c.getSource().getPlayerOrException();
+                Vec3 look = player.getLookAngle().multiply(1, 0, 1).normalize();
+                BlockPos at = BlockPos.containing(player.position().add(look.scale(6)));
+                return BossSummoning.summon(player.serverLevel(), at, kind, null, player) ? 1 : 0;
+            }));
+        }
         event.getDispatcher().register(Commands.literal("kultivasi")
                 .then(Commands.literal("info").executes(c -> {
                     ServerPlayer player = c.getSource().getPlayerOrException();
@@ -163,6 +176,8 @@ public final class CultivationEvents {
                     player.sendSystemMessage(Component.translatable("message.jalandao.info",
                             Cultivation.rootName(data.root), Cultivation.realmName(data.realm, data.stage),
                             (int) data.progress, data.needed(), (int) data.qi, data.maxQi()));
+                    player.sendSystemMessage(Component.translatable("message.jalandao.info_marks",
+                            data.markCount(), BossKind.values().length));
                     return 1;
                 }))
                 .then(Commands.literal("isi").requires(s -> s.hasPermission(2)).executes(c -> {
@@ -180,7 +195,8 @@ public final class CultivationEvents {
                     Cultivation.commit(player, data);
                     return 1;
                 }))
-                .then(realm));
+                .then(realm)
+                .then(boss));
     }
 
     private static int setRealm(ServerPlayer player, Realm realm, int stage) {

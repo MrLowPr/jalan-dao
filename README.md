@@ -33,9 +33,29 @@ Muncul di chunk yang baru dibuat di Overworld.
 
 Bersila dalam 5 blok dari **Inti Urat Spirit** melipatgandakan kultivasi (bisa digabung dengan matras).
 
+## Bos
+| Bos | Tempat | Ranah | Jurus | Pusaka |
+|---|---|---|---|---|
+| Harimau Giok Penjaga | Altar Urat Spirit | Pengumpulan Qi | Terkaman, Auman, Duri Giok | Cakar Giok |
+| Arwah Kultivator Kuno | Makam Kuno | Pembangunan Fondasi | Tebasan, Langkah Bayangan, Pelayan Makam, Hujan Pedang | Pedang Arwah Kuno |
+| Penatua Iblis Darah | Halaman Sekte | Inti Emas | Telapak Darah, Hentakan, Penyerapan Darah, Petir Iblis | Mutiara Darah |
+
+- **Memanggil:** klik kanan segel di struktur dua kali, atau pakai jimat pemanggil (bisa dibuat) di mana saja. Segel pulih setelah satu hari game. Tidak bisa di Peaceful.
+- **Tiga fase:** jurus baru terbuka saat nyawa bos tinggal 2/3 dan 1/3.
+- **Peringatan:** lingkaran atau garis merah menandai tempat jurus akan jatuh.
+- **Tekanan ranah:** kalau ranahmu di bawah ranah bos, damage-mu berkurang. Satu pukulan paling banyak 15% nyawa bos.
+- **Hadiah:** jarahan, kultivasi, tambahan peluang terobosan. Kemenangan pertama memberi **Tanda Dao** permanen (+5% peluang, +2 hati).
+- Ditinggalkan lebih dari 30 detik, bos menghilang dan segelnya terbuka lagi.
+- Perintah uji (cheats): `/kultivasi bos jade_tiger`, `tomb_remnant`, atau `blood_elder`.
+
+Di dunia lama, struktur yang sudah terbentuk tidak punya segel. Jelajahi chunk baru atau pakai jimat.
+
 ## Resep
 | Hasil | Bahan |
 |---|---|
+| Jimat Harimau | kertas + 2 Batu Spirit + 2 Inti Binatang |
+| Jimat Arwah | kertas + 4 Batu Spirit + 2 Inti Binatang + 2 tulang |
+| Jimat Iblis | kertas + 4 Inti Binatang + 4 blok redstone |
 | 2 Pil Pengumpul Qi | 2 Rumput Spirit + 1 Batu Spirit |
 | Pil Pembangun Fondasi | 4 Rumput Spirit + 2 Batu Spirit + 1 Inti Binatang + 1 emas batangan |
 | Pil Inti Emas | 3 Inti Binatang + Pil Fondasi + blaze powder + diamond |

@@ -2,8 +2,10 @@ package com.mrlowpr.jalandao.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mrlowpr.jalandao.JalanDao;
+import com.mrlowpr.jalandao.registry.ModEntities;
 import net.minecraft.client.KeyMapping;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -32,6 +34,22 @@ public final class ClientSetup {
         event.register(CAST);
         event.register(CYCLE);
         event.register(PANEL);
+    }
+
+    @SubscribeEvent
+    public static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(BossModels.TIGER, BossModels::tiger);
+        event.registerLayerDefinition(BossModels.REMNANT, BossModels::remnant);
+        event.registerLayerDefinition(BossModels.ELDER, BossModels::elder);
+    }
+
+    @SubscribeEvent
+    public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModEntities.JADE_TIGER.get(), BossRenderers.Tiger::new);
+        event.registerEntityRenderer(ModEntities.TOMB_REMNANT.get(),
+                context -> new BossRenderers.Robed<>(context, BossModels.REMNANT, "tomb_remnant", 1.05f));
+        event.registerEntityRenderer(ModEntities.BLOOD_ELDER.get(),
+                context -> new BossRenderers.Robed<>(context, BossModels.ELDER, "blood_elder", 1.35f));
     }
 
     @SubscribeEvent

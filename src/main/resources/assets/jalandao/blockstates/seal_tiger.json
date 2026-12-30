@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "dormant=false": {
+      "model": "jalandao:block/seal_tiger"
+    },
+    "dormant=true": {
+      "model": "jalandao:block/seal_tiger_dormant"
+    }
+  }
+}

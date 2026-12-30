@@ -27,6 +27,9 @@ public class CultivationData {
     public boolean meditating;
     public boolean swordFlight;
     public int tribulationLeft;
+    /** Tanda Dao: satu bit untuk tiap bos yang pernah dikalahkan. */
+    public int bossMarks;
+    public static final double MARK_BONUS = 0.05;
 
     public static CultivationData get(Player player) {
         CompoundTag persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
@@ -56,6 +59,7 @@ public class CultivationData {
         tag.putBoolean("meditating", meditating);
         tag.putBoolean("swordFlight", swordFlight);
         tag.putInt("tribulationLeft", tribulationLeft);
+        tag.putInt("bossMarks", bossMarks);
         return tag;
     }
 
@@ -76,6 +80,7 @@ public class CultivationData {
         meditating = tag.getBoolean("meditating");
         swordFlight = tag.getBoolean("swordFlight");
         tribulationLeft = tag.getInt("tribulationLeft");
+        bossMarks = tag.getInt("bossMarks");
     }
 
     public int needed() {
@@ -115,8 +120,13 @@ public class CultivationData {
         };
     }
 
+    public int markCount() {
+        return Integer.bitCount(bossMarks);
+    }
+
     public double successChance() {
-        double chance = baseChance() + root.breakthroughBonus() + insight + (isMajorStep() ? pillBonus : 0);
+        double chance = baseChance() + root.breakthroughBonus() + insight + (isMajorStep() ? pillBonus : 0)
+                + markCount() * MARK_BONUS;
         return Math.min(1.0, chance);
     }
 

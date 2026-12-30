@@ -121,6 +121,62 @@ perintah '/place structure jalandao:paviliun 100 -60 80'
 perintah '/place structure jalandao:altar_urat 130 -60 80'
 foto 19-place-structure
 
+# ---------- bos ----------
+perintah '/gamemode creative'
+perintah '/difficulty easy'
+perintah '/gamerule doMobSpawning false'
+perintah '/kill @e[type=!player]'
+perintah '/kultivasi ranah core 3'
+klik_kanan() { xdotool mousedown 3; sleep 0.3; xdotool mouseup 3; sleep "${1:-2}"; }
+# segel(x z): berdiri dua blok di barat segel, menghadap timur ke bawah, klik dua kali
+buka_segel() { perintah "/tp @s $1 -60 $2 -90 29"; sleep 6; klik_kanan 2; foto "$3-segel"; klik_kanan 5; }
+
+buka_segel 144.5 3.5 20
+perintah '/tp @s 141.5 -60 0.5 -59 8'
+sleep 3; foto 21-harimau
+perintah '/kill @e[type=jalandao:jade_tiger]'
+
+buka_segel 184.5 12.5 22
+perintah '/tp @s 184.5 -60 14.8 -135 5'
+sleep 3; foto 23-arwah
+perintah '/kill @e[type=jalandao:tomb_remnant]'
+
+buka_segel 234.5 11.5 24
+perintah '/tp @s 236.5 -59.8 5.5 0 -5'
+sleep 3; foto 25-iblis
+perintah '/kill @e[type=jalandao:blood_elder]'
+perintah '/kill @e[type=item]'
+
+# bertarung sungguhan di lapangan: pemain dibuat tahan agar jurus bisa difoto
+perintah '/tp @s 60 -60 40 0 10'
+sleep 6
+perintah '/gamemode survival'
+perintah '/effect give @s minecraft:resistance 900 4 true'
+perintah '/clear'
+for bos in jade_tiger:30 tomb_remnant:32 blood_elder:34; do
+  nama=${bos%:*}; n=${bos#*:}
+  perintah '/tp @s 60 -60 40 0 10'
+  sleep 2
+  perintah "/kultivasi bos $nama"
+  foto "$n-$nama-serang-a"
+  sleep 1; foto "$n-$nama-serang-b"
+  sleep 2; foto "$n-$nama-serang-c"
+  # turunkan ke fase 3 lalu selesaikan dengan damage milik pemain supaya hadiahnya keluar
+  perintah "/data merge entity @e[type=jalandao:$nama,limit=1] {Health:40f}"
+  sleep 4; foto "$((n+1))-$nama-fase3"
+  sleep 3
+  perintah "/damage @e[type=jalandao:$nama,limit=1] 1000 minecraft:player_attack by @s"
+  sleep 2
+  perintah "/damage @e[type=jalandao:$nama,limit=1] 1000 minecraft:player_attack by @s"
+  sleep 3; foto "$((n+1))-$nama-hadiah"
+  perintah '/kill @e[type=!player]'
+done
+tombol g 4
+foto 36-panel-tanda
+tombol Escape 2
+perintah '/kultivasi info'
+foto 37-info-tanda
+
 gagal=0
 pgrep -f 'forgeclientuserdev' > /dev/null || { echo 'Client mati saat diuji'; gagal=1; }
 grep -E 'Mixin apply failed|InvalidInjectionException|MixinApplyError|Reported exception|#@!@#' client.log && gagal=1

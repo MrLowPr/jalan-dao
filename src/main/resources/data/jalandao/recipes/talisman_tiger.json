@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "BPB",
+    " S "
+  ],
+  "key": {
+    "S": {
+      "item": "jalandao:spirit_stone"
+    },
+    "B": {
+      "item": "jalandao:beast_core"
+    },
+    "P": {
+      "item": "minecraft:paper"
+    }
+  },
+  "result": {
+    "item": "jalandao:talisman_tiger",
+    "count": 1
+  }
+}

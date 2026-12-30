@@ -67,6 +67,58 @@ public final class Techniques {
         Cultivation.commit(player, data);
     }
 
+    /** Jurus yang melekat pada pusaka hasil mengalahkan bos. */
+    public enum Artifact {
+        CLAW(20, 100), SOUL(30, 60), PEARL(60, 200);
+
+        public final int cost;
+        public final int cooldown;
+
+        Artifact(int cost, int cooldown) {
+            this.cost = cost;
+            this.cooldown = cooldown;
+        }
+    }
+
+    public static boolean useArtifact(ServerPlayer player, Artifact artifact) {
+        CultivationData data = CultivationData.get(player);
+        boolean free = player.getAbilities().instabuild;
+        if (!free && data.qi < artifact.cost) {
+            player.displayClientMessage(Component.translatable("message.jalandao.no_qi").withStyle(ChatFormatting.RED), true);
+            return false;
+        }
+        if (!free) data.addQi(-artifact.cost);
+        ServerLevel level = (ServerLevel) player.level();
+        float power = (float) (4 + data.realm.power(data.stage) * 4);
+        switch (artifact) {
+            case CLAW -> {
+                Vec3 look = player.getLookAngle();
+                beam(player, 7, 1.2, ParticleTypes.SWEEP_ATTACK, target -> hit(player, target, power + 3));
+                player.setDeltaMovement(look.x * 1.6, Math.max(0.2, look.y), look.z * 1.6);
+                player.hurtMarked = true;
+                player.fallDistance = 0;
+                Cultivation.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 1.4f);
+            }
+            case SOUL -> {
+                beam(player, 16, 0.8, ParticleTypes.SOUL_FIRE_FLAME, target -> hit(player, target, power * 1.3f + 4));
+                Cultivation.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.6f);
+            }
+            case PEARL -> {
+                float healed = 0;
+                for (LivingEntity target : around(player, 6)) {
+                    hit(player, target, power);
+                    healed += power * 0.3f;
+                    level.sendParticles(ParticleTypes.DAMAGE_INDICATOR, target.getX(), target.getY(0.5), target.getZ(), 12, 0.3, 0.4, 0.3, 0.1);
+                }
+                if (healed > 0) player.heal(Math.min(healed, player.getMaxHealth() * 0.4f));
+                ring(level, player, 4, ParticleTypes.CRIMSON_SPORE);
+                Cultivation.sound(player, SoundEvents.AMETHYST_BLOCK_CHIME, 0.5f);
+            }
+        }
+        Cultivation.commit(player, data);
+        return true;
+    }
+
     private static void perform(ServerPlayer player, CultivationData data, Technique technique) {
         ServerLevel level = (ServerLevel) player.level();
         float power = (float) (4 + data.realm.power(data.stage) * 4);

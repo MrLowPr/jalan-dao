@@ -71,7 +71,7 @@ public final class Cultivation {
 
     public static void applyAttributes(ServerPlayer player, CultivationData data) {
         double p = data.realm.power(data.stage);
-        set(player, Attributes.MAX_HEALTH, HEALTH, p * 8, AttributeModifier.Operation.ADDITION);
+        set(player, Attributes.MAX_HEALTH, HEALTH, p * 8 + data.markCount() * 4, AttributeModifier.Operation.ADDITION);
         set(player, Attributes.ATTACK_DAMAGE, DAMAGE, p * 2, AttributeModifier.Operation.ADDITION);
         set(player, Attributes.MOVEMENT_SPEED, SPEED, p * 0.07, AttributeModifier.Operation.MULTIPLY_TOTAL);
         set(player, Attributes.ARMOR, ARMOR, p * 1.5, AttributeModifier.Operation.ADDITION);
