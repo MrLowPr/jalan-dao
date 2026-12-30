@@ -85,7 +85,8 @@ public class JalanDaoTests {
 
     @GameTest(template = "empty")
     public static void attributesScale(GameTestHelper helper) {
-        var player = helper.makeMockServerPlayerInLevel();
+        // FakePlayer: atribut lengkap tanpa koneksi jaringan
+        var player = net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(helper.getLevel());
         float before = player.getMaxHealth();
         CultivationData data = new CultivationData();
         data.realm = Realm.CORE;
@@ -94,7 +95,6 @@ public class JalanDaoTests {
         data.realm = Realm.MORTAL;
         Cultivation.applyAttributes(player, data);
         helper.assertTrue(player.getMaxHealth() == before, "bonus harus hilang saat kembali fana");
-        player.getServer().getPlayerList().remove(player);
         helper.succeed();
     }
 

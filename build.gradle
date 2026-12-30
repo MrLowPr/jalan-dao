@@ -16,7 +16,11 @@ minecraft {
             workingDirectory project.file('run')
             mods { jalandao { source sourceSets.main } }
         }
-        client {}
+        client {
+            workingDirectory project.file('run/client')
+            // dipakai uji otomatis: langsung masuk ke server lokal
+            if (System.getenv('JALANDAO_SERVER')) args '--quickPlayMultiplayer', System.getenv('JALANDAO_SERVER')
+        }
         server { args '--nogui' }
         gameTestServer {
             property 'forge.enabledGameTestNamespaces', 'jalandao'
