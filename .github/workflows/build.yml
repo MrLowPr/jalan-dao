@@ -21,6 +21,12 @@ jobs:
           gradle-version: '8.8'
       - name: Build jar
         run: gradle build --stacktrace
+      - name: Periksa jar rilis (mixin untuk game asli)
+        run: |
+          jar=$(ls build/libs/*.jar)
+          unzip -p "$jar" META-INF/MANIFEST.MF | grep 'MixinConfigs: jalandao.mixins.json'
+          unzip -p "$jar" jalandao.refmap.json | tee refmap.json
+          grep -q 'm_[0-9]*_' refmap.json
       - name: Uji di server (GameTest)
         run: |
           set -o pipefail
