@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "jalandao:spirit_grass"
+    },
+    {
+      "item": "jalandao:spirit_grass"
+    },
+    {
+      "item": "jalandao:spirit_grass"
+    },
+    {
+      "item": "jalandao:spirit_grass"
+    },
+    {
+      "item": "jalandao:spirit_stone"
+    },
+    {
+      "item": "jalandao:spirit_stone"
+    },
+    {
+      "item": "jalandao:beast_core"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    }
+  ],
+  "result": {
+    "item": "jalandao:foundation_pill",
+    "count": 1
+  }
+}

@@ -1,0 +1,199 @@
+package com.mrlowpr.jalandao.cultivation;
+
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mrlowpr.jalandao.JalanDao;
+import com.mrlowpr.jalandao.network.Net;
+import com.mrlowpr.jalandao.registry.ModContent;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingDropsEvent;
+import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.event.entity.living.LivingFallEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+@Mod.EventBusSubscriber(modid = JalanDao.MODID)
+public final class CultivationEvents {
+    private CultivationEvents() {}
+
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        CultivationData data = CultivationData.get(player);
+        boolean newcomer = data.root.mask() == 0;
+        if (newcomer) {
+            Cultivation.awaken(player, data);
+            player.getInventory().add(new ItemStack(ModContent.DAO_SCROLL.get()));
+        }
+        Cultivation.resetTransient(player, data);
+        Cultivation.applyAttributes(player, data);
+        Cultivation.commit(player, data);
+    }
+
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        CultivationData data = CultivationData.get(player);
+        Cultivation.resetTransient(player, data);
+        data.save(player);
+    }
+
+    @SubscribeEvent
+    public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        CultivationData data = CultivationData.get(player);
+        Cultivation.applyAttributes(player, data);
+        if (!event.isEndConquered()) player.setHealth(player.getMaxHealth());
+        Cultivation.commit(player, data);
+    }
+
+    @SubscribeEvent
+    public static void onDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        CultivationData data = CultivationData.get(player);
+        if (data.meditating) Cultivation.stopMeditation(player, data, "message.jalandao.meditate_stop");
+        if (data.swordFlight) SwordFlight.stop(player, data);
+        Cultivation.commit(player, data);
+    }
+
+    @SubscribeEvent
+    public static void onTrack(PlayerEvent.StartTracking event) {
+        if (event.getTarget() instanceof ServerPlayer target && event.getEntity() instanceof ServerPlayer watcher) {
+            CultivationData data = CultivationData.get(target);
+            if (data.swordFlight) Net.flightTo(watcher, target);
+            if (data.meditating) Net.meditationTo(watcher, target);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase == TickEvent.Phase.END && event.player instanceof ServerPlayer player) {
+            Cultivation.tick(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onHurt(LivingHurtEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            CultivationData data = CultivationData.get(player);
+            if (data.meditating) {
+                Cultivation.stopMeditation(player, data, "message.jalandao.meditate_broken");
+                Cultivation.commit(player, data);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onDeath(LivingDeathEvent event) {
+        LivingEntity victim = event.getEntity();
+        if (victim instanceof ServerPlayer player) {
+            CultivationData data = CultivationData.get(player);
+            if (data.tribulationLeft > 0) Cultivation.say(player, ChatFormatting.DARK_RED, "message.jalandao.tribulation_fail");
+            data.progress *= data.tribulationLeft > 0 ? 0.5 : 0.9;
+            Cultivation.resetTransient(player, data);
+            data.save(player);
+            return;
+        }
+        // membunuh makhluk buas memberi sedikit pencerahan
+        if (victim instanceof Enemy && event.getSource().getEntity() instanceof ServerPlayer killer) {
+            CultivationData data = CultivationData.get(killer);
+            data.addProgress(Math.min(200, victim.getMaxHealth() * 0.6) * data.root.speed());
+            Cultivation.commit(killer, data);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onDrops(LivingDropsEvent event) {
+        LivingEntity victim = event.getEntity();
+        if (!(victim instanceof Enemy) || !(event.getSource().getEntity() instanceof ServerPlayer)) return;
+        // makin kuat monsternya, makin besar peluang inti binatang
+        float chance = Math.min(1f, victim.getMaxHealth() / 200f);
+        if (victim.getRandom().nextFloat() < chance) {
+            int count = victim.getMaxHealth() >= 150 ? 3 : 1;
+            event.getDrops().add(new ItemEntity(victim.level(), victim.getX(), victim.getY(), victim.getZ(),
+                    new ItemStack(ModContent.BEAST_CORE.get(), count)));
+        }
+    }
+
+    @SubscribeEvent
+    public static void onJump(LivingEvent.LivingJumpEvent event) {
+        // gerakan lompat pemain dihitung di client, jadi ini berjalan di kedua sisi
+        if (!(event.getEntity() instanceof net.minecraft.world.entity.player.Player player)) return;
+        double power = player.level().isClientSide
+                ? com.mrlowpr.jalandao.network.Net.clientPower
+                : CultivationData.get(player).realm.power(CultivationData.get(player).stage);
+        if (power > 1 && player.isSprinting()) {
+            player.setDeltaMovement(player.getDeltaMovement().add(0, Math.min(0.35, (power - 1) * 0.1), 0));
+        }
+    }
+
+    @SubscribeEvent
+    public static void onFall(LivingFallEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            CultivationData data = CultivationData.get(player);
+            double power = data.realm.power(data.stage);
+            event.setDistance((float) Math.max(0, event.getDistance() - power * 4));
+        }
+    }
+
+    @SubscribeEvent
+    public static void onCommands(RegisterCommandsEvent event) {
+        var realm = Commands.literal("ranah").requires(s -> s.hasPermission(2));
+        for (Realm r : Realm.values()) {
+            realm.then(Commands.literal(r.name().toLowerCase(java.util.Locale.ROOT))
+                    .executes(c -> setRealm(c.getSource().getPlayerOrException(), r, 0))
+                    .then(Commands.argument("lapis", IntegerArgumentType.integer(1, r.stages()))
+                            .executes(c -> setRealm(c.getSource().getPlayerOrException(), r, IntegerArgumentType.getInteger(c, "lapis") - 1))));
+        }
+        event.getDispatcher().register(Commands.literal("kultivasi")
+                .then(Commands.literal("info").executes(c -> {
+                    ServerPlayer player = c.getSource().getPlayerOrException();
+                    CultivationData data = CultivationData.get(player);
+                    player.sendSystemMessage(Component.translatable("message.jalandao.info",
+                            Cultivation.rootName(data.root), Cultivation.realmName(data.realm, data.stage),
+                            (int) data.progress, data.needed(), (int) data.qi, data.maxQi()));
+                    return 1;
+                }))
+                .then(Commands.literal("isi").requires(s -> s.hasPermission(2)).executes(c -> {
+                    ServerPlayer player = c.getSource().getPlayerOrException();
+                    CultivationData data = CultivationData.get(player);
+                    data.progress = data.needed();
+                    data.qi = data.maxQi();
+                    Cultivation.commit(player, data);
+                    return 1;
+                }))
+                .then(Commands.literal("akar").requires(s -> s.hasPermission(2)).executes(c -> {
+                    ServerPlayer player = c.getSource().getPlayerOrException();
+                    CultivationData data = CultivationData.get(player);
+                    Cultivation.awaken(player, data);
+                    Cultivation.commit(player, data);
+                    return 1;
+                }))
+                .then(realm));
+    }
+
+    private static int setRealm(ServerPlayer player, Realm realm, int stage) {
+        CultivationData data = CultivationData.get(player);
+        data.realm = realm;
+        data.stage = stage;
+        data.progress = 0;
+        data.insight = 0;
+        data.tribulationLeft = 0;
+        data.qi = data.maxQi();
+        Cultivation.applyAttributes(player, data);
+        player.setHealth(player.getMaxHealth());
+        Cultivation.commit(player, data);
+        return 1;
+    }
+}

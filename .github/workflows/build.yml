@@ -1,0 +1,41 @@
+name: Build mod
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+      - name: Build jar
+        run: gradle build --stacktrace
+      - name: Uji di server (GameTest)
+        run: |
+          set -o pipefail
+          timeout 900 gradle runGameTestServer --stacktrace 2>&1 | tee gametest.log
+          grep -q "required tests passed" gametest.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jalandao-jar
+          path: build/libs/*.jar
+      - name: Terbitkan jar ke halaman Releases
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
+          gh release view "v$VER" >/dev/null 2>&1 || gh release create "v$VER" --target "$GITHUB_SHA" --title "Jalan Dao v$VER" --notes "Minecraft 1.20.1, Forge 47. Taruh file .jar di folder mods."
+          gh release upload "v$VER" build/libs/*.jar --clobber

@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "jalandao:beast_core"
+    },
+    {
+      "item": "jalandao:beast_core"
+    },
+    {
+      "item": "jalandao:beast_core"
+    },
+    {
+      "item": "jalandao:foundation_pill"
+    },
+    {
+      "item": "minecraft:blaze_powder"
+    },
+    {
+      "item": "minecraft:diamond"
+    }
+  ],
+  "result": {
+    "item": "jalandao:golden_core_pill",
+    "count": 1
+  }
+}

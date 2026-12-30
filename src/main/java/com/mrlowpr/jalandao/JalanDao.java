@@ -1,0 +1,23 @@
+package com.mrlowpr.jalandao;
+
+import com.mrlowpr.jalandao.network.Net;
+import com.mrlowpr.jalandao.registry.ModContent;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+
+@Mod(JalanDao.MODID)
+public class JalanDao {
+    public static final String MODID = "jalandao";
+
+    public JalanDao() {
+        IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+        ModContent.register(bus);
+        Net.register();
+    }
+
+    public static ResourceLocation id(String path) {
+        return new ResourceLocation(MODID, path);
+    }
+}

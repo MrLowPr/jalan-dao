@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WSW",
+    "HHH"
+  ],
+  "key": {
+    "W": {
+      "tag": "minecraft:wool"
+    },
+    "S": {
+      "item": "jalandao:spirit_stone"
+    },
+    "H": {
+      "item": "minecraft:wheat"
+    }
+  },
+  "result": {
+    "item": "jalandao:meditation_mat",
+    "count": 1
+  }
+}

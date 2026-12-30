@@ -1,0 +1,27 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="jalandao"
+version="${version}"
+displayName="Jalan Dao: Kultivasi"
+authors="MrLowPr"
+credits="Sebagian tekstur dari Immortality: The Path of Cultivation oleh Senri12 (MIT)"
+description='''
+Mod kultivasi bergaya xianxia: akar spiritual, ranah, meditasi, tribulasi, teknik, dan pedang terbang.
+'''
+
+[[dependencies.jalandao]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.jalandao]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
+    ordering="NONE"
+    side="BOTH"

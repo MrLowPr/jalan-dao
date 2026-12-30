@@ -1,0 +1,76 @@
+package com.mrlowpr.jalandao.registry;
+
+import com.mrlowpr.jalandao.JalanDao;
+import com.mrlowpr.jalandao.block.MeditationMatBlock;
+import com.mrlowpr.jalandao.block.SpiritGrassBlock;
+import com.mrlowpr.jalandao.item.DaoScrollItem;
+import com.mrlowpr.jalandao.item.FlyingSwordItem;
+import com.mrlowpr.jalandao.item.PillItem;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DropExperienceBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+import java.util.function.Supplier;
+
+public final class ModContent {
+    private static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, JalanDao.MODID);
+    private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, JalanDao.MODID);
+    private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, JalanDao.MODID);
+
+    public static final RegistryObject<Block> SPIRIT_STONE_ORE = block("spirit_stone_ore", () -> new DropExperienceBlock(
+            BlockBehaviour.Properties.copy(Blocks.IRON_ORE), UniformInt.of(1, 4)));
+    public static final RegistryObject<Block> DEEPSLATE_SPIRIT_STONE_ORE = block("deepslate_spirit_stone_ore", () -> new DropExperienceBlock(
+            BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_IRON_ORE), UniformInt.of(1, 4)));
+    public static final RegistryObject<Block> SPIRIT_GRASS = block("spirit_grass", () -> new SpiritGrassBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().instabreak()
+                    .sound(SoundType.GRASS).lightLevel(s -> 6).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY)));
+    public static final RegistryObject<Block> MEDITATION_MAT = block("meditation_mat", () -> new MeditationMatBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.3f).sound(SoundType.WOOL).noOcclusion()));
+
+    public static final RegistryObject<Item> SPIRIT_STONE = ITEMS.register("spirit_stone", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> BEAST_CORE = ITEMS.register("beast_core", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final RegistryObject<Item> QI_PILL = ITEMS.register("qi_pill", () -> new PillItem(PillItem.Kind.QI, new Item.Properties()));
+    public static final RegistryObject<Item> FOUNDATION_PILL = ITEMS.register("foundation_pill", () -> new PillItem(PillItem.Kind.FOUNDATION, new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final RegistryObject<Item> GOLDEN_CORE_PILL = ITEMS.register("golden_core_pill", () -> new PillItem(PillItem.Kind.CORE, new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> MARROW_PILL = ITEMS.register("marrow_pill", () -> new PillItem(PillItem.Kind.MARROW, new Item.Properties().rarity(Rarity.EPIC)));
+    public static final RegistryObject<Item> FLYING_SWORD = ITEMS.register("flying_sword", () -> new FlyingSwordItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> DAO_SCROLL = ITEMS.register("dao_scroll", () -> new DaoScrollItem(new Item.Properties().stacksTo(1)));
+
+    static {
+        TABS.register("main", () -> CreativeModeTab.builder()
+                .title(Component.translatable("itemGroup.jalandao"))
+                .icon(() -> new ItemStack(FLYING_SWORD.get()))
+                .displayItems((params, output) -> ITEMS.getEntries().forEach(e -> output.accept(e.get())))
+                .build());
+    }
+
+    private ModContent() {}
+
+    private static RegistryObject<Block> block(String name, Supplier<Block> supplier) {
+        RegistryObject<Block> block = BLOCKS.register(name, supplier);
+        ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
+        return block;
+    }
+
+    public static void register(IEventBus bus) {
+        BLOCKS.register(bus);
+        ITEMS.register(bus);
+        TABS.register(bus);
+    }
+}

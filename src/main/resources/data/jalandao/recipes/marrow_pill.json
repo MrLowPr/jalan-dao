@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "jalandao:spirit_grass"
+    },
+    {
+      "item": "jalandao:spirit_grass"
+    },
+    {
+      "item": "jalandao:spirit_grass"
+    },
+    {
+      "item": "jalandao:spirit_grass"
+    },
+    {
+      "item": "jalandao:beast_core"
+    },
+    {
+      "item": "jalandao:beast_core"
+    },
+    {
+      "item": "minecraft:golden_apple"
+    }
+  ],
+  "result": {
+    "item": "jalandao:marrow_pill",
+    "count": 1
+  }
+}

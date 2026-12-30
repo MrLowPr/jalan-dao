@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "SXS",
+    " C "
+  ],
+  "key": {
+    "S": {
+      "item": "jalandao:spirit_stone"
+    },
+    "X": {
+      "item": "minecraft:iron_sword"
+    },
+    "C": {
+      "item": "jalandao:beast_core"
+    }
+  },
+  "result": {
+    "item": "jalandao:flying_sword",
+    "count": 1
+  }
+}
