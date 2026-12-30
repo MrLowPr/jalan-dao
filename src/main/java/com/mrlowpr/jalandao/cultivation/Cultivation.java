@@ -3,6 +3,7 @@ package com.mrlowpr.jalandao.cultivation;
 import com.mrlowpr.jalandao.network.Net;
 import com.mrlowpr.jalandao.registry.ModContent;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -104,6 +105,7 @@ public final class Cultivation {
             return;
         } else {
             data.meditating = true;
+            data.boost = 1;
             MEDITATION_SPOT.put(player.getUUID(), player.position());
             Net.meditation(player, true);
             say(player, ChatFormatting.AQUA, "message.jalandao.meditate_start");
@@ -123,6 +125,9 @@ public final class Cultivation {
         double gain = 4.0 * data.root.speed();
         boolean onMat = player.level().getBlockState(player.blockPosition()).is(ModContent.MEDITATION_MAT.get());
         if (onMat) gain *= 2;
+        boolean nearVein = nearSpiritVein(player);
+        if (nearVein) gain *= 2;
+        data.boost = (onMat ? 2 : 1) * (nearVein ? 2 : 1);
         ItemStack offhand = player.getOffhandItem();
         if (offhand.is(ModContent.SPIRIT_STONE.get()) && data.progress < data.needed()) {
             gain *= 2;
@@ -132,10 +137,18 @@ public final class Cultivation {
         boolean wasFull = data.progress >= data.needed();
         data.addProgress(gain);
         data.addQi(data.maxQi() * 0.05 + 2);
-        data.gainInsight(onMat ? 1.5 : 1.0);
+        data.gainInsight((onMat ? 1.5 : 1.0) * (nearVein ? 1.5 : 1.0));
         if (!wasFull && data.progress >= data.needed() && !data.atPeak()) {
             say(player, ChatFormatting.YELLOW, "message.jalandao.ready");
         }
+    }
+
+    /** Inti Urat Spirit dalam jarak 5 blok. */
+    private static boolean nearSpiritVein(ServerPlayer player) {
+        for (BlockPos pos : BlockPos.betweenClosed(player.blockPosition().offset(-5, -3, -5), player.blockPosition().offset(5, 3, 5))) {
+            if (player.level().getBlockState(pos).is(ModContent.SPIRIT_VEIN_CORE.get())) return true;
+        }
+        return false;
     }
 
     // ---------- terobosan ----------

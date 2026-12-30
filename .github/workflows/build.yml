@@ -32,6 +32,8 @@ jobs:
           set -o pipefail
           timeout 900 gradle runGameTestServer --stacktrace 2>&1 | tee gametest.log
           grep -q "required tests passed" gametest.log
+      - name: Uji dunia normal (struktur dan bijih)
+        run: timeout 900 python3 tools/uji_dunia.py
       - uses: actions/upload-artifact@v4
         with:
           name: jalandao-jar

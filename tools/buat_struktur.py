@@ -1,0 +1,350 @@
+#!/usr/bin/env python3
+"""Membuat file struktur (.nbt) Jalan Dao. Jalankan dari akar repo: python3 tools/buat_struktur.py"""
+import gzip
+import pathlib
+import random
+import struct
+
+OUT = pathlib.Path(__file__).resolve().parent.parent / "src/main/resources/data/jalandao/structures"
+
+
+# ---------- penulis NBT ----------
+def _str(s):
+    b = s.encode()
+    return struct.pack(">H", len(b)) + b
+
+
+def _payload(v):
+    """(id tag, isi) untuk nilai Python: int, str, list, dict."""
+    if isinstance(v, bool):
+        return 1, struct.pack(">b", v)
+    if isinstance(v, int):
+        return 3, struct.pack(">i", v)
+    if isinstance(v, str):
+        return 8, _str(v)
+    if isinstance(v, list):
+        items = [_payload(x) for x in v]
+        kind = items[0][0] if items else 0
+        return 9, bytes([kind]) + struct.pack(">i", len(items)) + b"".join(p for _, p in items)
+    out = b""
+    for key, val in v.items():
+        kind, data = _payload(val)
+        out += bytes([kind]) + _str(key) + data
+    return 10, out + b"\0"
+
+
+# ---------- pembangun ----------
+class Build:
+    def __init__(self, sx, sy, sz):
+        self.size = (sx, sy, sz)
+        self.blocks = {}
+
+    def set(self, x, y, z, name, nbt=None, **props):
+        sx, sy, sz = self.size
+        assert 0 <= x < sx and 0 <= y < sy and 0 <= z < sz, (x, y, z, name)
+        if ":" not in name:
+            name = "minecraft:" + name
+        self.blocks[(x, y, z)] = (name, {k: str(v).lower() for k, v in props.items()}, nbt)
+
+    def get(self, pos):
+        return self.blocks.get(pos, (None, {}, None))[0]
+
+    def fill(self, x1, y1, z1, x2, y2, z2, name, **props):
+        for x in range(x1, x2 + 1):
+            for y in range(y1, y2 + 1):
+                for z in range(z1, z2 + 1):
+                    self.set(x, y, z, name, **props)
+
+    def air(self, x1, y1, z1, x2, y2, z2):
+        self.fill(x1, y1, z1, x2, y2, z2, "air")
+
+    def chest(self, x, y, z, loot, facing="north"):
+        self.set(x, y, z, "chest", nbt={"id": "minecraft:chest", "LootTable": "jalandao:chests/" + loot},
+                 facing=facing, type="single", waterlogged=False)
+
+    def spawner(self, x, y, z, mob):
+        self.set(x, y, z, "spawner", nbt={"id": "minecraft:mob_spawner",
+                                          "SpawnData": {"entity": {"id": "minecraft:" + mob}}})
+
+    def mat(self, x, y, z):
+        self.set(x, y, z, "jalandao:meditation_mat")
+
+    def lantern(self, x, y, z, hanging=False, soul=False):
+        self.set(x, y, z, "soul_lantern" if soul else "lantern", hanging=hanging, waterlogged=False)
+
+    def leaves(self, x, y, z):
+        if (x, y, z) not in self.blocks or self.get((x, y, z)) == "minecraft:air":
+            self.set(x, y, z, "cherry_leaves", persistent=True, distance=1, waterlogged=False)
+
+    def cherry_tree(self, x, y, z):
+        for dy in range(4):
+            self.set(x, y + dy, z, "cherry_log", axis="y")
+        for dy, r in ((2, 2), (3, 2), (4, 1)):
+            for dx in range(-r, r + 1):
+                for dz in range(-r, r + 1):
+                    if abs(dx) + abs(dz) <= r + (r > 1):
+                        self.leaves(x + dx, y + dy, z + dz)
+
+    def roof(self, x1, z1, x2, z2, y, tiles="dark_prismarine", layers=None):
+        """Atap bertingkat: tiap lapis anak tangga mengecil satu blok, sudut bawahnya melengkung ke atas."""
+        layer = 0
+        while x1 <= x2 and z1 <= z2 and (layers is None or layer < layers):
+            yy = y + layer
+            last = x2 - x1 < 2 or z2 - z1 < 2 or (layers is not None and layer == layers - 1)
+            if last:
+                self.fill(x1, yy, z1, x2, yy, z2, tiles + "_slab", type="bottom", waterlogged=False)
+                break
+            stairs = dict(half="bottom", shape="straight", waterlogged=False)
+            for x in range(x1 + 1, x2):
+                self.set(x, yy, z1, tiles + "_stairs", facing="south", **stairs)
+                self.set(x, yy, z2, tiles + "_stairs", facing="north", **stairs)
+            for z in range(z1 + 1, z2):
+                self.set(x1, yy, z, tiles + "_stairs", facing="east", **stairs)
+                self.set(x2, yy, z, tiles + "_stairs", facing="west", **stairs)
+            for x in (x1, x2):
+                for z in (z1, z2):
+                    self.set(x, yy, z, tiles + "s" if tiles.endswith("brick") else tiles)
+                    if layer == 0:
+                        self.set(x, yy + 1, z, tiles + "_slab", type="bottom", waterlogged=False)
+            x1, z1, x2, z2, layer = x1 + 1, z1 + 1, x2 - 1, z2 - 1, layer + 1
+
+    def connect(self):
+        """Jigsaw menaruh blok apa adanya, jadi sambungan pagar harus dihitung di sini."""
+        sides = {"north": (0, 0, -1), "south": (0, 0, 1), "west": (-1, 0, 0), "east": (1, 0, 0)}
+        for pos, (name, props, nbt) in list(self.blocks.items()):
+            if not name.endswith("_fence"):
+                continue
+            for side, d in sides.items():
+                other = self.get(tuple(a + b for a, b in zip(pos, d)))
+                solid = other is not None and not any(k in other for k in
+                                                      ("air", "lantern", "slab", "stairs", "mat", "grass_", "leaves"))
+                props[side] = "true" if solid else "false"
+            props["waterlogged"] = "false"
+
+    def save(self, name):
+        self.connect()
+        palette, index, blocks = [], {}, []
+        for pos in sorted(self.blocks, key=lambda p: (p[1], p[2], p[0])):
+            block, props, nbt = self.blocks[pos]
+            key = (block, tuple(sorted(props.items())))
+            if key not in index:
+                index[key] = len(palette)
+                entry = {"Name": block}
+                if props:
+                    entry["Properties"] = dict(sorted(props.items()))
+                palette.append(entry)
+            item = {"state": index[key], "pos": list(pos)}
+            if nbt:
+                item["nbt"] = nbt
+            blocks.append(item)
+        root = {"DataVersion": 3465, "size": list(self.size), "palette": palette, "blocks": blocks, "entities": []}
+        kind, data = _payload(root)
+        OUT.mkdir(parents=True, exist_ok=True)
+        (OUT / (name + ".nbt")).write_bytes(gzip.compress(bytes([kind]) + _str("") + data, mtime=0))
+        print(name, self.size, len(blocks), "blok")
+
+
+# ---------- 1. Paviliun Meditasi ----------
+def paviliun():
+    b = Build(11, 10, 11)
+    b.fill(1, 0, 1, 9, 0, 9, "stone_bricks")
+    b.air(0, 1, 0, 10, 9, 10)
+    b.fill(3, 0, 3, 7, 0, 7, "polished_andesite")
+    b.set(5, 0, 5, "chiseled_stone_bricks")
+    for x in (2, 8):
+        for z in (2, 8):
+            b.fill(x, 1, z, x, 4, z, "stripped_mangrove_log", axis="y")
+    for i in range(2, 9):
+        for x, z, axis in ((i, 2, "x"), (i, 8, "x"), (2, i, "z"), (8, i, "z")):
+            b.set(x, 5, z, "stripped_mangrove_log", axis=axis)
+    b.roof(0, 0, 10, 10, 6, layers=4)
+    for x in (3, 7):
+        b.lantern(x, 4, 2, hanging=True)
+        b.lantern(x, 4, 8, hanging=True)
+        b.set(x, 5, 2, "stripped_mangrove_log", axis="x")
+    for i in range(3, 8):
+        b.set(i, 1, 8, "mangrove_fence")
+        if i != 5:
+            b.set(2, 1, i, "mangrove_fence")
+            b.set(8, 1, i, "mangrove_fence")
+    b.mat(5, 1, 5)
+    b.chest(4, 1, 7, "paviliun")
+    for x, z in ((1, 1), (9, 1), (1, 9), (9, 9)):
+        b.set(x, 0, z, "grass_block", snowy=False)
+        b.set(x, 1, z, "jalandao:spirit_grass")
+    b.save("paviliun")
+
+
+# ---------- 2. Altar Urat Spirit ----------
+def altar():
+    b = Build(13, 9, 13)
+    rnd = random.Random(11)
+    for x in range(13):
+        for z in range(13):
+            r2 = (x - 6) ** 2 + (z - 6) ** 2
+            if r2 <= 38:
+                b.set(x, 0, z, rnd.choice(["deepslate_bricks", "deepslate_bricks", "cracked_deepslate_bricks",
+                                           "deepslate_tiles"]))
+                b.air(x, 1, z, x, 8, z)
+    for i, (x, z) in enumerate(((6, 1), (10, 2), (11, 6), (10, 10), (6, 11), (2, 10), (1, 6), (2, 2))):
+        h = 4 if i % 2 else 5
+        b.fill(x, 1, z, x, h - 1, z, "polished_deepslate")
+        b.set(x, 2, z, "jalandao:deepslate_spirit_stone_ore")
+        b.set(x, h, z, "chiseled_deepslate")
+        b.lantern(x, h + 1, z, soul=True)
+    # inti urat di tengah, dikelilingi empat matras
+    b.fill(5, 0, 5, 7, 0, 7, "crying_obsidian")
+    b.set(6, 1, 6, "jalandao:spirit_vein_core")
+    for x, z in ((6, 4), (6, 8), (4, 6), (8, 6)):
+        b.mat(x, 1, z)
+    for x, z in ((4, 4), (8, 4), (4, 8), (8, 8)):
+        b.set(x, 1, z, "amethyst_cluster", facing="up", waterlogged=False)
+    b.chest(6, 1, 9, "altar")
+    b.save("altar_urat")
+
+
+# ---------- 3. Makam Kultivator Kuno ----------
+def makam():
+    # lapis y=8 sejajar permukaan tanah; ruang makam 8 blok di bawahnya
+    b = Build(13, 13, 21)
+    rnd = random.Random(23)
+
+    def bata():
+        return rnd.choice(["stone_bricks", "stone_bricks", "mossy_stone_bricks", "cracked_stone_bricks"])
+
+    def kotak(x1, y1, z1, x2, y2, z2):
+        for x in range(x1, x2 + 1):
+            for y in range(y1, y2 + 1):
+                for z in range(z1, z2 + 1):
+                    b.set(x, y, z, bata())
+
+    kotak(1, 0, 9, 11, 6, 20)
+    b.air(2, 1, 10, 10, 5, 19)
+    # lorong tangga turun dari permukaan
+    for k in range(1, 9):
+        y = 9 - k
+        kotak(4, max(0, y - 1), k, 8, min(8, y + 4), k)
+        b.air(5, y + 1, k, 7, y + 3, k)
+        for x in (5, 6, 7):
+            b.set(x, y, k, "stone_brick_stairs", facing="north", half="bottom", shape="straight", waterlogged=False)
+    b.air(5, 1, 9, 7, 3, 9)
+    # gerbang penanda di permukaan
+    kotak(4, 8, 0, 8, 8, 0)
+    for x in (4, 8):
+        b.fill(x, 9, 0, x, 11, 0, "polished_andesite")
+    for x in range(3, 10):
+        b.set(x, 12, 0, "deepslate_tile_slab", type="bottom", waterlogged=False)
+    b.air(5, 9, 0, 7, 11, 0)
+    b.lantern(5, 11, 0, hanging=True, soul=True)
+    b.lantern(7, 11, 0, hanging=True, soul=True)
+    # isi ruang makam
+    for x in (3, 9):
+        for z in (11, 15, 18):
+            b.fill(x, 1, z, x, 5, z, "chiseled_stone_bricks")
+            if z != 18:
+                b.lantern(x, 5, z + 1, hanging=True, soul=True)
+    b.fill(5, 1, 15, 7, 1, 17, "smooth_quartz")
+    b.fill(5, 2, 15, 7, 2, 17, "smooth_stone_slab", type="bottom", waterlogged=False)
+    b.spawner(3, 1, 17, "skeleton")
+    b.spawner(9, 1, 13, "zombie")
+    b.chest(6, 1, 19, "makam")
+    b.chest(2, 1, 19, "makam_kecil")
+    b.chest(10, 1, 19, "makam_kecil")
+    for x, y, z in ((2, 5, 10), (10, 5, 10), (2, 5, 19), (10, 5, 19), (6, 5, 12), (4, 4, 19), (10, 4, 16)):
+        b.set(x, y, z, "cobweb")
+    b.save("makam_kuno")
+
+
+# ---------- 4. Halaman Sekte ----------
+def sekte():
+    b = Build(33, 17, 33)
+    b.fill(0, 0, 0, 32, 0, 32, "grass_block", snowy=False)
+    b.air(0, 1, 0, 32, 16, 32)
+    b.fill(3, 0, 3, 29, 0, 19, "smooth_stone")
+    b.fill(14, 0, 0, 18, 0, 19, "polished_andesite")
+    b.fill(10, 0, 8, 22, 0, 14, "polished_andesite")
+    b.fill(15, 0, 10, 17, 0, 12, "chiseled_stone_bricks")
+
+    # tembok keliling
+    for i in range(33):
+        for x, z in ((i, 0), (i, 32), (0, i), (32, i)):
+            b.fill(x, 1, z, x, 3, z, "calcite")
+            b.set(x, 0, z, "stone_bricks")
+            b.set(x, 4, z, "dark_prismarine_slab", type="bottom", waterlogged=False)
+    for i in range(0, 33, 8):
+        for x, z in ((i, 0), (i, 32), (0, i), (32, i)):
+            b.fill(x, 1, z, x, 4, z, "stripped_mangrove_log", axis="y")
+            b.lantern(x, 5, z)
+
+    # gerbang (paifang)
+    b.air(13, 1, 0, 19, 8, 0)
+    for x in (12, 20):
+        b.fill(x, 1, 0, x, 7, 0, "stripped_mangrove_log", axis="y")
+    b.fill(12, 6, 0, 20, 6, 0, "stripped_mangrove_log", axis="x")
+    b.fill(15, 7, 0, 17, 7, 0, "gold_block")
+    b.roof(10, 0, 22, 2, 8, layers=2)
+    b.lantern(14, 5, 0, hanging=True)
+    b.lantern(18, 5, 0, hanging=True)
+
+    # aula utama di belakang, lantainya dinaikkan satu blok
+    b.fill(7, 1, 20, 25, 1, 30, "stone_bricks")
+    b.fill(8, 1, 21, 24, 1, 29, "mangrove_planks")
+    for x in range(14, 19):
+        b.set(x, 1, 19, "stone_brick_stairs", facing="south", half="bottom", shape="straight", waterlogged=False)
+    for x in (8, 12, 20, 24):
+        for z in (21, 29):
+            b.fill(x, 2, z, x, 7, z, "stripped_mangrove_log", axis="y")
+    for x in range(8, 25):
+        b.fill(x, 2, 30, x, 6, 30, "calcite")
+        b.set(x, 7, 21, "stripped_mangrove_log", axis="x")
+        b.set(x, 7, 29, "stripped_mangrove_log", axis="x")
+    for z in range(22, 29):
+        for x in (8, 24):
+            b.fill(x, 2, z, x, 3, z, "calcite")
+            b.set(x, 7, z, "stripped_mangrove_log", axis="z")
+    b.roof(6, 19, 26, 31, 8, layers=3)
+    b.fill(11, 11, 23, 21, 11, 27, "mangrove_planks")
+    b.roof(10, 22, 22, 28, 12)
+    for x in (10, 14, 18, 22):
+        b.lantern(x, 6, 21, hanging=True)
+        b.set(x, 7, 21, "stripped_mangrove_log", axis="x")
+    b.set(16, 2, 28, "jalandao:spirit_vein_core")
+    for x, z in ((16, 26), (13, 24), (19, 24), (13, 27), (19, 27)):
+        b.mat(x, 2, z)
+    b.chest(10, 2, 29, "sekte_pusaka", facing="north")
+    b.chest(22, 2, 29, "sekte", facing="north")
+    b.fill(15, 2, 29, 17, 2, 29, "bookshelf")
+
+    # sudut alkimia (barat)
+    b.fill(3, 0, 3, 9, 0, 7, "bricks")
+    for x in (3, 9):
+        for z in (3, 7):
+            b.fill(x, 1, z, x, 3, z, "stripped_mangrove_log", axis="y")
+    b.roof(2, 2, 10, 8, 4)
+    b.set(5, 1, 4, "water_cauldron", level=3)
+    b.set(7, 1, 4, "cauldron")
+    b.set(6, 1, 4, "brewing_stand", has_bottle_0=False, has_bottle_1=False, has_bottle_2=False)
+    b.chest(4, 1, 6, "sekte")
+
+    # kebun herba (timur)
+    b.fill(23, 0, 3, 29, 0, 8, "grass_block", snowy=False)
+    for x in range(23, 30):
+        b.set(x, 0, 5, "water", level=0)
+        for z in (3, 4, 6, 7):
+            if (x + z) % 2 == 0:
+                b.set(x, 1, z, "jalandao:spirit_grass")
+
+    for x, z in ((5, 13), (27, 13), (3, 24), (29, 24)):
+        b.cherry_tree(x, 1, z)
+    for x, z in ((12, 5), (20, 5), (12, 17), (20, 17)):
+        b.set(x, 1, z, "stone_brick_wall", up=True, north="none", south="none", east="none", west="none",
+              waterlogged=False)
+        b.lantern(x, 2, z)
+    b.save("sekte")
+
+
+if __name__ == "__main__":
+    paviliun()
+    altar()
+    makam()
+    sekte()

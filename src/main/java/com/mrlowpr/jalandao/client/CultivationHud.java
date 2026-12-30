@@ -38,6 +38,9 @@ public final class CultivationHud {
             g.drawCenteredString(mc.font, Component.translatable("hud.jalandao.tribulation", data.tribulationLeft), width / 2, 40, 0xFFD58CFF);
         } else if (data.meditating) {
             g.drawCenteredString(mc.font, Component.translatable("hud.jalandao.meditating", percent(data)), width / 2, height - 70, 0xFF8FE8D8);
+            if (data.boost > 1) {
+                g.drawCenteredString(mc.font, Component.translatable("hud.jalandao.boost", (int) data.boost), width / 2, height - 82, 0xFFFFD866);
+            }
         }
     }
 

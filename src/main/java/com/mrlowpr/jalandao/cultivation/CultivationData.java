@@ -20,6 +20,8 @@ public class CultivationData {
     public double pillBonus;
     /** Tambahan peluang terobosan yang terkumpul selama bersila (0 sampai MAX_INSIGHT). */
     public double insight;
+    /** Pengali dari tempat bersila (matras, urat spirit), untuk ditampilkan. */
+    public double boost = 1;
     public static final double MAX_INSIGHT = 0.5;
     public int technique;
     public boolean meditating;
@@ -49,6 +51,7 @@ public class CultivationData {
         tag.putDouble("qi", qi);
         tag.putDouble("pillBonus", pillBonus);
         tag.putDouble("insight", insight);
+        tag.putDouble("boost", boost);
         tag.putInt("technique", technique);
         tag.putBoolean("meditating", meditating);
         tag.putBoolean("swordFlight", swordFlight);
@@ -68,6 +71,7 @@ public class CultivationData {
         qi = tag.getDouble("qi");
         pillBonus = tag.getDouble("pillBonus");
         insight = tag.getDouble("insight");
+        boost = Math.max(1, tag.getDouble("boost"));
         technique = tag.getInt("technique");
         meditating = tag.getBoolean("meditating");
         swordFlight = tag.getBoolean("swordFlight");

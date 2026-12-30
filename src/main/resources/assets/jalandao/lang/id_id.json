@@ -96,8 +96,10 @@
   "guide.jalandao.4": "Z: ganti teknik. R: gunakan teknik. Teknik tergantung akar spiritualmu.",
   "guide.jalandao.5": "Batu Spirit ditambang di bawah tanah. Rumput Spirit tumbuh di permukaan. Inti Binatang jatuh dari monster.",
   "guide.jalandao.6": "Pedang Terbang: klik kanan mulai Pembangunan Fondasi.",
-  "guide.jalandao.7": "Perintah: /kultivasi info",
+  "guide.jalandao.7": "Cari Paviliun, Altar Urat Spirit, Makam Kuno, dan Sekte. Bersila dekat Inti Urat Spirit 2x lebih cepat.",
   "hud.jalandao.chance": "Peluang terobosan: %s%%",
   "hud.jalandao.chance_rising": "Peluang terobosan: %s%% ▲",
-  "screen.jalandao.sit": "Bersila"
+  "screen.jalandao.sit": "Bersila",
+  "block.jalandao.spirit_vein_core": "Inti Urat Spirit",
+  "hud.jalandao.boost": "Aura tempat ini: kultivasi x%s"
 }

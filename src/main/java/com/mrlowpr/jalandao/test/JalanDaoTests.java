@@ -84,6 +84,26 @@ public class JalanDaoTests {
     }
 
     @GameTest(template = "empty")
+    public static void structuresLoaded(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var structures = server.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        var sets = server.registryAccess().registryOrThrow(Registries.STRUCTURE_SET);
+        for (String name : new String[]{"paviliun", "altar_urat", "makam_kuno", "sekte"}) {
+            helper.assertTrue(structures.containsKey(ResourceKey.create(Registries.STRUCTURE, JalanDao.id(name))),
+                    "struktur hilang: " + name);
+            helper.assertTrue(sets.containsKey(ResourceKey.create(Registries.STRUCTURE_SET, JalanDao.id(name))),
+                    "structure_set hilang: " + name);
+            var template = server.getStructureManager().get(JalanDao.id(name));
+            helper.assertTrue(template.isPresent() && template.get().getSize().getX() > 5, "template hilang: " + name);
+        }
+        for (String table : new String[]{"paviliun", "altar", "makam", "makam_kecil", "sekte", "sekte_pusaka"}) {
+            helper.assertTrue(server.getLootData().getLootTable(JalanDao.id("chests/" + table)) != net.minecraft.world.level.storage.loot.LootTable.EMPTY,
+                    "loot hilang: " + table);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void attributesScale(GameTestHelper helper) {
         // FakePlayer: atribut lengkap tanpa koneksi jaringan
         var player = net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(helper.getLevel());

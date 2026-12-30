@@ -43,6 +43,10 @@ public final class ModContent {
     public static final RegistryObject<Block> MEDITATION_MAT = block("meditation_mat", () -> new MeditationMatBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.3f).sound(SoundType.WOOL).noOcclusion()));
 
+    public static final RegistryObject<Block> SPIRIT_VEIN_CORE = block("spirit_vein_core", () -> new Block(
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(12f, 1200f).requiresCorrectToolForDrops()
+                    .sound(SoundType.AMETHYST).lightLevel(s -> 13)));
+
     public static final RegistryObject<Item> SPIRIT_STONE = ITEMS.register("spirit_stone", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> BEAST_CORE = ITEMS.register("beast_core", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final RegistryObject<Item> QI_PILL = ITEMS.register("qi_pill", () -> new PillItem(PillItem.Kind.QI, new Item.Properties()));

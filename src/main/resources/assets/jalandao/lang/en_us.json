@@ -96,8 +96,10 @@
   "guide.jalandao.4": "Z: next technique. R: cast. Techniques depend on your spirit root.",
   "guide.jalandao.5": "Spirit Stones are mined underground. Spirit Grass grows on the surface. Beast Cores drop from monsters.",
   "guide.jalandao.6": "Flying Sword: right-click from Foundation Establishment on.",
-  "guide.jalandao.7": "Command: /kultivasi info",
+  "guide.jalandao.7": "Seek Pavilions, Spirit Vein Altars, Ancient Tombs and Sects. Sitting near a Spirit Vein Core is 2x faster.",
   "hud.jalandao.chance": "Breakthrough: %s%%",
   "hud.jalandao.chance_rising": "Breakthrough: %s%% ▲",
-  "screen.jalandao.sit": "Meditate"
+  "screen.jalandao.sit": "Meditate",
+  "block.jalandao.spirit_vein_core": "Spirit Vein Core",
+  "hud.jalandao.boost": "Aura of this place: cultivation x%s"
 }

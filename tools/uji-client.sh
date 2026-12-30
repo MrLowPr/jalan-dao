@@ -83,6 +83,36 @@ foto 10-setelah-tribulasi
 perintah '/kultivasi info'
 foto 11-info
 
+# bangun tiap struktur di dunia datar (permukaan rumput di y=-61) lalu foto dari udara
+perintah '/gamemode spectator'
+perintah '/place template jalandao:paviliun 100 -61 0'
+perintah '/place template jalandao:altar_urat 140 -61 0'
+perintah '/place template jalandao:makam_kuno 180 -69 0'
+perintah '/place template jalandao:sekte 220 -61 0'
+tombol F1 1
+lihat() { tombol F1 1; perintah "$1"; tombol F1 6; foto "$2"; }
+lihat '/tp @s 105 -52 -9 0 28' 12-paviliun
+lihat '/tp @s 146 -50 -10 0 32' 13-altar
+lihat '/tp @s 186 -53 -12 0 24' 14-makam
+lihat '/tp @s 236 -38 -24 0 30' 15-sekte
+lihat '/tp @s 236 -52 8 0 18' 16-sekte-aula
+tombol F1 1
+
+# makam: lihat ruang bawah tanahnya
+lihat '/tp @s 186 -66 10 0 10' 17-makam-dalam
+
+# bersila di altar: harus muncul bonus aura
+perintah '/gamemode survival'
+perintah '/tp @s 146.5 -59.8 4.5 0 10'
+sleep 3
+tombol m 8
+foto 18-bersila-di-altar
+tombol m 3
+
+# pastikan struktur jigsaw-nya sendiri sah
+perintah '/place structure jalandao:paviliun 100 -60 80'
+perintah '/place structure jalandao:sekte 220 -60 80'
+
 gagal=0
 pgrep -f 'forgeclientuserdev' > /dev/null || { echo 'Client mati saat diuji'; gagal=1; }
 grep -E 'Mixin apply failed|InvalidInjectionException|MixinApplyError|Reported exception|#@!@#' client.log && gagal=1

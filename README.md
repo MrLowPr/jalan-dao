@@ -21,6 +21,18 @@ setelah penuh, maksimal tambahan 50%. Matras mempercepatnya. Gagal menerobos men
 Manusia Fana, Pengumpulan Qi (9 lapis), Pembangunan Fondasi, Inti Emas, Jiwa Baru Lahir, Transformasi Dewa.
 Tribulasi petir muncul saat menembus Inti Emas (3 sambaran), Jiwa Baru Lahir (6), dan Transformasi Dewa (9).
 
+## Struktur
+Muncul di chunk yang baru dibuat di Overworld.
+
+| Struktur | Isi | Cari dengan |
+|---|---|---|
+| Paviliun Meditasi | matras, peti kecil, rumput spirit | `/locate structure jalandao:paviliun` |
+| Altar Urat Spirit | Inti Urat Spirit, 4 matras, peti | `/locate structure jalandao:altar_urat` |
+| Makam Kultivator Kuno | bawah tanah, spawner skeleton dan zombie, harta terbaik | `/locate structure jalandao:makam_kuno` |
+| Halaman Sekte | aula, sudut alkimia, kebun herba, peti pusaka | `/locate structure jalandao:sekte` |
+
+Bersila dalam 5 blok dari **Inti Urat Spirit** melipatgandakan kultivasi (bisa digabung dengan matras).
+
 ## Resep
 | Hasil | Bahan |
 |---|---|
