@@ -5,6 +5,10 @@ import com.mrlowpr.jalandao.JalanDao;
 import com.mrlowpr.jalandao.boss.BossKind;
 import com.mrlowpr.jalandao.boss.BossSummoning;
 import com.mrlowpr.jalandao.network.Net;
+import com.mrlowpr.jalandao.npc.CultivatorEntity;
+import com.mrlowpr.jalandao.npc.NpcKind;
+import com.mrlowpr.jalandao.npc.NpcQuests;
+import com.mrlowpr.jalandao.registry.ModEntities;
 import com.mrlowpr.jalandao.registry.ModContent;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.Commands;
@@ -18,6 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
@@ -98,6 +103,18 @@ public final class CultivationEvents {
         }
     }
 
+    /** Duel NPC tidak sampai membunuh: pemain dinyatakan kalah saat nyawanya menipis. */
+    @SubscribeEvent
+    public static void onDamage(LivingDamageEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!(event.getSource().getEntity() instanceof CultivatorEntity npc) || !npc.isDueling(player)) return;
+        float floor = player.getMaxHealth() * CultivatorEntity.DUEL_YIELD;
+        if (player.getHealth() - event.getAmount() > floor) return;
+        event.setAmount(Math.max(0, player.getHealth() - floor));
+        npc.endDuel();
+        Cultivation.say(player, ChatFormatting.RED, "message.jalandao.duel.lose", npc.getDisplayName());
+    }
+
     @SubscribeEvent
     public static void onDeath(LivingDeathEvent event) {
         LivingEntity victim = event.getEntity();
@@ -113,6 +130,7 @@ public final class CultivationEvents {
         if (victim instanceof Enemy && event.getSource().getEntity() instanceof ServerPlayer killer) {
             CultivationData data = CultivationData.get(killer);
             data.addProgress(Math.min(200, victim.getMaxHealth() * 0.6) * data.root.speed());
+            NpcQuests.onKill(data);
             Cultivation.commit(killer, data);
         }
     }
@@ -169,6 +187,15 @@ public final class CultivationEvents {
                 return BossSummoning.summon(player.serverLevel(), at, kind, null, player) ? 1 : 0;
             }));
         }
+        var npc = Commands.literal("npc").requires(s -> s.hasPermission(2));
+        npc.then(Commands.literal("semua").executes(c -> showAll(c.getSource().getPlayerOrException())));
+        for (NpcKind kind : NpcKind.values()) {
+            npc.then(Commands.literal(kind.id).executes(c -> {
+                ServerPlayer player = c.getSource().getPlayerOrException();
+                summonNpc(player, kind, player.position().add(forward(player).scale(3)), false);
+                return 1;
+            }));
+        }
         event.getDispatcher().register(Commands.literal("kultivasi")
                 .then(Commands.literal("info").executes(c -> {
                     ServerPlayer player = c.getSource().getPlayerOrException();
@@ -196,7 +223,36 @@ public final class CultivationEvents {
                     return 1;
                 }))
                 .then(realm)
-                .then(boss));
+                .then(boss)
+                .then(npc));
+    }
+
+    private static Vec3 forward(ServerPlayer player) {
+        return Vec3.directionFromRotation(0, player.getYRot());
+    }
+
+    private static void summonNpc(ServerPlayer player, NpcKind kind, Vec3 at, boolean still) {
+        CultivatorEntity npc = ModEntities.CULTIVATOR.get().create(player.serverLevel());
+        if (npc == null) return;
+        float yaw = player.getYRot() + 180;
+        npc.moveTo(at.x, at.y, at.z, yaw, 0);
+        npc.setYHeadRot(yaw);
+        npc.setYBodyRot(yaw);
+        npc.setKind(kind);
+        npc.setNoAi(still);
+        player.serverLevel().addFreshEntity(npc);
+    }
+
+    /** Memajang ke-20 NPC dalam dua baris, diam, menghadap pemain. */
+    private static int showAll(ServerPlayer player) {
+        Vec3 ahead = forward(player);
+        Vec3 side = new Vec3(-ahead.z, 0, ahead.x);
+        NpcKind[] kinds = NpcKind.values();
+        for (int i = 0; i < kinds.length; i++) {
+            Vec3 at = player.position().add(ahead.scale(7 + (i / 10) * 3)).add(side.scale((i % 10 - 4.5) * 1.5 + (i / 10) * 0.75));
+            summonNpc(player, kinds[i], at, true);
+        }
+        return kinds.length;
     }
 
     private static int setRealm(ServerPlayer player, Realm realm, int stage) {

@@ -177,7 +177,78 @@ tombol Escape 2
 perintah '/kultivasi info'
 foto 37-info-tanda
 
+# ---------- NPC ----------
+perintah '/kill @e[type=!player]'
+perintah '/gamemode creative'
+perintah '/time set noon'
+perintah '/tp @s 60 -60 200 0 12'
+sleep 6
+perintah '/clear'
+perintah '/kultivasi npc semua'
+sleep 5
+tombol F1 2; foto 40-npc-semua; tombol F1 1
+perintah '/tp @s 63.5 -60 203.5 0 8'
+sleep 2; tombol F1 2; foto 41-npc-kiri; tombol F1 1
+perintah '/tp @s 56.5 -60 203.5 0 8'
+sleep 2; tombol F1 2; foto 42-npc-kanan; tombol F1 1
+
+panggil() { perintah '/kill @e[type=!player]'; perintah '/tp @s 60 -60 200 0 10'; perintah "/kultivasi npc $1"; sleep 2; }
+# tombol dialog ke-n (mulai 0) pada layar 1280x720 dengan guiScale 2
+klik_tombol() { xdotool mousemove 640 $((350 + 44 * $1)) click 1; sleep 3; }
+
+panggil pedagang
+klik_kanan 3; foto 43-dialog-pedagang
+klik_tombol 0; foto 44-dagang
+tombol Escape 2
+
+perintah '/gamemode survival'
+perintah '/effect give @s minecraft:resistance 900 4 true'
+panggil murid_luar
+klik_kanan 3; foto 45-dialog-duel
+klik_tombol 0; foto 46-duel
+perintah '/damage @e[type=jalandao:cultivator,limit=1] 1000 minecraft:player_attack by @s'
+foto 47-duel-menang
+
+panggil pemburu
+klik_kanan 3; foto 48-dialog-misi
+klik_tombol 0; foto 49-misi-diterima
+tombol Escape 2
+for _ in 1 2 3 4 5; do
+  perintah '/summon minecraft:zombie 66 -60 200 {NoAI:1b}'
+  perintah '/damage @e[type=minecraft:zombie,limit=1] 1000 minecraft:player_attack by @s'
+done
+perintah '/tp @s 60 -60 200 0 10'
+sleep 2
+klik_kanan 3; foto 50-misi-siap
+klik_tombol 0; foto 51-misi-selesai
+tombol Escape 2
+
+# kemunculan alami di sekitar pemain
+perintah '/difficulty peaceful'
+perintah '/kill @e[type=!player]'
+perintah '/tp @s 60 -60 400 0 10'
+perintah '/gamerule doMobSpawning true'
+sleep 75
+perintah '/execute if entity @e[type=jalandao:cultivator] run say NPC-alami-muncul'
+perintah '/tp @s @e[type=jalandao:cultivator,limit=1,sort=nearest]'
+sleep 2; foto 52-npc-alami
+perintah '/gamerule doMobSpawning false'
+
+# NPC ikut terbentuk bersama struktur
+perintah '/kill @e[type=!player]'
+perintah '/gamemode spectator'
+perintah '/tp @s 220 -40 100'
+sleep 8
+perintah '/place template jalandao:sekte 220 -61 100'
+perintah '/execute if entity @e[type=jalandao:cultivator] run say NPC-sekte-ada'
+perintah '/tp @s 236 -52 92 0 30'
+sleep 6; tombol F1 2; foto 53-sekte-berpenghuni; tombol F1 1
+
 gagal=0
+grep -q 'Kamu menang duel melawan' client.log || { echo 'Duel tidak selesai'; gagal=1; }
+grep -q 'Misi selesai!' client.log || { echo 'Misi tidak selesai'; gagal=1; }
+grep -q 'NPC-alami-muncul' server.log || { echo 'NPC tidak muncul alami'; gagal=1; }
+grep -q 'NPC-sekte-ada' server.log || { echo 'Sekte tanpa NPC'; gagal=1; }
 pgrep -f 'forgeclientuserdev' > /dev/null || { echo 'Client mati saat diuji'; gagal=1; }
 grep -E 'Mixin apply failed|InvalidInjectionException|MixinApplyError|Reported exception|#@!@#' client.log && gagal=1
 grep -E 'at com\.mrlowpr' client.log server.log && gagal=1

@@ -50,6 +50,36 @@ Bersila dalam 5 blok dari **Inti Urat Spirit** melipatgandakan kultivasi (bisa d
 
 Di dunia lama, struktur yang sudah terbentuk tidak punya segel. Jelajahi chunk baru atau pakai jimat.
 
+## NPC (20 jenis)
+Klik kanan untuk bicara. Kultivator pengelana muncul di sekitar pemain di Overworld, dan sebagian menghuni struktur.
+
+| Ranah | NPC | Peran |
+|---|---|---|
+| Manusia Fana | Petani Desa | dagang, misi antar gandum |
+| | Pemburu Gunung | misi berburu |
+| Pengumpulan Qi | Murid Luar Sekte, Murid Dalam Sekte | duel |
+| | Pemetik Herba | dagang |
+| | Kultivator Pengembara | misi, duel |
+| | Bandit Kultivator | musuh |
+| Pembangunan Fondasi | Tabib Pil | dagang pil, misi, berobat |
+| | Pedagang Keliling | dagang |
+| | Pendekar Pedang | duel |
+| | Kultivator Iblis | musuh |
+| | Penjaga Gerbang Sekte | duel, misi berburu |
+| Inti Emas | Tetua Sekte | mengajar, duel |
+| | Pandai Artefak | menjual pedang terbang dan jimat |
+| | Peri Teratai | berobat |
+| | Pembunuh Bayangan | musuh |
+| Jiwa Baru Lahir | Ketua Sekte | tiga misi mengalahkan bos, duel |
+| | Pertapa Gunung | mengajar |
+| | Raja Iblis Muda | musuh |
+| Transformasi Dewa | Leluhur Abadi | wejangan sekali seumur hidup, duel |
+
+- **Duel** berhenti saat nyawa salah satu pihak tinggal 30%, tidak ada yang mati. Hadiah sekali sehari per jenis NPC.
+- **Musuh** hanya muncul bila ranahnya paling tinggi satu tingkat di atasmu, dan tidak muncul di Peaceful.
+- Batu Spirit adalah mata uang.
+- Perintah (cheats): `/kultivasi npc semua` memajang ke-20 NPC (diam), `/kultivasi npc <id>` memanggil satu.
+
 ## Resep
 | Hasil | Bahan |
 |---|---|

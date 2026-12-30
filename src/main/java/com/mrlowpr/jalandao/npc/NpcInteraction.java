@@ -1,0 +1,178 @@
+package com.mrlowpr.jalandao.npc;
+
+import com.mrlowpr.jalandao.cultivation.Cultivation;
+import com.mrlowpr.jalandao.cultivation.CultivationData;
+import com.mrlowpr.jalandao.network.Net;
+import com.mrlowpr.jalandao.registry.ModContent;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.ArrayList;
+
+/** Semua yang terjadi di server saat pemain berurusan dengan NPC. */
+public final class NpcInteraction {
+    public static final long DAY = 24000;
+
+    private NpcInteraction() {}
+
+    public static void open(ServerPlayer player, CultivatorEntity npc) {
+        CultivationData data = CultivationData.get(player);
+        NpcKind kind = npc.kind();
+        NpcQuests.Quest quest = NpcQuests.current(data, kind);
+        int have = quest == null || quest.item() == null ? 0 : count(player, quest.item().get());
+        NpcQuests.Status status = NpcQuests.status(data, kind, player.level().getGameTime(), have);
+        int progress = quest == null ? 0 : quest.type() == NpcQuests.Type.DELIVER ? Math.min(have, quest.count())
+                : NpcQuests.count(data, kind);
+        Net.dialog(player, new Net.DialogPacket(npc.getId(), kind.ordinal(), npc.getRandom().nextInt(3), status.ordinal(),
+                NpcQuests.step(data, kind), progress, quest == null ? 0 : quest.count()));
+    }
+
+    /** Tombol pada layar dialog. */
+    public static void act(ServerPlayer player, int entityId, NpcKind.Cap action) {
+        Entity entity = player.level().getEntity(entityId);
+        if (!(entity instanceof CultivatorEntity npc) || !npc.isAlive() || npc.distanceToSqr(player) > 64) return;
+        NpcKind kind = npc.kind();
+        if (!kind.can(action) || kind.hostile() || npc.isDueling() || npc.getTarget() == player) return;
+        switch (action) {
+            case TRADE -> {
+                if (npc.getTradingPlayer() != null && npc.getTradingPlayer() != player) return;
+                npc.setTradingPlayer(player);
+                npc.openTradingScreen(player, npc.getDisplayName(), 1);
+            }
+            case QUEST -> quest(player, npc);
+            case DUEL -> {
+                npc.startDuel(player);
+                Cultivation.say(player, ChatFormatting.YELLOW, "message.jalandao.duel.start", npc.getDisplayName());
+            }
+            case TEACH -> teach(player, npc);
+            case HEAL -> heal(player, npc);
+            default -> {
+            }
+        }
+    }
+
+    private static void quest(ServerPlayer player, CultivatorEntity npc) {
+        CultivationData data = CultivationData.get(player);
+        NpcKind kind = npc.kind();
+        NpcQuests.Quest quest = NpcQuests.current(data, kind);
+        if (quest == null) return;
+        long now = player.level().getGameTime();
+        int have = quest.item() == null ? 0 : count(player, quest.item().get());
+        NpcQuests.Status status = NpcQuests.status(data, kind, now, have);
+        if (status == NpcQuests.Status.AVAILABLE) {
+            NpcQuests.accept(data, kind);
+            Cultivation.say(player, ChatFormatting.AQUA, "message.jalandao.quest.accept", npc.getDisplayName());
+        } else if (status == NpcQuests.Status.READY) {
+            if (quest.item() != null && !take(player, quest.item().get(), quest.count())) return;
+            NpcQuests.complete(data, kind, now);
+            for (ItemStack reward : new ArrayList<>(quest.reward().get())) give(player, reward);
+            Cultivation.say(player, ChatFormatting.GREEN, "message.jalandao.quest.done", quest.progress());
+        }
+        Cultivation.commit(player, data);
+        open(player, npc);
+    }
+
+    private static void teach(ServerPlayer player, CultivatorEntity npc) {
+        CultivationData data = CultivationData.get(player);
+        NpcKind kind = npc.kind();
+        if (data.realm.ordinal() >= kind.realm.ordinal()) {
+            Cultivation.say(player, ChatFormatting.GRAY, "message.jalandao.teach.equal");
+            return;
+        }
+        long now = player.level().getGameTime();
+        String key = "teach_" + kind.id;
+        boolean ancestor = kind == NpcKind.LELUHUR;
+        if (ancestor ? data.npc.getBoolean(key) : waiting(data, key, now)) {
+            Cultivation.say(player, ChatFormatting.GRAY, "message.jalandao.teach.later");
+            return;
+        }
+        int price = ancestor ? 0 : kind == NpcKind.PERTAPA ? 16 : 8;
+        if (price > 0 && !take(player, NpcKind.currency(), price)) {
+            Cultivation.say(player, ChatFormatting.RED, "message.jalandao.npc.no_money", price);
+            return;
+        }
+        if (ancestor) {
+            data.npc.putBoolean(key, true);
+            data.insight = CultivationData.MAX_INSIGHT;
+            data.addProgress(data.needed());
+            give(player, new ItemStack(ModContent.MARROW_PILL.get()));
+        } else {
+            data.npc.putLong(key, now + DAY);
+            data.insight = Math.min(CultivationData.MAX_INSIGHT, data.insight + (kind == NpcKind.PERTAPA ? 0.15 : 0.1));
+            data.addProgress(kind == NpcKind.PERTAPA ? 500 : 100);
+        }
+        Cultivation.say(player, ChatFormatting.GREEN, "message.jalandao.teach.done", npc.getDisplayName());
+        Cultivation.commit(player, data);
+    }
+
+    private static void heal(ServerPlayer player, CultivatorEntity npc) {
+        CultivationData data = CultivationData.get(player);
+        int price = data.realm.ordinal() == 0 ? 0 : 2;
+        if (price > 0 && !take(player, NpcKind.currency(), price)) {
+            Cultivation.say(player, ChatFormatting.RED, "message.jalandao.npc.no_money", price);
+            return;
+        }
+        player.setHealth(player.getMaxHealth());
+        player.getActiveEffects().stream().map(MobEffectInstance::getEffect)
+                .filter(e -> e.getCategory() == MobEffectCategory.HARMFUL).toList().forEach(player::removeEffect);
+        Cultivation.say(player, ChatFormatting.GREEN, "message.jalandao.heal.done", npc.getDisplayName());
+    }
+
+    public static void duelWon(ServerPlayer player, NpcKind kind) {
+        CultivationData data = CultivationData.get(player);
+        Cultivation.say(player, ChatFormatting.GOLD, "message.jalandao.duel.win", Component.translatable(kind.nameKey()));
+        long now = player.level().getGameTime();
+        String key = "duel_" + kind.id;
+        if (!waiting(data, key, now)) {
+            data.npc.putLong(key, now + DAY);
+            int rank = kind.realm.ordinal() + 1;
+            int gain = 60 * rank * rank;
+            data.addProgress(gain);
+            data.insight = Math.min(CultivationData.MAX_INSIGHT, data.insight + 0.05);
+            give(player, new ItemStack(NpcKind.currency(), rank));
+            Cultivation.say(player, ChatFormatting.GREEN, "message.jalandao.duel.reward", gain);
+        }
+        Cultivation.commit(player, data);
+    }
+
+    public static void slainHostile(ServerPlayer player, CultivatorEntity npc) {
+        CultivationData data = CultivationData.get(player);
+        data.addProgress(npc.getMaxHealth() * 1.5 * data.root.speed());
+        NpcQuests.onKill(data);
+        Cultivation.commit(player, data);
+    }
+
+    private static boolean waiting(CultivationData data, String key, long now) {
+        long next = data.npc.getLong(key);
+        return next > now && next - now <= DAY;
+    }
+
+    public static int count(ServerPlayer player, Item item) {
+        return player.getInventory().countItem(item);
+    }
+
+    /** Mengambil barang dari inventaris hanya kalau jumlahnya cukup. */
+    public static boolean take(ServerPlayer player, Item item, int amount) {
+        if (player.getAbilities().instabuild) return true;
+        if (count(player, item) < amount) return false;
+        var inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize() && amount > 0; i++) {
+            ItemStack stack = inventory.getItem(i);
+            if (!stack.is(item)) continue;
+            int used = Math.min(amount, stack.getCount());
+            stack.shrink(used);
+            amount -= used;
+        }
+        return true;
+    }
+
+    private static void give(ServerPlayer player, ItemStack stack) {
+        if (!player.getInventory().add(stack)) player.drop(stack, false);
+    }
+}

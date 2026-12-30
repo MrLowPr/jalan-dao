@@ -48,6 +48,10 @@ public final class ClientHooks {
         }
     }
 
+    public static void dialog(Net.DialogPacket packet) {
+        Minecraft.getInstance().setScreen(new DialogScreen(packet));
+    }
+
     public static void openPanel() {
         Minecraft.getInstance().setScreen(new CultivationScreen());
     }

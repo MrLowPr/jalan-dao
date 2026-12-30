@@ -5,6 +5,8 @@ import com.mrlowpr.jalandao.client.ClientHooks;
 import com.mrlowpr.jalandao.cultivation.Cultivation;
 import com.mrlowpr.jalandao.cultivation.CultivationData;
 import com.mrlowpr.jalandao.cultivation.Techniques;
+import com.mrlowpr.jalandao.npc.NpcInteraction;
+import com.mrlowpr.jalandao.npc.NpcKind;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,7 +22,7 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 public final class Net {
-    private static final String VERSION = "2";
+    private static final String VERSION = "3";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             JalanDao.id("main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -33,6 +35,8 @@ public final class Net {
     public record SyncPacket(CompoundTag data) {}
     public record FlightPacket(int entityId, boolean flying) {}
     public record MeditationPacket(int entityId, boolean meditating) {}
+    public record DialogPacket(int entityId, int kind, int line, int status, int step, int progress, int needed) {}
+    public record NpcActionPacket(int entityId, NpcKind.Cap action) {}
 
     private Net() {}
 
@@ -59,6 +63,49 @@ public final class Net {
                 },
                 buf -> new MeditationPacket(buf.readVarInt(), buf.readBoolean()),
                 Net::handleMeditation, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(4, DialogPacket.class,
+                (DialogPacket m, FriendlyByteBuf buf) -> {
+                    buf.writeVarInt(m.entityId());
+                    buf.writeVarInt(m.kind());
+                    buf.writeVarInt(m.line());
+                    buf.writeVarInt(m.status());
+                    buf.writeVarInt(m.step());
+                    buf.writeVarInt(m.progress());
+                    buf.writeVarInt(m.needed());
+                },
+                buf -> new DialogPacket(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
+                        buf.readVarInt(), buf.readVarInt(), buf.readVarInt()),
+                Net::handleDialog, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(5, NpcActionPacket.class,
+                (NpcActionPacket m, FriendlyByteBuf buf) -> {
+                    buf.writeVarInt(m.entityId());
+                    buf.writeEnum(m.action());
+                },
+                buf -> new NpcActionPacket(buf.readVarInt(), buf.readEnum(NpcKind.Cap.class)),
+                Net::handleNpcAction, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+    }
+
+    public static void dialog(ServerPlayer player, DialogPacket packet) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+    }
+
+    public static void npcAction(int entityId, NpcKind.Cap action) {
+        CHANNEL.sendToServer(new NpcActionPacket(entityId, action));
+    }
+
+    private static void handleDialog(DialogPacket packet, Supplier<NetworkEvent.Context> context) {
+        context.get().enqueueWork(() ->
+                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHooks.dialog(packet)));
+        context.get().setPacketHandled(true);
+    }
+
+    private static void handleNpcAction(NpcActionPacket packet, Supplier<NetworkEvent.Context> context) {
+        context.get().enqueueWork(() -> {
+            ServerPlayer player = context.get().getSender();
+            if (player == null || !player.isAlive() || player.isSpectator()) return;
+            NpcInteraction.act(player, packet.entityId(), packet.action());
+        });
+        context.get().setPacketHandled(true);
     }
 
     public static void send(Action action) {

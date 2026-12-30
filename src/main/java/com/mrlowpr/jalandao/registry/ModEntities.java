@@ -4,6 +4,7 @@ import com.mrlowpr.jalandao.JalanDao;
 import com.mrlowpr.jalandao.boss.BloodElderEntity;
 import com.mrlowpr.jalandao.boss.JadeTigerEntity;
 import com.mrlowpr.jalandao.boss.TombRemnantEntity;
+import com.mrlowpr.jalandao.npc.CultivatorEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
@@ -28,6 +29,10 @@ public final class ModEntities {
             () -> EntityType.Builder.of(BloodElderEntity::new, MobCategory.MONSTER).sized(0.95f, 2.65f)
                     .clientTrackingRange(10).fireImmune().build("blood_elder"));
 
+    public static final RegistryObject<EntityType<CultivatorEntity>> CULTIVATOR = ENTITIES.register("cultivator",
+            () -> EntityType.Builder.of(CultivatorEntity::new, MobCategory.MISC).sized(0.6f, 1.95f)
+                    .clientTrackingRange(10).build("cultivator"));
+
     private ModEntities() {}
 
     public static void register(IEventBus bus) {
@@ -36,6 +41,7 @@ public final class ModEntities {
 
     @SubscribeEvent
     public static void attributes(EntityAttributeCreationEvent event) {
+        event.put(CULTIVATOR.get(), CultivatorEntity.attributes().build());
         event.put(JADE_TIGER.get(), JadeTigerEntity.attributes().build());
         event.put(TOMB_REMNANT.get(), TombRemnantEntity.attributes().build());
         event.put(BLOOD_ELDER.get(), BloodElderEntity.attributes().build());

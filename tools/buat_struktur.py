@@ -15,11 +15,13 @@ def _str(s):
 
 
 def _payload(v):
-    """(id tag, isi) untuk nilai Python: int, str, list, dict."""
+    """(id tag, isi) untuk nilai Python: int, float (double), str, list, dict."""
     if isinstance(v, bool):
         return 1, struct.pack(">b", v)
     if isinstance(v, int):
         return 3, struct.pack(">i", v)
+    if isinstance(v, float):
+        return 6, struct.pack(">d", v)
     if isinstance(v, str):
         return 8, _str(v)
     if isinstance(v, list):
@@ -38,6 +40,12 @@ class Build:
     def __init__(self, sx, sy, sz):
         self.size = (sx, sy, sz)
         self.blocks = {}
+        self.entities = []
+
+    def npc(self, x, y, z, kind):
+        """NPC yang berdiri di atas lantai pada blok (x, y, z)."""
+        self.entities.append({"pos": [x + 0.5, float(y), z + 0.5], "blockPos": [x, y, z],
+                              "nbt": {"id": "jalandao:cultivator", "Kind": kind}})
 
     def set(self, x, y, z, name, nbt=None, **props):
         sx, sy, sz = self.size
@@ -137,7 +145,7 @@ class Build:
             if nbt:
                 item["nbt"] = nbt
             blocks.append(item)
-        root = {"DataVersion": 3465, "size": list(self.size), "palette": palette, "blocks": blocks, "entities": []}
+        root = {"DataVersion": 3465, "size": list(self.size), "palette": palette, "blocks": blocks, "entities": self.entities}
         kind, data = _payload(root)
         OUT.mkdir(parents=True, exist_ok=True)
         (OUT / (name + ".nbt")).write_bytes(gzip.compress(bytes([kind]) + _str("") + data, mtime=0))
@@ -172,6 +180,7 @@ def paviliun():
     for x, z in ((1, 1), (9, 1), (1, 9), (9, 9)):
         b.set(x, 0, z, "grass_block", snowy=False)
         b.set(x, 1, z, "jalandao:spirit_grass")
+    b.npc(7, 1, 4, "pengembara")
     b.save("paviliun")
 
 
@@ -201,6 +210,7 @@ def altar():
         b.set(x, 1, z, "amethyst_cluster", facing="up", waterlogged=False)
     b.chest(6, 1, 9, "altar")
     b.set(6, 1, 3, "jalandao:seal_tiger", dormant=False)
+    b.npc(9, 1, 9, "pertapa")
     b.save("altar_urat")
 
 
@@ -343,6 +353,11 @@ def sekte():
               waterlogged=False)
         b.lantern(x, 2, z)
     b.set(16, 1, 11, "jalandao:seal_demon", dormant=False)
+    for x, y, z, kind in ((13, 1, 2, "penjaga"), (19, 1, 2, "penjaga"), (7, 1, 12, "murid_luar"),
+                          (25, 1, 12, "murid_luar"), (9, 1, 17, "murid_luar"), (23, 1, 16, "murid_dalam"),
+                          (23, 1, 10, "murid_dalam"), (12, 2, 25, "tetua"), (20, 2, 25, "ketua_sekte"),
+                          (6, 1, 5, "tabib")):
+        b.npc(x, y, z, kind)
     b.save("sekte")
 
 

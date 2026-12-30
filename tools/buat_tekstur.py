@@ -201,6 +201,104 @@ def blood_pearl():
     save(img, "item/blood_pearl.png")
 
 
+# ---------- 20 NPC ----------
+def npc(name, robe, trim, hair, skin=(226, 186, 152), eye=(40, 30, 30), pattern="sash", beard=None, veil=None,
+        mark=None, female=False, straw=(206, 172, 92), metal=(236, 196, 80)):
+    img = Image.new("RGBA", (64, 96))
+
+    def head(face, x, y, fw, fh):
+        side = face in ("left", "right") and (y < (6 if female else 4))
+        if face == "top" or y < 2 or face == "back" or side:
+            return noisy(hair, 6)
+        return noisy(skin, 4)
+
+    def cloth(face, x, y, fw, fh):
+        if face not in ("top", "bottom"):
+            if pattern == "cross" and face == "front" and abs(x - y // 2 - 1) < 1:
+                return noisy(trim, 6)
+            if pattern == "stripe" and face in ("front", "back") and x in (1, fw - 2):
+                return noisy(trim, 6)
+            if pattern == "vest" and face == "front" and 2 <= x <= fw - 3:
+                return noisy(shade(trim, 30), 6)
+            if pattern == "patch" and face == "front" and ((x < 3 and 3 < y < 6) or (x > 4 and 9 < y < 12)):
+                return noisy(trim, 6)
+            if 8 <= y <= 9:
+                return noisy(trim, 6)
+        return noisy(robe, 8)
+
+    def arm(face, x, y, fw, fh):
+        if face == "bottom" or (y >= 10 and face != "top"):
+            return noisy(skin, 4)
+        return noisy(trim if y in (8, 9) else robe, 8)
+
+    box(img, 0, 0, 8, 8, 8, head)
+    box(img, 16, 16, 8, 12, 4, cloth)
+    box(img, 40, 16, 4, 12, 4, arm)
+    box(img, 0, 16, 4, 12, 4, lambda f, x, y, fw, fh: noisy((52, 40, 34), 6) if y >= 10 or f == "bottom"
+        else noisy(shade(robe, -30), 6))
+    box(img, 0, 32, 9, 11, 5, lambda f, x, y, fw, fh: noisy(trim, 6) if (y >= fh - 2 and f not in ("top", "bottom"))
+        or (f == "front" and abs(x - 4) < 1) else noisy(robe if x % 3 else shade(robe, -14), 6))
+    # rambut di lapisan luar kepala
+    box(img, 32, 0, 8, 8, 8, lambda f, x, y, fw, fh: None if f == "bottom" or (f == "front" and (y > 1 and 0 < x < 7))
+        or (f == "front" and y > 3) else noisy(hair, 8))
+    # aksesori
+    box(img, 0, 62, 12, 1, 12, lambda f, x, y, fw, fh: noisy(straw if (x + y) % 3 else shade(straw, -30), 6))
+    box(img, 0, 76, 6, 3, 6, lambda f, x, y, fw, fh: noisy(trim if y == fh - 1 and f not in ("top", "bottom") else straw, 6))
+    box(img, 0, 48, 4, 3, 4, lambda f, x, y, fw, fh: noisy(metal if y == fh - 1 and f not in ("top", "bottom") else hair, 6))
+    box(img, 28, 32, 8, 2, 8, lambda f, x, y, fw, fh: None if f in ("top", "bottom") else
+        noisy(metal, 10) if (y == 1 or x % 3 == 0) else None)
+    box(img, 16, 48, 8, 10, 1, lambda f, x, y, fw, fh: noisy(hair, 9))
+    box(img, 34, 48, 8, 8, 4, lambda f, x, y, fw, fh: noisy((96, 62, 36) if x % 4 else (140, 100, 60), 8))
+    box(img, 58, 42, 1, 18, 2, lambda f, x, y, fw, fh: noisy(metal, 8) if y in (5, 6) else
+        noisy((70, 40, 30), 6) if y < 5 else noisy((196, 208, 220), 8))
+    box(img, 50, 62, 2, 5, 2, lambda f, x, y, fw, fh: noisy((226, 210, 190) if y > 1 else (110, 16, 18), 5))
+
+    d = ImageDraw.Draw(img)
+    d.rectangle([9, 12, 10, 12], fill=(250, 250, 250, 255))
+    d.rectangle([13, 12, 14, 12], fill=(250, 250, 250, 255))
+    d.point([(10, 12), (13, 12)], fill=eye + (255,))
+    d.rectangle([9, 11, 10, 11], fill=hair + (255,))
+    d.rectangle([13, 11, 14, 11], fill=hair + (255,))
+    d.rectangle([11, 14, 12, 14], fill=((176, 80, 84) if female else (150, 96, 80)) + (255,))
+    if beard:
+        d.rectangle([10, 14, 13, 15], fill=beard + (255,))
+        d.rectangle([11, 14, 12, 14], fill=(130, 80, 70, 255))
+    if veil:
+        d.rectangle([8, 13, 15, 15], fill=veil + (255,))
+    if mark:
+        d.line([(11, 9), (12, 10)], fill=mark + (255,))
+    save(img, "entity/npc/%s.png" % name)
+
+
+def npcs():
+    black, brown, grey, white = (30, 24, 26), (84, 54, 34), (150, 150, 156), (232, 234, 240)
+    npc("petani", (150, 118, 78), (96, 74, 46), black, skin=(204, 156, 112), pattern="patch")
+    npc("pemburu", (92, 84, 52), (60, 40, 26), brown, skin=(196, 148, 108), pattern="vest", beard=brown)
+    npc("murid_luar", (168, 176, 184), (86, 100, 116), black)
+    npc("murid_dalam", (70, 120, 176), (232, 236, 244), black, pattern="cross")
+    npc("pemetik_herba", (96, 150, 82), (222, 208, 150), brown, female=True, pattern="vest")
+    npc("pengembara", (128, 108, 92), (60, 52, 48), black, pattern="cross", beard=(70, 56, 50))
+    npc("bandit", (74, 58, 50), (150, 40, 34), black, skin=(188, 138, 100), pattern="patch", veil=(120, 34, 30))
+    npc("tabib", (228, 224, 206), (70, 134, 96), grey, pattern="cross", beard=grey)
+    npc("pedagang", (150, 72, 140), (226, 178, 70), brown, pattern="vest", beard=brown)
+    npc("pendekar", (232, 236, 244), (48, 92, 150), black, pattern="stripe")
+    npc("iblis", (62, 30, 74), (196, 40, 60), (70, 18, 24), skin=(206, 190, 196), eye=(220, 30, 40),
+        pattern="cross", mark=(220, 30, 40))
+    npc("penjaga", (140, 44, 40), (206, 164, 70), black, pattern="stripe", metal=(190, 196, 208))
+    npc("tetua", (40, 90, 96), (220, 190, 100), white, pattern="cross", beard=white)
+    npc("pandai_artefak", (100, 72, 56), (220, 120, 40), (120, 40, 20), skin=(198, 146, 110), pattern="vest",
+        beard=(120, 40, 20))
+    npc("peri_teratai", (244, 176, 204), (250, 240, 244), (56, 36, 46), skin=(244, 214, 196), female=True,
+        mark=(230, 60, 130))
+    npc("pembunuh", (26, 26, 34), (80, 84, 100), black, pattern="stripe", veil=(20, 20, 28), eye=(120, 90, 200))
+    npc("ketua_sekte", (236, 196, 72), (150, 30, 30), grey, pattern="cross", beard=grey, mark=(190, 30, 30))
+    npc("pertapa", (170, 160, 130), (110, 130, 90), white, beard=white, pattern="patch", straw=(150, 156, 96))
+    npc("raja_iblis", (40, 8, 14), (214, 30, 40), white, skin=(214, 204, 214), eye=(255, 30, 30),
+        pattern="stripe", mark=(255, 40, 40), metal=(200, 40, 60))
+    npc("leluhur", (246, 246, 252), (232, 200, 90), white, eye=(60, 190, 230), pattern="cross", beard=white,
+        mark=(240, 200, 60))
+
+
 if __name__ == "__main__":
     tiger()
     remnant()
@@ -214,3 +312,4 @@ if __name__ == "__main__":
     jade_claw()
     soul_sword()
     blood_pearl()
+    npcs()

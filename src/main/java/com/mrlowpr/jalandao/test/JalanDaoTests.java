@@ -6,6 +6,11 @@ import com.mrlowpr.jalandao.boss.BossKind;
 import com.mrlowpr.jalandao.boss.BossRewards;
 import com.mrlowpr.jalandao.boss.BossSealBlock;
 import com.mrlowpr.jalandao.registry.ModContent;
+import com.mrlowpr.jalandao.npc.CultivatorEntity;
+import com.mrlowpr.jalandao.npc.NpcKind;
+import com.mrlowpr.jalandao.npc.NpcQuests;
+import com.mrlowpr.jalandao.npc.NpcSpawner;
+import com.mrlowpr.jalandao.registry.ModEntities;
 import com.mrlowpr.jalandao.cultivation.Cultivation;
 import com.mrlowpr.jalandao.cultivation.CultivationData;
 import com.mrlowpr.jalandao.cultivation.Element;
@@ -113,6 +118,11 @@ public class JalanDaoTests {
         seals.forEach((name, seal) -> helper.assertTrue(!server.getStructureManager().get(JalanDao.id(name)).orElseThrow()
                         .filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), seal.get()).isEmpty(),
                 "segel hilang dari struktur: " + name));
+        var expected = java.util.Map.of("paviliun", 1, "altar_urat", 1, "sekte", 10);
+        expected.forEach((name, count) -> {
+            var saved = server.getStructureManager().get(JalanDao.id(name)).orElseThrow().save(new net.minecraft.nbt.CompoundTag());
+            helper.assertTrue(saved.getList("entities", 10).size() == count, "jumlah NPC salah di " + name);
+        });
         for (BossKind kind : BossKind.values()) {
             helper.assertTrue(server.getLootData().getLootTable(JalanDao.id("entities/" + kind.id)) != net.minecraft.world.level.storage.loot.LootTable.EMPTY,
                     "jarahan bos hilang: " + kind.id);
@@ -206,6 +216,87 @@ public class JalanDaoTests {
         helper.assertTrue(demon.suppression(data) < 1f, "ranah rendah harus tertekan");
         data.realm = Realm.CORE;
         helper.assertTrue(demon.suppression(data) == 1f, "ranah setara tidak tertekan");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void npcRoster(GameTestHelper helper) {
+        var level = helper.getLevel();
+        helper.assertTrue(NpcKind.values().length == 20, "harus ada 20 jenis NPC");
+        var realms = java.util.EnumSet.noneOf(Realm.class);
+        for (NpcKind kind : NpcKind.values()) {
+            realms.add(kind.realm);
+            CultivatorEntity npc = ModEntities.CULTIVATOR.get().create(level);
+            npc.setKind(kind);
+            helper.assertTrue(npc.getMaxHealth() == kind.maxHealth() && npc.getHealth() == npc.getMaxHealth(), "nyawa salah: " + kind.id);
+            var tag = new net.minecraft.nbt.CompoundTag();
+            npc.saveWithoutId(tag);
+            CultivatorEntity copy = ModEntities.CULTIVATOR.get().create(level);
+            copy.load(tag);
+            helper.assertTrue(copy.kind() == kind && copy.getMaxHealth() == kind.maxHealth(), "jenis hilang setelah disimpan: " + kind.id);
+            // NPC dari struktur hanya membawa jenisnya
+            var bare = new net.minecraft.nbt.CompoundTag();
+            bare.putString("Kind", kind.id);
+            CultivatorEntity placed = ModEntities.CULTIVATOR.get().create(level);
+            placed.load(bare);
+            helper.assertTrue(placed.kind() == kind && placed.getHealth() == kind.maxHealth(), "NPC struktur salah: " + kind.id);
+            helper.assertTrue(!kind.can(NpcKind.Cap.TRADE) || !npc.getOffers().isEmpty(), "dagangan kosong: " + kind.id);
+            helper.assertTrue(!kind.can(NpcKind.Cap.QUEST) || !NpcQuests.of(kind).isEmpty(), "misi kosong: " + kind.id);
+        }
+        helper.assertTrue(realms.size() == Realm.values().length, "tiap ranah harus punya NPC");
+        var random = net.minecraft.util.RandomSource.create(3);
+        for (int i = 0; i < 2000; i++) {
+            NpcKind kind = NpcSpawner.pick(random, Realm.MORTAL, false);
+            helper.assertTrue(!kind.hostile() || kind.realm.ordinal() <= Realm.QI.ordinal(), "musuh terlalu kuat untuk fana: " + kind.id);
+            helper.assertTrue(!NpcSpawner.pick(random, Realm.SPIRIT, true).hostile(), "Peaceful tidak boleh ada musuh");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void npcQuests(GameTestHelper helper) {
+        CultivationData data = new CultivationData();
+        NpcKind hunter = NpcKind.PEMBURU;
+        helper.assertTrue(NpcQuests.status(data, hunter, 100, 0) == NpcQuests.Status.AVAILABLE, "misi harus tersedia");
+        helper.assertTrue(!NpcQuests.onKill(data), "belum ada misi yang diterima");
+        NpcQuests.accept(data, hunter);
+        for (int i = 0; i < 5; i++) NpcQuests.onKill(data);
+        CultivationData copy = new CultivationData();
+        copy.load(data.write());
+        helper.assertTrue(NpcQuests.status(copy, hunter, 100, 0) == NpcQuests.Status.READY, "lima buruan harus menyelesaikan misi");
+        NpcQuests.complete(copy, hunter, 100);
+        helper.assertTrue(copy.progress > 0, "misi memberi kultivasi");
+        helper.assertTrue(NpcQuests.status(copy, hunter, 200, 0) == NpcQuests.Status.COOLDOWN, "harus jeda sehari");
+        helper.assertTrue(NpcQuests.status(copy, hunter, 100 + NpcQuests.REPEAT_TICKS, 0) == NpcQuests.Status.AVAILABLE, "besok tersedia lagi");
+
+        NpcKind master = NpcKind.KETUA_SEKTE;
+        for (BossKind boss : BossKind.values()) {
+            NpcQuests.accept(data, master);
+            helper.assertTrue(NpcQuests.status(data, master, 0, 0) == NpcQuests.Status.ACTIVE, "belum mengalahkan " + boss.id);
+            data.bossMarks |= boss.bit();
+            helper.assertTrue(NpcQuests.status(data, master, 0, 0) == NpcQuests.Status.READY, "tanda Dao menyelesaikan misi");
+            NpcQuests.complete(data, master, 0);
+        }
+        helper.assertTrue(NpcQuests.status(data, master, 0, 0) == NpcQuests.Status.FINISHED, "rantai misi selesai");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void npcDuel(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(level);
+        CultivatorEntity npc = ModEntities.CULTIVATOR.get().create(level);
+        npc.setKind(NpcKind.MURID_LUAR);
+        BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
+        npc.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+        // duel dimulai tanpa masuk dunia supaya tidak ada tick yang membatalkannya
+        npc.startDuel(player);
+        helper.assertTrue(npc.isDueling(player), "duel harus berjalan");
+        npc.hurt(level.damageSources().generic(), 1000);
+        helper.assertTrue(npc.getHealth() == npc.getMaxHealth(), "pihak lain tidak boleh ikut melukai");
+        npc.setHealth(npc.getMaxHealth() * 0.35f);
+        helper.assertTrue(npc.suppression(new CultivationData()) < 1f, "fana tertekan oleh ranah Qi");
+        npc.discard();
         helper.succeed();
     }
 

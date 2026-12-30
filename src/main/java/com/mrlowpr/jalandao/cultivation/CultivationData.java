@@ -30,6 +30,8 @@ public class CultivationData {
     /** Tanda Dao: satu bit untuk tiap bos yang pernah dikalahkan. */
     public int bossMarks;
     public static final double MARK_BONUS = 0.05;
+    /** Keadaan misi dan jeda layanan NPC. */
+    public CompoundTag npc = new CompoundTag();
 
     public static CultivationData get(Player player) {
         CompoundTag persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
@@ -60,6 +62,7 @@ public class CultivationData {
         tag.putBoolean("swordFlight", swordFlight);
         tag.putInt("tribulationLeft", tribulationLeft);
         tag.putInt("bossMarks", bossMarks);
+        tag.put("npc", npc.copy());
         return tag;
     }
 
@@ -81,6 +84,7 @@ public class CultivationData {
         swordFlight = tag.getBoolean("swordFlight");
         tribulationLeft = tag.getInt("tribulationLeft");
         bossMarks = tag.getInt("bossMarks");
+        npc = tag.getCompound("npc").copy();
     }
 
     public int needed() {

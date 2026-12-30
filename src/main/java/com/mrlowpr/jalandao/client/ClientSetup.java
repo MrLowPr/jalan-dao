@@ -41,10 +41,12 @@ public final class ClientSetup {
         event.registerLayerDefinition(BossModels.TIGER, BossModels::tiger);
         event.registerLayerDefinition(BossModels.REMNANT, BossModels::remnant);
         event.registerLayerDefinition(BossModels.ELDER, BossModels::elder);
+        event.registerLayerDefinition(BossModels.CULTIVATOR, CultivatorModel::create);
     }
 
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModEntities.CULTIVATOR.get(), CultivatorRenderer::new);
         event.registerEntityRenderer(ModEntities.JADE_TIGER.get(), BossRenderers.Tiger::new);
         event.registerEntityRenderer(ModEntities.TOMB_REMNANT.get(),
                 context -> new BossRenderers.Robed<>(context, BossModels.REMNANT, "tomb_remnant", 1.05f));

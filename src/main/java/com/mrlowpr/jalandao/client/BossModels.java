@@ -15,6 +15,7 @@ public final class BossModels {
     public static final ModelLayerLocation TIGER = layer("jade_tiger");
     public static final ModelLayerLocation REMNANT = layer("tomb_remnant");
     public static final ModelLayerLocation ELDER = layer("blood_elder");
+    public static final ModelLayerLocation CULTIVATOR = layer("cultivator");
 
     private BossModels() {}
 
