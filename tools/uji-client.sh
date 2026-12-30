@@ -66,6 +66,22 @@ tombol F5 6
 foto 06-terbang-belakang
 tombol F5 6
 foto 07-terbang-depan
+tombol F5 2                       # kembali ke orang pertama
+xdotool mousedown 3; sleep 0.6; xdotool mouseup 3; sleep 6   # turun dari pedang
+perintah '/clear'
+tombol r 1
+foto 08-teknik
+# naik ke Inti Emas; terobosan bisa gagal, jadi dicoba beberapa kali
+perintah '/kultivasi ranah foundation 3'
+for _ in 1 2 3 4 5 6; do
+  perintah '/kultivasi isi'
+  tombol k 2
+done
+foto 09-tribulasi
+sleep 15
+foto 10-setelah-tribulasi
+perintah '/kultivasi info'
+foto 11-info
 
 gagal=0
 pgrep -f 'forgeclientuserdev' > /dev/null || { echo 'Client mati saat diuji'; gagal=1; }

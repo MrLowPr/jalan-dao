@@ -69,7 +69,7 @@ public final class ClientEvents {
         pose.translate(0, -0.08, 0);
         // rebahkan sprite, lalu putar supaya ujung pedang mengarah ke depan
         pose.mulPose(Axis.XP.rotationDegrees(90));
-        pose.mulPose(Axis.ZP.rotationDegrees(45));
+        pose.mulPose(Axis.ZP.rotationDegrees(-45));
         pose.scale(2.2f, 2.2f, 2.2f);
         Minecraft.getInstance().getItemRenderer().renderStatic(new ItemStack(ModContent.FLYING_SWORD.get()),
                 ItemDisplayContext.FIXED, event.getPackedLight(), OverlayTexture.NO_OVERLAY, pose,

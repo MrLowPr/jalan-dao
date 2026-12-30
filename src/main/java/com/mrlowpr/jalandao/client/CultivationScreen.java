@@ -24,7 +24,7 @@ public class CultivationScreen extends Screen {
     protected void init() {
         int x = (width - W) / 2;
         int y = (height - H) / 2 + H - 24;
-        addRenderableWidget(Button.builder(Component.translatable("key.jalandao.meditate"), b -> {
+        addRenderableWidget(Button.builder(Component.translatable("screen.jalandao.sit"), b -> {
             Net.send(Net.Action.MEDITATE);
             onClose();
         }).bounds(x + 8, y, 90, 18).build());

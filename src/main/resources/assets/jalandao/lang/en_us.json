@@ -98,5 +98,6 @@
   "guide.jalandao.6": "Flying Sword: right-click from Foundation Establishment on.",
   "guide.jalandao.7": "Command: /kultivasi info",
   "hud.jalandao.chance": "Breakthrough: %s%%",
-  "hud.jalandao.chance_rising": "Breakthrough: %s%% ▲"
+  "hud.jalandao.chance_rising": "Breakthrough: %s%% ▲",
+  "screen.jalandao.sit": "Meditate"
 }
