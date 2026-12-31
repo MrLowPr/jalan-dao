@@ -58,7 +58,7 @@
   "hud.jalandao.meditating": "Bersila... peluang terobosan %s%%",
   "hud.jalandao.tribulation": "TRIBULASI SURGAWI: %s sambaran lagi",
   "screen.jalandao.title": "Jalan Dao",
-  "screen.jalandao.guide": "Panduan / Status",
+  "screen.jalandao.guide": "Panduan",
   "screen.jalandao.realm": "Ranah",
   "screen.jalandao.root": "Akar",
   "screen.jalandao.speed": "Kecepatan",
@@ -436,5 +436,7 @@
   "message.jalandao.sever.2": "Memutus obsesi pada Dao...",
   "message.jalandao.free_flight": "Hukum alam tunduk: kau bisa terbang (lompat dua kali).",
   "message.jalandao.rebirth": "Jiwa bayi spiritmu menyelamatkanmu dari kematian!",
-  "message.jalandao.treasure": "Mata harta: %s peti terlihat."
+  "message.jalandao.treasure": "Mata harta: %s peti terlihat.",
+  "screen.jalandao.no_technique": "Belum ada. Capai Pengembunan Qi.",
+  "message.jalandao.sect.hall": "Halaman sektemu ada di %s %s %s."
 }

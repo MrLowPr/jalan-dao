@@ -125,6 +125,10 @@ public final class CharacterCreation {
         announceName(player, data);
         Cultivation.say(player, ChatFormatting.GOLD, "message.jalandao.welcome", full, nick,
                 Component.translatable(path.key()), Component.translatable(sect.key()));
+        BlockPos hall = origin == null ? null : SiteData.get(player.server.overworld()).hall(origin);
+        if (sect != Sect.NONE && hall != null) {
+            Cultivation.say(player, ChatFormatting.AQUA, "message.jalandao.sect.hall", hall.getX(), hall.getY(), hall.getZ());
+        }
     }
 
     private static void announceName(ServerPlayer player, CultivationData data) {

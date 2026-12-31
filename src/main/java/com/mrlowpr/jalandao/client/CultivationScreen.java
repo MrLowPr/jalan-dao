@@ -79,12 +79,15 @@ public class CultivationScreen extends Screen {
                     Component.literal(data.markCount() + " / " + BossKind.values().length));
             line += 4;
             if (data.path != null) {
-                g.drawString(font, Component.translatable(data.path.key() + ".breathing").append(" · ")
-                        .append(Component.translatable(data.path.key() + ".method")), x + 8, line, 0xFF8FE8D8);
-                line += 11;
+                g.drawString(font, Component.translatable(data.path.key() + ".breathing"), x + 8, line, 0xFF8FE8D8);
+                g.drawString(font, Component.translatable(data.path.key() + ".method"), x + 8, line + 10, 0xFFFFD866);
+                line += 21;
             }
             g.drawString(font, Component.translatable("screen.jalandao.techniques"), x + 8, line, 0xFFFFD866);
             line += 10;
+            if (data.techniques().isEmpty()) {
+                g.drawString(font, Component.translatable("screen.jalandao.no_technique"), x + 10, line, 0xFF9090A0);
+            }
             int i = 0;
             for (Technique t : data.techniques()) {
                 MutableComponent name = Component.translatable(t.key()).append(" " + t.cost);

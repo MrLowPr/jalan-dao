@@ -33,6 +33,17 @@ public class SiteData extends SavedData {
         return tag.contains(origin.id()) ? BlockPos.of(tag.getLong(origin.id())) : null;
     }
 
+    /** Gerbang halaman sekte yang dibangun untuk tempat lahir ini, atau null. */
+    public BlockPos hall(Origin origin) {
+        String key = origin.id() + "_hall";
+        return tag.contains(key) ? BlockPos.of(tag.getLong(key)) : null;
+    }
+
+    public void hall(Origin origin, BlockPos at) {
+        tag.putLong(origin.id() + "_hall", at.asLong());
+        setDirty();
+    }
+
     public void addCamp(Origin origin, BlockPos at) {
         if (!tag.contains(origin.id())) tag.putLong(origin.id(), at.asLong());
         tag.putInt(origin.id() + "_camps", camps(origin) + 1);

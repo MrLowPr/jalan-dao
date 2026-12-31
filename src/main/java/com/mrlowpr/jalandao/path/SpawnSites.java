@@ -48,8 +48,12 @@ public final class SpawnSites {
         if (first) {
             center = from;
             if (!flat) {
-                var found = level.findClosestBiome3d(biome -> origin.biomes.stream().anyMatch(biome::is),
-                        new BlockPos(from.getX(), level.getSeaLevel(), from.getZ()), 6400, 32, 64);
+                BlockPos sea = new BlockPos(from.getX(), level.getSeaLevel(), from.getZ());
+                // utamakan bioma khasnya (sakura, hutan bambu, dst.), baru penggantinya
+                var found = level.findClosestBiome3d(biome -> biome.is(origin.biomes.get(0)), sea, 4800, 32, 64);
+                if (found == null) {
+                    found = level.findClosestBiome3d(biome -> origin.biomes.stream().anyMatch(biome::is), sea, 6400, 32, 64);
+                }
                 if (found != null) {
                     center = found.getFirst();
                     foundBiome = true;
@@ -88,6 +92,13 @@ public final class SpawnSites {
             }
         }
         if (first) npcs = scatterNpcs(level, spawn, random);
+        for (String entry : placed) {
+            String[] part = entry.split(" ");
+            if (part[0].equals("sekte")) {
+                sites.hall(origin, new BlockPos(Integer.parseInt(part[1]) + 16, Integer.parseInt(part[2]) + 1,
+                        Integer.parseInt(part[3])));
+            }
+        }
         return new Result(spawn, foundBiome, placed, npcs);
     }
 

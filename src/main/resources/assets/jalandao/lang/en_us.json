@@ -58,7 +58,7 @@
   "hud.jalandao.meditating": "Cultivating... breakthrough chance %s%%",
   "hud.jalandao.tribulation": "HEAVENLY TRIBULATION: %s strikes left",
   "screen.jalandao.title": "Jalan Dao",
-  "screen.jalandao.guide": "Guide / Status",
+  "screen.jalandao.guide": "Guide",
   "screen.jalandao.realm": "Realm",
   "screen.jalandao.root": "Root",
   "screen.jalandao.speed": "Speed",
@@ -436,5 +436,7 @@
   "message.jalandao.sever.2": "Severing obsession with the Dao...",
   "message.jalandao.free_flight": "Natural law yields: double jump to fly.",
   "message.jalandao.rebirth": "Your nascent soul saves you from death!",
-  "message.jalandao.treasure": "Treasure sense: %s chests."
+  "message.jalandao.treasure": "Treasure sense: %s chests.",
+  "screen.jalandao.no_technique": "None yet. Reach Qi Condensation.",
+  "message.jalandao.sect.hall": "Your sect compound is at %s %s %s."
 }
