@@ -1,5 +1,6 @@
 package com.mrlowpr.jalandao.cultivation;
 
+import com.mrlowpr.jalandao.combat.duel.DuelManager;
 import com.mrlowpr.jalandao.network.Net;
 import com.mrlowpr.jalandao.registry.ModContent;
 import net.minecraft.ChatFormatting;
@@ -18,7 +19,10 @@ public final class SwordFlight {
 
     public static void toggle(ServerPlayer player) {
         CultivationData data = CultivationData.get(player);
-        if (data.swordFlight) {
+        if (DuelManager.fighting(player)) {
+            Cultivation.say(player, ChatFormatting.RED, "message.jalandao.duel.forbidden");
+            return;
+        } else if (data.swordFlight) {
             stop(player, data);
         } else if (!data.realm.atLeast(Realm.FOUNDATION)) {
             Cultivation.say(player, ChatFormatting.RED, "message.jalandao.flight_realm");

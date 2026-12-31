@@ -1,0 +1,21 @@
+{
+  "urutan": 4,
+  "judul": {
+    "id_id": "Duel Arena",
+    "en_us": "Arena Duels"
+  },
+  "isi": {
+    "id_id": [
+      "Ajak bicara kultivator yang menerima tantangan lalu pilih Tantang duel.",
+      "Aturan, hadiah, dan hukuman tampil sebelum kamu menyetujui.",
+      "Kalah, menyerah (/duel menyerah), keluar arena, atau keluar game dihitung kalah.",
+      "Pemain lain bisa menonton dengan /duel tonton <nama>."
+    ],
+    "en_us": [
+      "Talk to a cultivator who accepts challenges and choose Duel.",
+      "Rules, reward and punishment are shown before you agree.",
+      "Losing, surrendering (/duel menyerah), leaving the arena or quitting all count as a loss.",
+      "Others can watch with /duel tonton <name>."
+    ]
+  }
+}

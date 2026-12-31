@@ -34,6 +34,10 @@ public class BossSealBlock extends Block {
 
     private final BossKind kind;
 
+    public static void clearPending() {
+        PENDING.clear();
+    }
+
     public BossSealBlock(BossKind kind, Properties properties) {
         super(properties);
         this.kind = kind;

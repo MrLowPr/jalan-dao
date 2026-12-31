@@ -1,5 +1,6 @@
 package com.mrlowpr.jalandao.npc;
 
+import com.mrlowpr.jalandao.combat.duel.DuelManager;
 import com.mrlowpr.jalandao.cultivation.Cultivation;
 import com.mrlowpr.jalandao.cultivation.CultivationData;
 import com.mrlowpr.jalandao.cultivation.CultivationEvents;
@@ -48,10 +49,7 @@ public final class NpcInteraction {
                 npc.openTradingScreen(player, npc.getDisplayName(), 1);
             }
             case QUEST -> quest(player, npc);
-            case DUEL -> {
-                npc.startDuel(player);
-                Cultivation.say(player, ChatFormatting.YELLOW, "message.jalandao.duel.start", npc.getDisplayName());
-            }
+            case DUEL -> DuelManager.offer(player, npc);
             case TEACH -> teach(player, npc);
             case HEAL -> heal(player, npc);
             default -> {

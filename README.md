@@ -1,4 +1,6 @@
-# Jalan Dao: mod kultivasi (Minecraft 1.20.1, Forge 47)
+# Dao Harmony: mod kultivasi xianxia (Minecraft 1.20.1, Forge 47, Java 17)
+
+Dulu bernama Jalan Dao. `modid` tetap `jalandao` supaya dunia lama tetap terbaca. Pembagian modul: `docs/ARSITEKTUR.md`.
 
 ## Pasang
 1. Pasang Forge 47 untuk Minecraft 1.20.1.
@@ -11,7 +13,8 @@
 | K | Terobosan |
 | R | Gunakan teknik |
 | Z | Ganti teknik |
-| G | Panel dan panduan |
+| G | Panel kultivasi |
+| H | Panduan (atau `/panduan`) |
 
 ## Peluang terobosan
 Selama bersila, persentase keberhasilan terobosan naik: pelan selagi bar kultivasi belum penuh, empat kali lebih cepat
@@ -36,6 +39,23 @@ Tiap jalan punya lima teknik sendiri (jurus, gerak, seni raga), ditambah jurus e
 **Tempat lahir** (dunia normal): Lembah Bambu, Bukit Persik, Puncak Salju, Gurun Pasir Emas, Rawa Kabut, Dataran Damai.
 Tiap tempat punya perkemahan, peti bekal, harta tersembunyi, anugerah rahasia, serta struktur penting dan kultivator
 acak di sekitarnya.
+
+## Duel arena
+Tantang kultivator lewat dialog. Aturan, hadiah, dan hukuman ditampilkan sebelum kamu menyetujui, lalu kamu dan lawan
+dipindah ke arena dengan wasit dan penonton. `/duel menyerah` untuk mundur, `/duel tonton <nama>` untuk menonton,
+`/duel keluar` untuk kembali.
+
+## Proteksi
+Struktur, perkemahan, dan arena tidak bisa diubah pemain. OP dalam mode creative dikecualikan.
+`/gamerule jalandaoProteksi false` mematikan proteksi struktur. Perkemahan yang dibuat sebelum v0.8.0 tidak terlindungi.
+
+## Mengubah isi panduan
+Datapack: `data/jalandao/panduan/*.json` (`urutan`, `judul`, `isi` per bahasa), lalu `/reload`.
+
+## Batas
+Vanilla tidak bisa dihapus total dari Forge. Layar merah Mojang saat game dibuka, layar simpan singkat tertentu,
+serta sebagian besar blok, item, mob, dan suara bawaan masih ada. Dimensi arena membuat game tunggal bisa
+menampilkan peringatan "pengaturan eksperimental" sekali.
 
 ## Ranah
 Dimulai sebagai Manusia Fana, lalu 14 ranah:

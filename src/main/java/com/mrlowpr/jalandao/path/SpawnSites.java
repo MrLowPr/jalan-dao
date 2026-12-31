@@ -4,6 +4,7 @@ import com.mrlowpr.jalandao.JalanDao;
 import com.mrlowpr.jalandao.npc.CultivatorEntity;
 import com.mrlowpr.jalandao.npc.NpcKind;
 import com.mrlowpr.jalandao.npc.NpcSpawner;
+import com.mrlowpr.jalandao.persistence.ProtectionData;
 import com.mrlowpr.jalandao.cultivation.Realm;
 import com.mrlowpr.jalandao.registry.ModEntities;
 import net.minecraft.core.BlockPos;
@@ -17,6 +18,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
@@ -172,6 +174,8 @@ public final class SpawnSites {
             }
         }
         template.placeInWorld(level, corner, corner, new StructurePlaceSettings(), level.random, 2);
+        ProtectionData.get(level).add(new BoundingBox(corner.getX(), corner.getY() - 1, corner.getZ(),
+                corner.getX() + size.getX() - 1, corner.getY() + size.getY(), corner.getZ() + size.getZ() - 1));
     }
 
     /** Beberapa kultivator ramah acak yang menetap di sekitar tempat lahir. */

@@ -4,6 +4,7 @@ import com.mrlowpr.jalandao.JalanDao;
 import com.mrlowpr.jalandao.cultivation.Cultivation;
 import com.mrlowpr.jalandao.cultivation.CultivationData;
 import com.mrlowpr.jalandao.cultivation.Realm;
+import com.mrlowpr.jalandao.guide.Guide;
 import com.mrlowpr.jalandao.network.Net;
 import com.mrlowpr.jalandao.registry.ModContent;
 import net.minecraft.ChatFormatting;
@@ -33,6 +34,10 @@ public final class CharacterCreation {
 
     private CharacterCreation() {}
 
+    public static void clear() {
+        CREATING.clear();
+    }
+
     public static void onLogin(ServerPlayer player, CultivationData data) {
         // beri tahu nama panggilan semua pemain
         for (ServerPlayer other : player.server.getPlayerList().getPlayers()) {
@@ -41,6 +46,7 @@ public final class CharacterCreation {
         }
         if (data.created) {
             announceName(player, data);
+            Guide.openFirstTime(player);
         } else {
             open(player);
         }
@@ -129,6 +135,7 @@ public final class CharacterCreation {
         if (sect != Sect.NONE && hall != null) {
             Cultivation.say(player, ChatFormatting.AQUA, "message.jalandao.sect.hall", hall.getX(), hall.getY(), hall.getZ());
         }
+        Guide.openFirstTime(player);
     }
 
     private static void announceName(ServerPlayer player, CultivationData data) {

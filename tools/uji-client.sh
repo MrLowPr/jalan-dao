@@ -62,6 +62,8 @@ karakter() {
   klik 426 $((208 + 48 * $3)); foto "$7-2-jalan"; klik 844 562
   klik 476 $((208 + 48 * $4)); foto "$7-3-sekte"; klik 844 562
   klik "$5" "$6"; foto "$7-4-tempat"; klik 844 562 "$8"
+  # panduan terbuka sendiri untuk pemain baru
+  foto "$7-5-panduan"; tombol Escape 2
 }
 
 # ========== dunia normal: pembuatan karakter dan tempat lahir ==========
@@ -257,7 +259,8 @@ sleep 2; tombol F1 2; foto 42-npc-kanan; tombol F1 1
 
 panggil() { perintah '/kill @e[type=!player]'; perintah '/tp @s 60 -60 200 0 10'; perintah "/kultivasi npc $1"; sleep 2; }
 # tombol dialog ke-n (mulai 0) pada layar 1280x720 dengan guiScale 2
-klik_tombol() { xdotool mousemove 640 $((350 + 44 * $1)) click 1; sleep 3; }
+klik_tombol() { xdotool mousemove 800 $((394 + 44 * $1)) click 1; sleep 3; }
+terima_duel() { klik 684 538 2; }
 
 panggil pedagang
 klik_kanan 3; foto 43-dialog-pedagang
@@ -268,9 +271,21 @@ perintah '/gamemode survival'
 perintah '/effect give @s minecraft:resistance 900 4 true'
 panggil murid_luar
 klik_kanan 3; foto 45-dialog-duel
-klik_tombol 0; foto 46-duel
-perintah '/damage @e[type=jalandao:cultivator,limit=1] 1000 minecraft:player_attack by @s'
+klik_tombol 0; foto 46-aturan-duel
+terima_duel; foto 46b-hitung-mundur
+sleep 8; foto 46c-arena
+perintah '/damage @e[type=jalandao:cultivator,tag=jalandao_lawan,limit=1] 1000 minecraft:player_attack by @s'
 foto 47-duel-menang
+sleep 8; foto 47b-pulang
+perintah '/execute if dimension minecraft:overworld run say Dev-pulang-dari-arena'
+perintah '/execute if entity @e[type=jalandao:cultivator,distance=..24] run say NPC-kembali'
+# duel kedua: menyerah, harus kena hukuman
+panggil murid_dalam
+klik_kanan 3; klik_tombol 0; terima_duel
+sleep 8
+perintah '/duel menyerah'
+foto 47c-menyerah
+sleep 8
 
 panggil pemburu
 klik_kanan 3; foto 48-dialog-misi
@@ -318,6 +333,24 @@ tombol g 4; foto 55-panel-dao-langit
 klik 640 570 3; foto 56-kitab-dao-langit
 tombol Escape 2
 
+# ---------- menu utama dan layar memuat saat membuat dunia ----------
+kill "$client_pid" 2>/dev/null; pkill -f 'forgeclientuserdev'
+sleep 10
+rm -rf run/client/saves
+JALANDAO_SERVER= gradle runClient > client-menu.log 2>&1 &
+client_pid=$!
+tunggu client-menu.log 'Sound engine started' 600
+sleep 30
+jendela=$(xdotool search --name 'Minecraft' | head -1)
+xdotool windowmove "$jendela" 0 0 windowsize "$jendela" 1280 720 windowfocus "$jendela" mousemove 640 360
+sleep 5
+foto 60-menu-utama
+klik 640 296 5; foto 61-buat-dunia
+klik 480 684 1; foto 62-memuat-a
+sleep 2; foto 63-memuat-b
+sleep 3; foto 64-memuat-c
+sleep 60; foto 65-dunia-baru
+
 gagal=0
 grep -q 'Selamat datang, Li Wei Han' client-asal.log || { echo 'Karakter tidak dibuat di dunia normal'; gagal=1; }
 grep -q 'anugerah tanah kelahiranmu' client-asal.log || { echo 'Anugerah tidak muncul'; gagal=1; }
@@ -331,6 +364,10 @@ grep -q 'Misi selesai!' client.log || { echo 'Misi tidak selesai'; gagal=1; }
 grep -q 'NPC-alami-muncul' server.log || { echo 'NPC tidak muncul alami'; gagal=1; }
 grep -q 'NPC-sekte-ada' server.log || { echo 'Sekte tanpa NPC'; gagal=1; }
 pgrep -f 'forgeclientuserdev' > /dev/null || { echo 'Client mati saat diuji'; gagal=1; }
+grep -E 'Mixin apply failed|Reported exception|#@!@#|at com\.mrlowpr' client-menu.log && gagal=1
+grep -q 'Hukuman:' client.log || { echo 'Hukuman duel tidak diterapkan'; gagal=1; }
+grep -q 'Dev-pulang-dari-arena' server.log || { echo 'Pemain tidak dipulangkan dari arena'; gagal=1; }
+grep -q 'NPC-kembali' server.log || { echo 'NPC lawan tidak dipulihkan'; gagal=1; }
 grep -E 'Mixin apply failed|InvalidInjectionException|MixinApplyError|Reported exception|#@!@#' client.log && gagal=1
 grep -E 'at com\.mrlowpr' client.log server.log && gagal=1
 grep -E 'Dev lost connection' server.log && gagal=1

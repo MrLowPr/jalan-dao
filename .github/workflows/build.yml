@@ -66,6 +66,7 @@ jobs:
             server.log
             client-asal.log
             server-asal.log
+            client-menu.log
       - name: Simpan screenshot ke cabang screenshot-uji
         if: always() && github.ref == 'refs/heads/main'
         env:
@@ -99,5 +100,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           VER=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
-          gh release view "v$VER" >/dev/null 2>&1 || gh release create "v$VER" --target "$GITHUB_SHA" --title "Jalan Dao v$VER" --notes "Minecraft 1.20.1, Forge 47. Taruh file .jar di folder mods (client dan server)."
+          gh release view "v$VER" >/dev/null 2>&1 || gh release create "v$VER" --target "$GITHUB_SHA" --title "Dao Harmony v$VER" --notes "Minecraft 1.20.1, Forge 47. Taruh file .jar di folder mods (client dan server)."
           gh release upload "v$VER" jar/*.jar --clobber

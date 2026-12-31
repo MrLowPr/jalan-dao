@@ -1,6 +1,7 @@
 package com.mrlowpr.jalandao;
 
 import com.mrlowpr.jalandao.network.Net;
+import com.mrlowpr.jalandao.protection.Protection;
 import com.mrlowpr.jalandao.registry.ModContent;
 import com.mrlowpr.jalandao.registry.ModEntities;
 import net.minecraft.resources.ResourceLocation;
@@ -17,6 +18,7 @@ public class JalanDao {
         ModContent.register(bus);
         ModEntities.register(bus);
         Net.register();
+        Protection.init();
     }
 
     public static ResourceLocation id(String path) {

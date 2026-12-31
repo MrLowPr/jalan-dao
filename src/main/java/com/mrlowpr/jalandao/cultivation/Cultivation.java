@@ -1,5 +1,6 @@
 package com.mrlowpr.jalandao.cultivation;
 
+import com.mrlowpr.jalandao.combat.duel.DuelManager;
 import com.mrlowpr.jalandao.network.Net;
 import com.mrlowpr.jalandao.path.CultivationPath;
 import com.mrlowpr.jalandao.path.Origin;
@@ -43,6 +44,11 @@ public final class Cultivation {
     private static final Map<UUID, Long> NEXT_STRIKE = new HashMap<>();
 
     private Cultivation() {}
+
+    public static void clearTransient() {
+        MEDITATION_SPOT.clear();
+        NEXT_STRIKE.clear();
+    }
 
     public static void commit(ServerPlayer player, CultivationData data) {
         data.save(player);
@@ -101,6 +107,10 @@ public final class Cultivation {
     // ---------- meditasi ----------
 
     public static void toggleMeditation(ServerPlayer player) {
+        if (DuelManager.fighting(player)) {
+            say(player, ChatFormatting.RED, "message.jalandao.duel.forbidden");
+            return;
+        }
         CultivationData data = CultivationData.get(player);
         if (data.meditating) {
             stopMeditation(player, data, "message.jalandao.meditate_stop");
@@ -181,6 +191,10 @@ public final class Cultivation {
     // ---------- terobosan ----------
 
     public static void breakthrough(ServerPlayer player) {
+        if (DuelManager.fighting(player)) {
+            say(player, ChatFormatting.RED, "message.jalandao.duel.forbidden");
+            return;
+        }
         CultivationData data = CultivationData.get(player);
         if (data.tribulationLeft > 0) return;
         if (data.atPeak()) {

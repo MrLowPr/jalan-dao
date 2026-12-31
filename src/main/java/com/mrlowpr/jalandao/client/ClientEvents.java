@@ -34,6 +34,7 @@ public final class ClientEvents {
         while (ClientSetup.CAST.consumeClick()) Net.send(Net.Action.CAST);
         while (ClientSetup.CYCLE.consumeClick()) Net.send(Net.Action.CYCLE);
         while (ClientSetup.PANEL.consumeClick()) ClientHooks.openPanel();
+        while (ClientSetup.GUIDE.consumeClick()) Net.send(Net.Action.GUIDE);
         ClientHooks.tickCreation();
     }
 
@@ -46,6 +47,7 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientHooks.clear();
+        LOWERED.clear();
     }
 
     /** Pemain yang badannya sedang diturunkan, supaya push dan pop selalu berpasangan. */

@@ -67,11 +67,27 @@ public final class ClientHooks {
         pendingCreation = stay;
     }
 
+    /** Panduan menunggu sampai tidak ada layar lain yang terbuka. */
+    private static String pendingGuide;
+
+    public static void guide(String json) {
+        pendingGuide = json;
+    }
+
+    public static void duelOffer(Net.DuelOfferPacket packet) {
+        Minecraft.getInstance().setScreen(new DuelScreen(packet));
+    }
+
     public static void tickCreation() {
         Minecraft mc = Minecraft.getInstance();
-        if (pendingCreation == null || mc.screen != null || mc.player == null) return;
-        mc.setScreen(new CreationScreen(pendingCreation));
-        pendingCreation = null;
+        if (mc.screen != null || mc.player == null) return;
+        if (pendingCreation != null) {
+            mc.setScreen(new CreationScreen(pendingCreation));
+            pendingCreation = null;
+        } else if (pendingGuide != null) {
+            mc.setScreen(new GuideScreen(pendingGuide));
+            pendingGuide = null;
+        }
     }
 
     public static void name(UUID id, String nickname) {
@@ -92,6 +108,7 @@ public final class ClientHooks {
         data = new CultivationData();
         NAMES.clear();
         pendingCreation = null;
+        pendingGuide = null;
         mayStay = null;
         SWORD_FLYERS.clear();
         MEDITATORS.clear();

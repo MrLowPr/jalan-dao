@@ -1,0 +1,19 @@
+{
+  "urutan": 1,
+  "judul": {
+    "id_id": "Selamat Datang",
+    "en_us": "Welcome"
+  },
+  "isi": {
+    "id_id": [
+      "Dao Harmony adalah dunia kultivasi: mulai sebagai fana, kumpulkan Qi, terobos ranah demi ranah.",
+      "Panduan ini bisa dibuka lagi dengan tombol H atau perintah /panduan.",
+      "Bekalmu ada di peti di perkemahan tempat lahir."
+    ],
+    "en_us": [
+      "Dao Harmony is a cultivation world: start as a mortal, gather Qi and break through realm after realm.",
+      "Reopen this guide with H or /panduan.",
+      "Your supplies are in the chest at your birthplace camp."
+    ]
+  }
+}

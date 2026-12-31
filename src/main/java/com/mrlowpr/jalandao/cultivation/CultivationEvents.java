@@ -4,6 +4,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mrlowpr.jalandao.JalanDao;
 import com.mrlowpr.jalandao.boss.BossKind;
 import com.mrlowpr.jalandao.boss.BossSummoning;
+import com.mrlowpr.jalandao.combat.duel.DuelManager;
 import com.mrlowpr.jalandao.network.Net;
 import com.mrlowpr.jalandao.path.CharacterCreation;
 import com.mrlowpr.jalandao.path.CultivationPath;
@@ -121,7 +122,9 @@ public final class CultivationEvents {
         if (player.getHealth() - event.getAmount() > floor) return;
         event.setAmount(Math.max(0, player.getHealth() - floor));
         npc.endDuel();
-        Cultivation.say(player, ChatFormatting.RED, "message.jalandao.duel.lose", npc.getDisplayName());
+        if (!DuelManager.playerYielded(player)) {
+            Cultivation.say(player, ChatFormatting.RED, "message.jalandao.duel.lose", npc.getDisplayName());
+        }
     }
 
     @SubscribeEvent

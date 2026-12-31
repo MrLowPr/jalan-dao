@@ -1,0 +1,19 @@
+{
+  "urutan": 3,
+  "judul": {
+    "id_id": "Teknik dan Terbang",
+    "en_us": "Techniques and Flight"
+  },
+  "isi": {
+    "id_id": [
+      "R: keluarkan jurus. Z: ganti jurus. G: panel kultivasi.",
+      "Pedang Terbang (klik kanan) bisa dipakai mulai Pembangunan Fondasi.",
+      "Tiap jalan memberi teknik yang berbeda."
+    ],
+    "en_us": [
+      "R: cast a technique. Z: switch. G: cultivation panel.",
+      "The Flying Sword (right click) works from Foundation Establishment.",
+      "Each path grants different techniques."
+    ]
+  }
+}

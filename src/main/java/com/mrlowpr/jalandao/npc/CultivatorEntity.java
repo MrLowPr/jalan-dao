@@ -1,6 +1,7 @@
 package com.mrlowpr.jalandao.npc;
 
 import com.mrlowpr.jalandao.boss.BossEntity;
+import com.mrlowpr.jalandao.combat.duel.DuelManager;
 import com.mrlowpr.jalandao.cultivation.Cultivation;
 import com.mrlowpr.jalandao.cultivation.CultivationData;
 import com.mrlowpr.jalandao.cultivation.Realm;
@@ -339,8 +340,12 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
     }
 
     public void startDuel(ServerPlayer player) {
+        startDuel(player, DUEL_TICKS);
+    }
+
+    public void startDuel(ServerPlayer player, int ticks) {
         duelist = player.getUUID();
-        duelTicks = DUEL_TICKS;
+        duelTicks = ticks;
         castCooldown = 40;
         setHealth(getMaxHealth());
         setTarget(player);
@@ -384,7 +389,7 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
             boolean hit = super.hurt(source, amount);
             if (getHealth() <= getMaxHealth() * DUEL_YIELD) {
                 endDuel();
-                NpcInteraction.duelWon(player, kind());
+                if (!DuelManager.npcYielded(player, this)) NpcInteraction.duelWon(player, kind());
             }
             return hit;
         }
@@ -418,6 +423,12 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND || !isAlive() || kind().hostile()) return super.mobInteract(player, hand);
         if (player instanceof ServerPlayer server) {
+            if (getTags().contains(DuelManager.TAG_ARENA)) {
+                if (getTags().contains(DuelManager.TAG_REFEREE)) {
+                    Cultivation.say(server, ChatFormatting.GOLD, "message.jalandao.duel.referee_hint");
+                }
+                return InteractionResult.CONSUME;
+            }
             if (isDueling()) return InteractionResult.CONSUME;
             if (getTarget() == player) Cultivation.say(server, ChatFormatting.RED, "message.jalandao.npc.angry");
             else NpcInteraction.open(server, this);

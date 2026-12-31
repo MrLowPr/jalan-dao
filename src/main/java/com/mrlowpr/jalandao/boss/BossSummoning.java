@@ -1,5 +1,6 @@
 package com.mrlowpr.jalandao.boss;
 
+import com.mrlowpr.jalandao.combat.duel.Arena;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -20,6 +21,7 @@ public final class BossSummoning {
 
     public static boolean summon(ServerLevel level, BlockPos pos, BossKind kind, @Nullable BlockPos seal,
                                  @Nullable ServerPlayer caller) {
+        if (level.dimension() == Arena.DIMENSION) return fail(caller, "message.jalandao.duel.forbidden");
         if (level.getDifficulty() == Difficulty.PEACEFUL) return fail(caller, "message.jalandao.boss.peaceful");
         boolean already = !level.getEntitiesOfClass(BossEntity.class, new AABB(pos).inflate(48),
                 b -> b.kind() == kind && b.isAlive()).isEmpty();

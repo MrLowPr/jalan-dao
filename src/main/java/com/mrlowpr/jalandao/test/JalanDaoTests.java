@@ -450,4 +450,60 @@ public class JalanDaoTests {
         helper.assertTrue(!chest.isEmpty(), "peti Dao tidak berisi jarahan");
         helper.succeed();
     }
+
+    @GameTest(template = "empty")
+    public static void protectedArea(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(level);
+        BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
+        helper.setBlock(new BlockPos(1, 2, 1), com.mrlowpr.jalandao.registry.StructureBlocks.DAO_BRICKS.get());
+        helper.assertTrue(!breakCanceled(level, at, player), "di luar area harus bisa dibongkar");
+        com.mrlowpr.jalandao.persistence.ProtectionData.get(level).add(
+                new net.minecraft.world.level.levelgen.structure.BoundingBox(at));
+        helper.assertTrue(breakCanceled(level, at, player), "area terlindungi masih bisa dibongkar");
+        // lantai di atas peti tersembunyi tetap bisa diambil
+        helper.setBlock(new BlockPos(1, 1, 1), com.mrlowpr.jalandao.registry.StructureBlocks.DAO_CHEST.get());
+        helper.assertTrue(!breakCanceled(level, at, player), "harta tersembunyi tidak bisa dibuka");
+        var structures = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        var tagged = structures.getTag(com.mrlowpr.jalandao.protection.Protection.STRUCTURES);
+        helper.assertTrue(tagged.isPresent() && tagged.get().size() == 4, "tag struktur terlindungi kosong");
+        helper.succeed();
+    }
+
+    private static boolean breakCanceled(net.minecraft.server.level.ServerLevel level, BlockPos at,
+                                         net.minecraft.world.entity.player.Player player) {
+        var event = new net.minecraftforge.event.level.BlockEvent.BreakEvent(level, at, level.getBlockState(at), player);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event);
+        return event.isCanceled();
+    }
+
+    @GameTest(template = "empty")
+    public static void duelTermsAndPunishment(GameTestHelper helper) {
+        CultivationData data = new CultivationData();
+        data.root = SpiritRoot.of(Element.FIRE);
+        data.realm = Realm.QI;
+        data.addProgress(1_000_000);
+        var terms = com.mrlowpr.jalandao.combat.duel.DuelTerms.of(data, NpcKind.MURID_LUAR, 100);
+        helper.assertTrue(terms.rewardAvailable() && terms.rewardProgress() > 0 && terms.penaltyProgress() > 0, "aturan duel salah");
+        double before = data.progress;
+        terms.punish(data, 100);
+        helper.assertTrue(data.progress == before - terms.penaltyProgress(), "hukuman kultivasi salah");
+        helper.assertTrue(com.mrlowpr.jalandao.combat.duel.DuelTerms.banSeconds(data, 100) == 300, "jeda salah");
+        helper.assertTrue(com.mrlowpr.jalandao.combat.duel.DuelTerms.banSeconds(data, 100 + 6000) == 0, "jeda harus selesai");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void arenaAndGuide(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var arena = server.getLevel(com.mrlowpr.jalandao.combat.duel.Arena.DIMENSION);
+        helper.assertTrue(arena != null, "dimensi arena tidak terdaftar");
+        BlockPos center = com.mrlowpr.jalandao.combat.duel.Arena.center(3);
+        com.mrlowpr.jalandao.combat.duel.Arena.build(arena, center);
+        helper.assertTrue(arena.getBlockState(center).is(com.mrlowpr.jalandao.registry.StructureBlocks.COURTYARD_STONE.get()), "lantai arena hilang");
+        helper.assertTrue(com.mrlowpr.jalandao.protection.Protection.isProtected(arena, center), "arena harus terlindungi");
+        helper.assertTrue(com.mrlowpr.jalandao.combat.duel.Arena.outside(center, center.getX() + 20, center.getY() + 1, center.getZ()), "batas arena");
+        helper.assertTrue(com.mrlowpr.jalandao.guide.Guide.size() == 5, "halaman panduan: " + com.mrlowpr.jalandao.guide.Guide.size());
+        helper.succeed();
+    }
 }

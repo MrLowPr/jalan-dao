@@ -21,6 +21,8 @@ public final class ClientSetup {
     public static final KeyMapping CYCLE = key("cycle", GLFW.GLFW_KEY_Z);
     public static final KeyMapping PANEL = key("panel", GLFW.GLFW_KEY_G);
 
+    public static final KeyMapping GUIDE = key("guide", GLFW.GLFW_KEY_H);
+
     private ClientSetup() {}
 
     private static KeyMapping key(String name, int code) {
@@ -34,6 +36,7 @@ public final class ClientSetup {
         event.register(CAST);
         event.register(CYCLE);
         event.register(PANEL);
+        event.register(GUIDE);
     }
 
     @SubscribeEvent

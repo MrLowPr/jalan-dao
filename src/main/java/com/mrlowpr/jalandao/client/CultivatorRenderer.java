@@ -2,6 +2,7 @@ package com.mrlowpr.jalandao.client;
 
 import com.mrlowpr.jalandao.JalanDao;
 import com.mrlowpr.jalandao.npc.CultivatorEntity;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.resources.ResourceLocation;
@@ -18,6 +19,8 @@ public class CultivatorRenderer extends HumanoidMobRenderer<CultivatorEntity, Cu
 
     @Override
     protected boolean shouldShowName(CultivatorEntity entity) {
+        // jangan gambar nama di dalam potret layar dialog
+        if (Minecraft.getInstance().screen instanceof PortraitScreen) return false;
         return entityRenderDispatcher.distanceToSqr(entity) < 100;
     }
 }

@@ -2,6 +2,9 @@ package com.mrlowpr.jalandao.network;
 
 import com.mrlowpr.jalandao.JalanDao;
 import com.mrlowpr.jalandao.client.ClientHooks;
+import com.mrlowpr.jalandao.combat.duel.DuelManager;
+import com.mrlowpr.jalandao.combat.duel.DuelTerms;
+import com.mrlowpr.jalandao.guide.Guide;
 import com.mrlowpr.jalandao.cultivation.Cultivation;
 import com.mrlowpr.jalandao.cultivation.CultivationData;
 import com.mrlowpr.jalandao.cultivation.Techniques;
@@ -25,14 +28,14 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 public final class Net {
-    private static final String VERSION = "4";
+    private static final String VERSION = "5";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             JalanDao.id("main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
     /** Dipakai client untuk menghitung lompatan; diisi dari paket sinkronisasi. */
     public static volatile double clientPower;
 
-    public enum Action { MEDITATE, BREAKTHROUGH, CAST, CYCLE }
+    public enum Action { MEDITATE, BREAKTHROUGH, CAST, CYCLE, GUIDE }
 
     public record ActionPacket(Action action) {}
     public record SyncPacket(CompoundTag data) {}
@@ -46,7 +49,12 @@ public final class Net {
     public record NamePacket(UUID id, String nickname) {}
     public record SectPacket(SectAction action) {}
 
+    public record DuelOfferPacket(int entityId, int kind, DuelTerms terms) {}
+    public record DuelAcceptPacket(int entityId) {}
+    public record GuidePacket(String json) {}
+
     public enum SectAction { SUBMIT, STIPEND }
+    private static final int GUIDE_MAX = 200_000;
 
     private Net() {}
 
@@ -122,6 +130,64 @@ public final class Net {
                 (SectPacket m, FriendlyByteBuf buf) -> buf.writeEnum(m.action()),
                 buf -> new SectPacket(buf.readEnum(SectAction.class)),
                 Net::handleSect, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(11, DuelOfferPacket.class,
+                (DuelOfferPacket m, FriendlyByteBuf buf) -> {
+                    DuelTerms t = m.terms();
+                    buf.writeVarInt(m.entityId());
+                    buf.writeVarInt(m.kind());
+                    buf.writeVarInt(t.seconds());
+                    buf.writeVarInt(t.yieldPercent());
+                    buf.writeBoolean(t.rewardAvailable());
+                    buf.writeVarInt(t.rewardProgress());
+                    buf.writeVarInt(t.rewardStones());
+                    buf.writeVarInt(t.penaltyProgress());
+                    buf.writeVarInt(t.penaltyStones());
+                    buf.writeVarInt(t.cooldownSeconds());
+                },
+                buf -> new DuelOfferPacket(buf.readVarInt(), buf.readVarInt(), new DuelTerms(buf.readVarInt(), buf.readVarInt(),
+                        buf.readBoolean(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt())),
+                Net::handleDuelOffer, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(12, DuelAcceptPacket.class,
+                (DuelAcceptPacket m, FriendlyByteBuf buf) -> buf.writeVarInt(m.entityId()),
+                buf -> new DuelAcceptPacket(buf.readVarInt()),
+                Net::handleDuelAccept, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(13, GuidePacket.class,
+                (GuidePacket m, FriendlyByteBuf buf) -> buf.writeUtf(m.json(), GUIDE_MAX),
+                buf -> new GuidePacket(buf.readUtf(GUIDE_MAX)),
+                Net::handleGuide, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+    }
+
+    public static void duelOffer(ServerPlayer player, DuelOfferPacket packet) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+    }
+
+    public static void duelAccept(int entityId) {
+        CHANNEL.sendToServer(new DuelAcceptPacket(entityId));
+    }
+
+    public static void guide(ServerPlayer player, String json) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new GuidePacket(json));
+    }
+
+    private static void handleDuelOffer(DuelOfferPacket packet, Supplier<NetworkEvent.Context> context) {
+        context.get().enqueueWork(() ->
+                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHooks.duelOffer(packet)));
+        context.get().setPacketHandled(true);
+    }
+
+    private static void handleDuelAccept(DuelAcceptPacket packet, Supplier<NetworkEvent.Context> context) {
+        context.get().enqueueWork(() -> {
+            ServerPlayer player = context.get().getSender();
+            if (player == null || !player.isAlive() || player.isSpectator()) return;
+            DuelManager.accept(player, packet.entityId());
+        });
+        context.get().setPacketHandled(true);
+    }
+
+    private static void handleGuide(GuidePacket packet, Supplier<NetworkEvent.Context> context) {
+        context.get().enqueueWork(() ->
+                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHooks.guide(packet.json())));
+        context.get().setPacketHandled(true);
     }
 
     public static void openCreation(ServerPlayer player, boolean mayStay) {
@@ -251,6 +317,7 @@ public final class Net {
                 case BREAKTHROUGH -> Cultivation.breakthrough(player);
                 case CAST -> Techniques.cast(player);
                 case CYCLE -> Techniques.cycle(player);
+                case GUIDE -> Guide.open(player);
             }
         });
         context.get().setPacketHandled(true);

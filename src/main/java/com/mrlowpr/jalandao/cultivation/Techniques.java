@@ -34,6 +34,10 @@ public final class Techniques {
 
     private Techniques() {}
 
+    public static void clearCooldowns() {
+        COOLDOWNS.clear();
+    }
+
     public static void cycle(ServerPlayer player) {
         CultivationData data = CultivationData.get(player);
         List<Technique> list = data.techniques();
