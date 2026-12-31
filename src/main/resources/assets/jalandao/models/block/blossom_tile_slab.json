@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "jalandao:block/blossom_tile",
+    "top": "jalandao:block/blossom_tile",
+    "side": "jalandao:block/blossom_tile"
+  }
+}

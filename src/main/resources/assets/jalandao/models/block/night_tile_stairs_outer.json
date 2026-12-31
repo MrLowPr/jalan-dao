@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "jalandao:block/night_tile",
+    "top": "jalandao:block/night_tile",
+    "side": "jalandao:block/night_tile"
+  }
+}

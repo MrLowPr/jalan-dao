@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "jalandao:block/dao_bricks",
+    "top": "jalandao:block/dao_bricks",
+    "side": "jalandao:block/dao_bricks"
+  }
+}

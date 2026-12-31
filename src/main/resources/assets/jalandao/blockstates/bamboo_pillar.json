@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "jalandao:block/bamboo_pillar"
+    },
+    "axis=x": {
+      "model": "jalandao:block/bamboo_pillar",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "jalandao:block/bamboo_pillar",
+      "x": 90
+    }
+  }
+}

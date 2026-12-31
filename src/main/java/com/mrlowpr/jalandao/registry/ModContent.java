@@ -1,7 +1,9 @@
 package com.mrlowpr.jalandao.registry;
 
 import com.mrlowpr.jalandao.JalanDao;
+import com.mrlowpr.jalandao.block.DaoChestBlockEntity;
 import com.mrlowpr.jalandao.block.MeditationMatBlock;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import com.mrlowpr.jalandao.boss.BossKind;
 import com.mrlowpr.jalandao.boss.BossSealBlock;
 import com.mrlowpr.jalandao.boss.TalismanItem;
@@ -38,6 +40,11 @@ public final class ModContent {
     private static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, JalanDao.MODID);
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, JalanDao.MODID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, JalanDao.MODID);
+
+    private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, JalanDao.MODID);
+    public static final RegistryObject<BlockEntityType<DaoChestBlockEntity>> DAO_CHEST_ENTITY = BLOCK_ENTITIES.register(
+            "dao_chest", () -> BlockEntityType.Builder.of(DaoChestBlockEntity::new, StructureBlocks.DAO_CHEST.get()).build(null));
 
     public static final RegistryObject<Block> SPIRIT_STONE_ORE = block("spirit_stone_ore", () -> new DropExperienceBlock(
             BlockBehaviour.Properties.copy(Blocks.IRON_ORE), UniformInt.of(1, 4)));
@@ -84,7 +91,7 @@ public final class ModContent {
 
     private ModContent() {}
 
-    private static RegistryObject<Block> block(String name, Supplier<Block> supplier) {
+    static RegistryObject<Block> block(String name, Supplier<Block> supplier) {
         RegistryObject<Block> block = BLOCKS.register(name, supplier);
         ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
         return block;
@@ -97,6 +104,8 @@ public final class ModContent {
     }
 
     public static void register(IEventBus bus) {
+        StructureBlocks.load();
+        BLOCK_ENTITIES.register(bus);
         BLOCKS.register(bus);
         ITEMS.register(bus);
         TABS.register(bus);

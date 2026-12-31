@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "jalandao:block/spirit_crystal"
+    },
+    "facing=down": {
+      "model": "jalandao:block/spirit_crystal",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "jalandao:block/spirit_crystal",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "jalandao:block/spirit_crystal",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east": {
+      "model": "jalandao:block/spirit_crystal",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west": {
+      "model": "jalandao:block/spirit_crystal",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

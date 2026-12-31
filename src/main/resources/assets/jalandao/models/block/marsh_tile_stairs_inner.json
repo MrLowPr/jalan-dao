@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "jalandao:block/marsh_tile",
+    "top": "jalandao:block/marsh_tile",
+    "side": "jalandao:block/marsh_tile"
+  }
+}

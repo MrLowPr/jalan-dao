@@ -98,7 +98,7 @@ for origin in ("bamboo", "peach", "snow", "desert", "swamp", "plains"):
         fail("bioma tempat lahir tidak ditemukan: " + origin)
     cmd(f"forceload add {x - 8} {z - 8} {x + 8} {z + 8}")
     time.sleep(3)
-    for dx, dy, dz, block in ((0, 0, 0, "jalandao:meditation_mat"), (0, 0, 3, "minecraft:chest"), (-2, -2, 2, "minecraft:chest")):
+    for dx, dy, dz, block in ((0, 0, 0, "jalandao:meditation_mat"), (0, 0, 3, "jalandao:dao_chest"), (-2, -2, 2, "jalandao:dao_chest")):
         if not has(x + dx, y + dy, z + dz, block):
             fail(f"{origin}: {block} tidak ada di perkemahan")
     marks = {"paviliun": (5, 1, 5, "jalandao:meditation_mat"), "altar_urat": (6, 1, 6, "jalandao:spirit_vein_core"),

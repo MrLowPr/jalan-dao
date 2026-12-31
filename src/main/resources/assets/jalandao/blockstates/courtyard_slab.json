@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "jalandao:block/courtyard_slab"
+    },
+    "type=top": {
+      "model": "jalandao:block/courtyard_slab_top"
+    },
+    "type=double": {
+      "model": "jalandao:block/courtyard_stone"
+    }
+  }
+}

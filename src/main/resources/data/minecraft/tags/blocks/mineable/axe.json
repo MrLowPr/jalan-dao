@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "jalandao:crimson_planks",
+    "jalandao:blossom_planks",
+    "jalandao:pine_planks",
+    "jalandao:bamboo_floor",
+    "jalandao:bamboo_weave",
+    "jalandao:crimson_pillar",
+    "jalandao:blossom_pillar",
+    "jalandao:blossom_trunk",
+    "jalandao:pine_pillar",
+    "jalandao:bamboo_pillar",
+    "jalandao:mangrove_pillar",
+    "jalandao:oak_pillar",
+    "jalandao:crimson_fence",
+    "jalandao:scroll_shelf",
+    "jalandao:dao_chest"
+  ]
+}

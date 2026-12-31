@@ -4,6 +4,11 @@ import gzip
 import pathlib
 import random
 import struct
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+sys.dont_write_bytecode = True
+from buat_blok import REPLACE  # noqa: E402
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / "src/main/resources/data/jalandao/structures"
 
@@ -33,6 +38,10 @@ def _payload(v):
         kind, data = _payload(val)
         out += bytes([kind]) + _str(key) + data
     return 10, out + b"\0"
+
+
+# hanya ini yang tetap bawaan: udara, air, dan spawner makam
+KEEP = {"minecraft:air", "minecraft:water", "minecraft:spawner"}
 
 
 # ---------- pembangun ----------
@@ -67,7 +76,7 @@ class Build:
         self.fill(x1, y1, z1, x2, y2, z2, "air")
 
     def chest(self, x, y, z, loot, facing="north"):
-        self.set(x, y, z, "chest", nbt={"id": "minecraft:chest", "LootTable": "jalandao:chests/" + loot},
+        self.set(x, y, z, "chest", nbt={"id": "jalandao:dao_chest", "LootTable": "jalandao:chests/" + loot},
                  facing=facing, type="single", waterlogged=False)
 
     def spawner(self, x, y, z, mob):
@@ -134,6 +143,9 @@ class Build:
         palette, index, blocks = [], {}, []
         for pos in sorted(self.blocks, key=lambda p: (p[1], p[2], p[0])):
             block, props, nbt = self.blocks[pos]
+            # semua blok bangunan bawaan diganti blok khusus Jalan Dao
+            block = REPLACE.get(block, block)
+            assert block.startswith("jalandao:") or block in KEEP, "blok bawaan tanpa pengganti: " + block
             key = (block, tuple(sorted(props.items())))
             if key not in index:
                 index[key] = len(palette)

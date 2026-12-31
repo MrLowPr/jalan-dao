@@ -59,6 +59,11 @@ Muncul di chunk yang baru dibuat di Overworld.
 
 Bersila dalam 5 blok dari **Inti Urat Spirit** melipatgandakan kultivasi (bisa digabung dengan matras).
 
+## Blok bangunan
+Semua struktur dan perkemahan dibangun dari blok khusus Jalan Dao (bata, genteng, pilar, lentera, rak gulungan,
+Peti Dao, dan lain-lain). Blok ini tidak punya resep dan tidak menjatuhkan apa pun saat dihancurkan; isi Peti Dao
+tetap jatuh. Dunia lama: struktur yang sudah terbentuk tetap seperti semula, yang baru memakai blok khusus.
+
 ## Bos
 | Bos | Tempat | Ranah | Jurus | Pusaka |
 |---|---|---|---|---|

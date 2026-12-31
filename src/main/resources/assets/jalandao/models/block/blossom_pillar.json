@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "jalandao:block/blossom_pillar",
+    "end": "jalandao:block/blossom_pillar_end"
+  }
+}

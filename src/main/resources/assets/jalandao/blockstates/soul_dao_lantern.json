@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "jalandao:block/soul_dao_lantern"
+    },
+    "hanging=true": {
+      "model": "jalandao:block/soul_dao_lantern_hanging"
+    }
+  }
+}

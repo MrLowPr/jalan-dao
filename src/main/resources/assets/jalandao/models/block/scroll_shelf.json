@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "jalandao:block/scroll_shelf",
+    "end": "jalandao:block/scroll_shelf_top"
+  }
+}

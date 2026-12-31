@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "jalandao:block/mangrove_pillar",
+    "end": "jalandao:block/mangrove_pillar_end"
+  }
+}

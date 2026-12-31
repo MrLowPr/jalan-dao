@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "jalandao:block/crimson_tile",
+    "top": "jalandao:block/crimson_tile",
+    "side": "jalandao:block/crimson_tile"
+  }
+}

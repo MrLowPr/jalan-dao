@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "jalandao:block/courtyard_stone",
+    "top": "jalandao:block/courtyard_stone",
+    "side": "jalandao:block/courtyard_stone"
+  }
+}

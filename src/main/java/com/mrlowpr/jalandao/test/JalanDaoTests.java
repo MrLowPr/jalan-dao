@@ -409,10 +409,45 @@ public class JalanDaoTests {
             var site = SpawnSites.create(level, origin, helper.absolutePos(new BlockPos(600 + 48 * i++, 1, 600)));
             BlockPos spawn = site.spawn();
             helper.assertTrue(level.getBlockState(spawn).is(ModContent.MEDITATION_MAT.get()), "matras hilang: " + origin.id());
-            helper.assertTrue(level.getBlockState(spawn.offset(0, 0, 3)).is(net.minecraft.world.level.block.Blocks.CHEST), "peti bekal hilang");
-            helper.assertTrue(level.getBlockState(spawn.offset(-2, -2, 2)).is(net.minecraft.world.level.block.Blocks.CHEST), "peti harta hilang");
+            helper.assertTrue(level.getBlockState(spawn.offset(0, 0, 3)).is(com.mrlowpr.jalandao.registry.StructureBlocks.DAO_CHEST.get()), "peti bekal hilang");
+            helper.assertTrue(level.getBlockState(spawn.offset(-2, -2, 2)).is(com.mrlowpr.jalandao.registry.StructureBlocks.DAO_CHEST.get()), "peti harta hilang");
             helper.assertTrue(!level.getBlockState(spawn.offset(-2, -1, 2)).isAir(), "harta harus tertutup lantai");
         }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void structureBlocks(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var all = com.mrlowpr.jalandao.registry.StructureBlocks.ALL;
+        // tidak boleh ada resep yang menghasilkan blok bangunan
+        var made = new java.util.HashSet<net.minecraft.world.item.Item>();
+        for (var recipe : server.getRecipeManager().getRecipes()) {
+            made.add(recipe.getResultItem(server.registryAccess()).getItem());
+        }
+        for (var block : all) {
+            helper.assertTrue(!made.contains(block.get().asItem()), "blok bangunan punya resep: " + block.getId());
+            helper.assertTrue(block.get().getLootTable().equals(net.minecraft.world.level.storage.loot.BuiltInLootTables.EMPTY),
+                    "blok bangunan menjatuhkan barang: " + block.getId());
+        }
+        // templat hanya boleh berisi blok Jalan Dao, udara, air, dan spawner
+        for (String name : new String[]{"paviliun", "altar_urat", "makam_kuno", "sekte", "lahir_bamboo", "lahir_peach",
+                "lahir_snow", "lahir_desert", "lahir_swamp", "lahir_plains"}) {
+            var saved = server.getStructureManager().get(JalanDao.id(name)).orElseThrow().save(new net.minecraft.nbt.CompoundTag());
+            var palette = saved.getList("palette", 10);
+            for (int i = 0; i < palette.size(); i++) {
+                String id = palette.getCompound(i).getString("Name");
+                helper.assertTrue(id.startsWith("jalandao:") || id.equals("minecraft:air") || id.equals("minecraft:water")
+                        || id.equals("minecraft:spawner"), "blok bawaan di " + name + ": " + id);
+            }
+        }
+        // peti Dao membuka jarahan seperti peti biasa
+        BlockPos relative = new BlockPos(1, 1, 1);
+        helper.setBlock(relative, com.mrlowpr.jalandao.registry.StructureBlocks.DAO_CHEST.get());
+        var chest = (com.mrlowpr.jalandao.block.DaoChestBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(relative));
+        chest.setLootTable(JalanDao.id("chests/sekte_pusaka"), 5L);
+        chest.unpackLootTable(null);
+        helper.assertTrue(!chest.isEmpty(), "peti Dao tidak berisi jarahan");
         helper.succeed();
     }
 }

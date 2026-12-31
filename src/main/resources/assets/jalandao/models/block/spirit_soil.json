@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "jalandao:block/spirit_soil",
+    "top": "jalandao:block/spirit_soil_top",
+    "bottom": "jalandao:block/spirit_soil_bottom"
+  }
+}
