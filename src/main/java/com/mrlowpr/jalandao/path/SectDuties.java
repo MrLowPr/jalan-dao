@@ -8,7 +8,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Difficulty;
+import net.minecraft.world.Difficulty;
 
 /**
  * Hak dan tanggung jawab anggota sekte. Tiap hari game ada satu tugas; anggota mendapat
