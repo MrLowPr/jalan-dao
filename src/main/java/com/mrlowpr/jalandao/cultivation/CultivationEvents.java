@@ -5,6 +5,11 @@ import com.mrlowpr.jalandao.JalanDao;
 import com.mrlowpr.jalandao.boss.BossKind;
 import com.mrlowpr.jalandao.boss.BossSummoning;
 import com.mrlowpr.jalandao.network.Net;
+import com.mrlowpr.jalandao.path.CharacterCreation;
+import com.mrlowpr.jalandao.path.CultivationPath;
+import com.mrlowpr.jalandao.path.Origin;
+import com.mrlowpr.jalandao.path.SectDuties;
+import com.mrlowpr.jalandao.path.SpawnSites;
 import com.mrlowpr.jalandao.npc.CultivatorEntity;
 import com.mrlowpr.jalandao.npc.NpcKind;
 import com.mrlowpr.jalandao.npc.NpcQuests;
@@ -48,6 +53,7 @@ public final class CultivationEvents {
         Cultivation.resetTransient(player, data);
         Cultivation.applyAttributes(player, data);
         Cultivation.commit(player, data);
+        CharacterCreation.onLogin(player, data);
     }
 
     @SubscribeEvent
@@ -56,6 +62,7 @@ public final class CultivationEvents {
         CultivationData data = CultivationData.get(player);
         Cultivation.resetTransient(player, data);
         data.save(player);
+        CharacterCreation.onLogout(player);
     }
 
     @SubscribeEvent
@@ -96,7 +103,9 @@ public final class CultivationEvents {
     public static void onHurt(LivingHurtEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             CultivationData data = CultivationData.get(player);
-            if (data.meditating) {
+            // Jalan Buddha tidak terganggu oleh pukulan ringan
+            boolean steady = data.path == CultivationPath.BUDDHIST && event.getAmount() < player.getMaxHealth() * 0.1f;
+            if (data.meditating && !steady) {
                 Cultivation.stopMeditation(player, data, "message.jalandao.meditate_broken");
                 Cultivation.commit(player, data);
             }
@@ -129,18 +138,28 @@ public final class CultivationEvents {
         // membunuh makhluk buas memberi sedikit pencerahan
         if (victim instanceof Enemy && event.getSource().getEntity() instanceof ServerPlayer killer) {
             CultivationData data = CultivationData.get(killer);
-            data.addProgress(Math.min(200, victim.getMaxHealth() * 0.6) * data.root.speed());
+            data.addProgress(killProgress(data, Math.min(200, victim.getMaxHealth() * 0.6)));
             NpcQuests.onKill(data);
+            SectDuties.onKill(data, killer.level().getGameTime());
             Cultivation.commit(killer, data);
         }
+    }
+
+    /** Kultivasi dari membunuh, menurut jalan, tempat lahir, dan ranah. */
+    public static double killProgress(CultivationData data, double base) {
+        double amount = base * data.root.speed() * data.realm.gain;
+        if (data.path != null) amount *= data.path.killGain;
+        if (data.origin == Origin.PLAINS) amount *= 1.2;
+        return amount;
     }
 
     @SubscribeEvent
     public static void onDrops(LivingDropsEvent event) {
         LivingEntity victim = event.getEntity();
-        if (!(victim instanceof Enemy) || !(event.getSource().getEntity() instanceof ServerPlayer)) return;
+        if (!(victim instanceof Enemy) || !(event.getSource().getEntity() instanceof ServerPlayer player)) return;
         // makin kuat monsternya, makin besar peluang inti binatang
         float chance = Math.min(1f, victim.getMaxHealth() / 200f);
+        if (CultivationData.get(player).origin == Origin.SWAMP) chance *= 1.5f;
         if (victim.getRandom().nextFloat() < chance) {
             int count = victim.getMaxHealth() >= 150 ? 3 : 1;
             event.getDrops().add(new ItemEntity(victim.level(), victim.getX(), victim.getY(), victim.getZ(),
@@ -173,10 +192,31 @@ public final class CultivationEvents {
     public static void onCommands(RegisterCommandsEvent event) {
         var realm = Commands.literal("ranah").requires(s -> s.hasPermission(2));
         for (Realm r : Realm.values()) {
-            realm.then(Commands.literal(r.name().toLowerCase(java.util.Locale.ROOT))
+            realm.then(Commands.literal(r.id())
                     .executes(c -> setRealm(c.getSource().getPlayerOrException(), r, 0))
                     .then(Commands.argument("lapis", IntegerArgumentType.integer(1, r.stages()))
                             .executes(c -> setRealm(c.getSource().getPlayerOrException(), r, IntegerArgumentType.getInteger(c, "lapis") - 1))));
+        }
+        var path = Commands.literal("jalan").requires(s -> s.hasPermission(2));
+        for (CultivationPath choice : CultivationPath.values()) {
+            path.then(Commands.literal(choice.id()).executes(c -> {
+                ServerPlayer player = c.getSource().getPlayerOrException();
+                CultivationData data = CultivationData.get(player);
+                data.path = choice;
+                data.technique = 0;
+                Cultivation.commit(player, data);
+                return 1;
+            }));
+        }
+        // bisa dijalankan dari konsol server: membangun tempat lahir tanpa pemain (untuk pengujian)
+        var site = Commands.literal("asal").requires(s -> s.hasPermission(2));
+        for (Origin origin : Origin.values()) {
+            site.then(Commands.literal(origin.id()).executes(c -> {
+                var level = c.getSource().getServer().overworld();
+                SpawnSites.Result result = SpawnSites.create(level, origin, level.getSharedSpawnPos());
+                c.getSource().sendSuccess(() -> Component.literal(result.report(origin)), false);
+                return 1;
+            }));
         }
         var boss = Commands.literal("bos").requires(s -> s.hasPermission(2));
         for (BossKind kind : BossKind.values()) {
@@ -222,6 +262,12 @@ public final class CultivationEvents {
                     Cultivation.commit(player, data);
                     return 1;
                 }))
+                .then(Commands.literal("karakter").executes(c -> {
+                    CharacterCreation.open(c.getSource().getPlayerOrException());
+                    return 1;
+                }))
+                .then(path)
+                .then(site)
                 .then(realm)
                 .then(boss)
                 .then(npc));

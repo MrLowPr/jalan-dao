@@ -17,6 +17,12 @@ import com.mrlowpr.jalandao.cultivation.Element;
 import com.mrlowpr.jalandao.cultivation.Realm;
 import com.mrlowpr.jalandao.cultivation.SpiritRoot;
 import com.mrlowpr.jalandao.cultivation.Technique;
+import com.mrlowpr.jalandao.path.CharacterCreation;
+import com.mrlowpr.jalandao.path.CultivationPath;
+import com.mrlowpr.jalandao.path.Origin;
+import com.mrlowpr.jalandao.path.Sect;
+import com.mrlowpr.jalandao.path.SectDuties;
+import com.mrlowpr.jalandao.path.SpawnSites;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -42,14 +48,14 @@ public class JalanDaoTests {
         CultivationData data = new CultivationData();
         data.root = SpiritRoot.of(Element.FIRE);
         int steps = 0;
-        while (!data.atPeak() && steps < 100) {
-            data.addProgress(1_000_000);
+        while (!data.atPeak() && steps < 200) {
+            data.addProgress(10_000_000);
             helper.assertTrue(data.progress == data.needed(), "kultivasi harus berhenti di batas lapis");
             data.advance();
             steps++;
         }
-        helper.assertTrue(data.realm == Realm.SPIRIT, "harus bisa mencapai ranah tertinggi");
-        helper.assertTrue(steps == 21, "jumlah terobosan seharusnya 21, ternyata " + steps);
+        helper.assertTrue(data.realm == Realm.HEAVENLY_DAO, "harus bisa mencapai ranah tertinggi");
+        helper.assertTrue(steps == 48, "jumlah terobosan seharusnya 48, ternyata " + steps);
         helper.succeed();
     }
 
@@ -59,8 +65,8 @@ public class JalanDaoTests {
         for (int i = 0; i < 2000; i++) {
             SpiritRoot root = SpiritRoot.roll(random);
             helper.assertTrue(!root.elements().isEmpty(), "akar tidak boleh kosong");
-            helper.assertTrue(!Technique.available(root, Realm.QI).isEmpty(), "harus ada teknik");
-            helper.assertTrue(Technique.available(root, Realm.MORTAL).isEmpty(), "fana belum punya teknik");
+            helper.assertTrue(!Technique.available(root, Realm.QI, null).isEmpty(), "harus ada teknik");
+            helper.assertTrue(Technique.available(root, Realm.MORTAL, CultivationPath.DEMONIC).isEmpty(), "fana belum punya teknik");
         }
         helper.succeed();
     }
@@ -243,7 +249,7 @@ public class JalanDaoTests {
             helper.assertTrue(!kind.can(NpcKind.Cap.TRADE) || !npc.getOffers().isEmpty(), "dagangan kosong: " + kind.id);
             helper.assertTrue(!kind.can(NpcKind.Cap.QUEST) || !NpcQuests.of(kind).isEmpty(), "misi kosong: " + kind.id);
         }
-        helper.assertTrue(realms.size() == Realm.values().length, "tiap ranah harus punya NPC");
+        helper.assertTrue(realms.containsAll(java.util.EnumSet.range(Realm.MORTAL, Realm.EMPEROR)), "ranah Bumi sampai Kaisar harus punya NPC");
         var random = net.minecraft.util.RandomSource.create(3);
         for (int i = 0; i < 2000; i++) {
             NpcKind kind = NpcSpawner.pick(random, Realm.MORTAL, false);
@@ -312,6 +318,100 @@ public class JalanDaoTests {
         for (String feature : new String[]{"spirit_stone_ore", "spirit_grass"}) {
             helper.assertTrue(features.containsKey(ResourceKey.create(Registries.PLACED_FEATURE, JalanDao.id(feature))),
                     "worldgen hilang: " + feature);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void realmsAndPaths(GameTestHelper helper) {
+        helper.assertTrue(Realm.values().length == 15, "Fana ditambah 14 ranah");
+        var tiers = java.util.Arrays.stream(Realm.values()).collect(java.util.stream.Collectors.groupingBy(r -> r.tier));
+        helper.assertTrue(tiers.get(Realm.Tier.EARTH).size() == 5 && tiers.get(Realm.Tier.HEAVEN).size() == 5
+                && tiers.get(Realm.Tier.DIVINE).size() == 4, "pembagian tingkat salah");
+        for (Realm realm : Realm.values()) {
+            helper.assertTrue(realm.strikeFraction() * realm.tribulationStrikes() <= 1.4f, "tribulasi terlalu berat: " + realm);
+        }
+        for (CultivationPath path : CultivationPath.values()) {
+            var list = Technique.of(path);
+            helper.assertTrue(list.size() == 5, "tiap jalan punya 5 teknik: " + path);
+            helper.assertTrue(list.stream().anyMatch(t -> t.kind == Technique.Kind.MOVEMENT)
+                    && list.stream().anyMatch(t -> t.kind == Technique.Kind.BODY), "gerak dan raga: " + path);
+            var all = Technique.available(SpiritRoot.of(Element.FIRE), Realm.HEAVENLY_DAO, path);
+            helper.assertTrue(all.size() == 6 && all.stream().allMatch(t -> t.path == path || t.element == Element.FIRE),
+                    "jurus jalan lain ikut terbuka: " + path);
+            helper.assertTrue(Sect.choices(path).size() == 3 && Sect.choices(path).get(0) == Sect.NONE, "pilihan sekte: " + path);
+        }
+        CultivationData data = new CultivationData();
+        data.root = SpiritRoot.of(Element.METAL, Element.WOOD, Element.WATER, Element.FIRE);
+        data.realm = Realm.QI;
+        double base = data.successChance();
+        data.path = CultivationPath.RIGHTEOUS;
+        helper.assertTrue(data.successChance() > base + 0.09, "Jalan Lurus menambah peluang");
+        data.path = CultivationPath.DEMONIC;
+        helper.assertTrue(data.successChance() < base - 0.09, "Jalan Iblis mengurangi peluang");
+        data.path = null;
+        data.origin = Origin.PEACH;
+        helper.assertTrue(data.successChance() > base + 0.04, "anugerah Bukit Persik");
+        int qi = data.maxQi();
+        data.origin = Origin.SNOW;
+        helper.assertTrue(data.maxQi() == qi * 5 / 4, "anugerah Puncak Salju");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void characterAndSect(GameTestHelper helper) {
+        helper.assertTrue(CharacterCreation.clean("  Li \u00a7cWei\n  Han ", 32).equals("Li cWei Han"), "nama tidak dibersihkan");
+        helper.assertTrue(CharacterCreation.clean("abcdefghijklmnopqrstu", 16).length() == 16, "nama tidak dipotong");
+
+        CultivationData data = new CultivationData();
+        data.created = true;
+        data.fullName = "Li Wei Han";
+        data.nickname = "Wei";
+        data.path = CultivationPath.BUDDHIST;
+        data.origin = Origin.SWAMP;
+        SectDuties.join(data, Sect.WHITE_LOTUS, 0);
+        CultivationData copy = new CultivationData();
+        copy.load(data.write());
+        helper.assertTrue(copy.created && copy.nickname.equals("Wei") && copy.fullName.equals("Li Wei Han")
+                && copy.path == CultivationPath.BUDDHIST && copy.origin == Origin.SWAMP && copy.sect == Sect.WHITE_LOTUS,
+                "karakter hilang setelah disimpan");
+
+        long day = SectDuties.DAY;
+        helper.assertTrue(SectDuties.meditationBonus(copy, 0) == 1.25, "bonus murid luar");
+        helper.assertTrue(!SectDuties.complete(copy, SectDuties.Duty.OFFER, 3, day), "batu kurang");
+        helper.assertTrue(SectDuties.complete(copy, SectDuties.Duty.OFFER, 4, day), "tugas harus selesai");
+        helper.assertTrue(!SectDuties.complete(copy, SectDuties.Duty.OFFER, 4, day), "sekali sehari");
+        helper.assertTrue(copy.contribution == 10, "jasa");
+        helper.assertTrue(!SectDuties.suspended(copy, day * 4) && SectDuties.suspended(copy, day * 5), "tiga hari tenggang");
+        helper.assertTrue(SectDuties.meditationBonus(copy, day * 5) == 1, "hak dibekukan");
+        // hari ke-6 bertugas berburu
+        for (int i = 0; i < 5; i++) SectDuties.onKill(copy, day * 6);
+        helper.assertTrue(SectDuties.complete(copy, SectDuties.Duty.HUNT, 0, day * 6), "buruan sekte");
+
+        CultivationData free = new CultivationData();
+        SectDuties.join(free, Sect.NONE, 0);
+        helper.assertTrue(SectDuties.meditationBonus(free, 0) == 1 && !SectDuties.suspended(free, day * 30)
+                && !SectDuties.complete(free, SectDuties.Duty.OFFER, 64, 0), "tanpa sekte tidak ada hak dan kewajiban");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void birthplaces(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        int i = 0;
+        for (Origin origin : Origin.values()) {
+            for (String folder : new String[]{"lahir", "harta"}) {
+                helper.assertTrue(server.getLootData().getLootTable(JalanDao.id("chests/" + folder + "/" + origin.id()))
+                        != net.minecraft.world.level.storage.loot.LootTable.EMPTY, "loot hilang: " + folder + " " + origin.id());
+            }
+            // jauh dari area uji lain
+            var site = SpawnSites.create(level, origin, helper.absolutePos(new BlockPos(600 + 48 * i++, 1, 600)));
+            BlockPos spawn = site.spawn();
+            helper.assertTrue(level.getBlockState(spawn).is(ModContent.MEDITATION_MAT.get()), "matras hilang: " + origin.id());
+            helper.assertTrue(level.getBlockState(spawn.offset(0, 0, 3)).is(net.minecraft.world.level.block.Blocks.CHEST), "peti bekal hilang");
+            helper.assertTrue(level.getBlockState(spawn.offset(-2, -2, 2)).is(net.minecraft.world.level.block.Blocks.CHEST), "peti harta hilang");
+            helper.assertTrue(!level.getBlockState(spawn.offset(-2, -1, 2)).isAir(), "harta harus tertutup lantai");
         }
         helper.succeed();
     }

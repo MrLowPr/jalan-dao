@@ -4,14 +4,6 @@ set -u
 mkdir -p run/client/config shots
 
 echo "eula=true" > run/eula.txt
-cat > run/server.properties <<'EOF'
-online-mode=false
-level-type=minecraft\:flat
-generate-structures=false
-spawn-protection=0
-view-distance=4
-difficulty=peaceful
-EOF
 echo '[{"uuid":"380df991-f603-344c-a090-369bad2a924a","name":"Dev","level":4,"bypassesPlayerLimit":false}]' > run/ops.json
 cat > run/client/options.txt <<'EOF'
 onboardAccessibility:false
@@ -31,19 +23,90 @@ tunggu() { # tunggu <file> <teks> <detik>
   echo "Waktu habis menunggu: $2"; tail -60 "$1"; return 1
 }
 
-gradle runServer > server.log 2>&1 &
-tunggu server.log 'Done (' 600 || exit 1
-JALANDAO_SERVER=localhost:25565 gradle runClient > client.log 2>&1 &
-tunggu server.log 'Dev joined the game' 600 || { tail -80 client.log; exit 1; }
-sleep 40
-
-jendela=$(xdotool search --name 'Minecraft' | head -1)
-xdotool windowmove "$jendela" 0 0 windowsize "$jendela" 1280 720 windowfocus "$jendela" mousemove 640 360
-sleep 5
 foto() { import -window root "shots/$1.png"; }
 tombol() { xdotool keydown "$1"; sleep 0.4; xdotool keyup "$1"; sleep "${2:-2}"; }
 perintah() { tombol t 2; xdotool type --delay 120 "$1"; sleep 1; tombol Return 3; }
+# klik pada koordinat piksel layar 1280x720
+klik() { xdotool mousemove "$1" "$2" click 1; sleep "${3:-2}"; }
 
+# mulai <tipe dunia> <nama dunia> <log server> <log client>
+mulai() {
+  cat > run/server.properties <<EOF
+online-mode=false
+level-type=minecraft\\:$1
+level-name=$2
+level-seed=20261230
+spawn-protection=0
+view-distance=6
+difficulty=peaceful
+max-tick-time=-1
+EOF
+  [ "$1" = flat ] && echo 'generate-structures=false' >> run/server.properties
+  gradle runServer > "$3" 2>&1 &
+  server_pid=$!
+  tunggu "$3" 'Done (' 600 || exit 1
+  JALANDAO_SERVER=localhost:25565 gradle runClient > "$4" 2>&1 &
+  client_pid=$!
+  tunggu "$3" 'Dev joined the game' 600 || { tail -80 "$4"; exit 1; }
+  sleep 45
+  jendela=$(xdotool search --name 'Minecraft' | head -1)
+  xdotool windowmove "$jendela" 0 0 windowsize "$jendela" 1280 720 windowfocus "$jendela" mousemove 640 360
+  sleep 5
+}
+
+# karakter <nama> <panggilan> <jalan ke-> <sekte ke-> <x tempat> <y tempat> <awalan foto> <jeda>
+karakter() {
+  klik 640 266 1; xdotool type --delay 120 "$1"; sleep 1
+  klik 640 346 1; xdotool type --delay 120 "$2"; sleep 1
+  foto "$7-1-nama"; klik 844 562
+  klik 426 $((208 + 48 * $3)); foto "$7-2-jalan"; klik 844 562
+  klik 476 $((208 + 48 * $4)); foto "$7-3-sekte"; klik 844 562
+  klik "$5" "$6"; foto "$7-4-tempat"; klik 844 562 "$8"
+}
+
+# ========== dunia normal: pembuatan karakter dan tempat lahir ==========
+mulai normal asal server-asal.log client-asal.log
+foto a0-layar-pertama
+# Jalan Buddha, Biara Teratai Putih, Bukit Persik
+karakter 'Li Wei Han' 'Wei' 3 2 794 208 a 60
+foto a5-tiba
+perintah '/time set noon'
+perintah '/gamerule doDaylightCycle false'
+tombol F5 2; tombol F1 2; foto a6-tiba-pemain; tombol F1 1; tombol F5 2; tombol F5 2
+perintah '/gamemode spectator'
+perintah '/tp @s ~ ~14 ~-18 0 35'
+sleep 12; tombol F1 6; foto a7-perkemahan; tombol F1 1
+perintah '/tp @s ~ ~40 ~-30 0 40'
+sleep 20; tombol F1 6; foto a8-sekitar; tombol F1 1
+perintah '/tp @s ~ ~-54 ~48 0 0'
+perintah '/gamemode survival'
+sleep 5
+tombol m 8; foto a9-anugerah; tombol m 3
+tombol g 4; foto a10-panel
+klik 766 570 3; foto a11-sekte
+klik 640 510 3; klik 832 510 2
+klik 640 570 3; foto a12-kitab-ranah
+tombol Escape 2
+perintah '/kultivasi ranah core 1'
+tombol z 1; tombol z 1; foto a13-teknik
+tombol r 1; foto a14-jurus
+perintah '/kultivasi info'
+perintah '/execute if entity @e[type=jalandao:cultivator] run say NPC-tempat-lahir'
+foto a15-info
+perintah '/stop'
+sleep 5
+kill "$client_pid" 2>/dev/null; pkill -f 'forgeclientuserdev'
+wait "$server_pid"
+sleep 10
+
+# ========== dunia datar: semua fitur ==========
+mulai flat world server.log client.log
+foto 00-buat-karakter
+# Jalan Lurus, tanpa sekte, Dataran Damai (di dunia datar perkemahan dibuat di tempat)
+karakter 'Zhang San' 'Dev' 0 0 794 304 b 15
+perintah '/tp @s 0 -60 -40 0 0'
+perintah '/clear'
+perintah '/kill @e[type=!player]'
 perintah '/time set noon'
 perintah '/kultivasi ranah qi 3'
 foto 01-masuk
@@ -244,7 +307,25 @@ perintah '/execute if entity @e[type=jalandao:cultivator] run say NPC-sekte-ada'
 perintah '/tp @s 236 -52 92 0 30'
 sleep 6; tombol F1 2; foto 53-sekte-berpenghuni; tombol F1 1
 
+# ---------- ranah tingkat Langit dan Surga ----------
+perintah '/gamemode survival'
+perintah '/kultivasi ranah emperor 1'
+sleep 3; tombol space 0.1; tombol space 0.1; xdotool keydown space; sleep 1; xdotool keyup space; sleep 2
+foto 54-kaisar-terbang
+perintah '/kultivasi ranah heavenly_dao 3'
+sleep 3
+tombol g 4; foto 55-panel-dao-langit
+klik 640 570 3; foto 56-kitab-dao-langit
+tombol Escape 2
+
 gagal=0
+grep -q 'Selamat datang, Li Wei Han' client-asal.log || { echo 'Karakter tidak dibuat di dunia normal'; gagal=1; }
+grep -q 'anugerah tanah kelahiranmu' client-asal.log || { echo 'Anugerah tidak muncul'; gagal=1; }
+grep -q 'NPC-tempat-lahir' server-asal.log || { echo 'Tidak ada NPC di tempat lahir'; gagal=1; }
+grep -q 'Jatah sekte diterima' client-asal.log || { echo 'Jatah sekte tidak diterima'; gagal=1; }
+grep -E 'Mixin apply failed|Reported exception|#@!@#|at com\.mrlowpr' client-asal.log server-asal.log && gagal=1
+grep -q 'Selamat datang, Zhang San' client.log || { echo 'Karakter tidak dibuat di dunia datar'; gagal=1; }
+grep -q 'kau bisa terbang' client.log || { echo 'Terbang bebas tidak aktif'; gagal=1; }
 grep -q 'Kamu menang duel melawan' client.log || { echo 'Duel tidak selesai'; gagal=1; }
 grep -q 'Misi selesai!' client.log || { echo 'Misi tidak selesai'; gagal=1; }
 grep -q 'NPC-alami-muncul' server.log || { echo 'NPC tidak muncul alami'; gagal=1; }

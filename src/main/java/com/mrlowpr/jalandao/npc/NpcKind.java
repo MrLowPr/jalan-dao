@@ -35,9 +35,9 @@ public enum NpcKind {
 
     KETUA_SEKTE("ketua_sekte", Realm.NASCENT, 1, 1, () -> ModContent.FLYING_SWORD.get(), "crown,long_hair", Cap.QUEST, Cap.DUEL),
     PERTAPA("pertapa", Realm.NASCENT, 0, 2, () -> Items.BAMBOO, "hat,long_hair", Cap.TEACH),
-    RAJA_IBLIS("raja_iblis", Realm.NASCENT, 2, 1, () -> ModContent.SOUL_SWORD.get(), "crown,horns,long_hair", Cap.HOSTILE),
+    RAJA_IBLIS("raja_iblis", Realm.SPIRIT, 2, 1, () -> ModContent.SOUL_SWORD.get(), "crown,horns,long_hair", Cap.HOSTILE),
 
-    LELUHUR("leluhur", Realm.SPIRIT, 2, 1, () -> Items.END_ROD, "crown,long_hair,sword", Cap.TEACH, Cap.DUEL);
+    LELUHUR("leluhur", Realm.EMPEROR, 2, 1, () -> Items.END_ROD, "crown,long_hair,sword", Cap.TEACH, Cap.DUEL);
 
     public enum Cap { TRADE, QUEST, DUEL, TEACH, HEAL, HOSTILE }
 
@@ -79,15 +79,15 @@ public enum NpcKind {
     }
 
     public double maxHealth() {
-        return new double[]{20, 36, 70, 130, 240, 450}[realm.ordinal()];
+        return new double[]{20, 36, 70, 130, 240, 450, 700}[realm.ordinal()];
     }
 
     public double damage() {
-        return new double[]{2, 4, 6, 9, 13, 18}[realm.ordinal()];
+        return new double[]{2, 4, 6, 9, 13, 18, 24}[realm.ordinal()];
     }
 
     public double armor() {
-        return new double[]{0, 2, 6, 10, 14, 18}[realm.ordinal()];
+        return new double[]{0, 2, 6, 10, 14, 18, 20}[realm.ordinal()];
     }
 
     public static NpcKind byId(String id) {

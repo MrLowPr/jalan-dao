@@ -2,6 +2,8 @@ package com.mrlowpr.jalandao.npc;
 
 import com.mrlowpr.jalandao.cultivation.Cultivation;
 import com.mrlowpr.jalandao.cultivation.CultivationData;
+import com.mrlowpr.jalandao.cultivation.CultivationEvents;
+import com.mrlowpr.jalandao.path.SectDuties;
 import com.mrlowpr.jalandao.network.Net;
 import com.mrlowpr.jalandao.registry.ModContent;
 import net.minecraft.ChatFormatting;
@@ -143,7 +145,8 @@ public final class NpcInteraction {
 
     public static void slainHostile(ServerPlayer player, CultivatorEntity npc) {
         CultivationData data = CultivationData.get(player);
-        data.addProgress(npc.getMaxHealth() * 1.5 * data.root.speed());
+        data.addProgress(CultivationEvents.killProgress(data, npc.getMaxHealth() * 1.5));
+        SectDuties.onKill(data, player.level().getGameTime());
         NpcQuests.onKill(data);
         Cultivation.commit(player, data);
     }

@@ -361,7 +361,44 @@ def sekte():
     b.save("sekte")
 
 
+# ---------- 5. Perkemahan tempat lahir ----------
+# tiang, lantai, hiasan lantai, atap, fondasi
+LAHIR = {
+    "bamboo": ("bamboo_block", "bamboo_planks", "bamboo_mosaic", "mangrove", "dirt"),
+    "peach": ("cherry_log", "cherry_planks", "stripped_cherry_wood", "cherry", "dirt"),
+    "snow": ("spruce_log", "spruce_planks", "polished_andesite", "deepslate_tile", "stone"),
+    "desert": ("cut_sandstone", "smooth_sandstone", "chiseled_sandstone", "sandstone", "sandstone"),
+    "swamp": ("mangrove_log", "mud_bricks", "packed_mud", "mud_brick", "dirt"),
+    "plains": ("stripped_oak_log", "stone_bricks", "chiseled_stone_bricks", "dark_prismarine", "dirt"),
+}
+
+
+def lahir(nama, tiang, lantai, hias, atap, fondasi):
+    """Lapis 0 di bawah tanah (peti harta), lapis 1 lantai."""
+    b = Build(9, 8, 9)
+    b.fill(0, 0, 0, 8, 0, 8, fondasi)
+    b.fill(0, 1, 0, 8, 1, 8, lantai)
+    b.air(0, 2, 0, 8, 7, 8)
+    for x, z in ((1, 1), (7, 1), (1, 7), (7, 7)):
+        if tiang.endswith(("log", "block")):
+            b.fill(x, 2, z, x, 4, z, tiang, axis="y")
+        else:
+            b.fill(x, 2, z, x, 4, z, tiang)
+    b.roof(0, 0, 8, 8, 5, tiles=atap, layers=3)
+    for x in (2, 6):
+        b.lantern(x, 4, 1, hanging=True)
+        b.set(x, 5, 1, lantai)
+    b.mat(4, 2, 4)
+    b.chest(4, 2, 7, "lahir/" + nama)
+    # harta tersembunyi: satu ubin lantai yang coraknya berbeda
+    b.set(2, 1, 6, hias)
+    b.chest(2, 0, 6, "harta/" + nama)
+    b.save("lahir_" + nama)
+
+
 if __name__ == "__main__":
+    for nama, bahan in LAHIR.items():
+        lahir(nama, *bahan)
     paviliun()
     altar()
     makam()

@@ -6,7 +6,10 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
 
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
+import java.util.UUID;
 import java.util.Set;
 
 /** Satu-satunya pintu dari kode bersama ke kode client. */
@@ -52,12 +55,44 @@ public final class ClientHooks {
         Minecraft.getInstance().setScreen(new DialogScreen(packet));
     }
 
+    /** Nama panggilan pemain, dipakai untuk nama di atas kepala. */
+    public static final Map<UUID, String> NAMES = new HashMap<>();
+    /** Layar pembuatan karakter menunggu sampai layar "memuat dunia" hilang. */
+    private static Boolean pendingCreation;
+    /** null berarti karakter sudah dibuat atau server belum meminta. */
+    public static Boolean mayStay;
+
+    public static void offerCreation(boolean stay) {
+        mayStay = stay;
+        pendingCreation = stay;
+    }
+
+    public static void tickCreation() {
+        Minecraft mc = Minecraft.getInstance();
+        if (pendingCreation == null || mc.screen != null || mc.player == null) return;
+        mc.setScreen(new CreationScreen(pendingCreation));
+        pendingCreation = null;
+    }
+
+    public static void name(UUID id, String nickname) {
+        NAMES.put(id, nickname);
+        var level = Minecraft.getInstance().level;
+        if (level == null) return;
+        var player = level.getPlayerByUUID(id);
+        if (player != null) player.refreshDisplayName();
+    }
+
     public static void openPanel() {
-        Minecraft.getInstance().setScreen(new CultivationScreen());
+        Minecraft mc = Minecraft.getInstance();
+        if (!data.created && mayStay != null) mc.setScreen(new CreationScreen(mayStay));
+        else mc.setScreen(new CultivationScreen());
     }
 
     public static void clear() {
         data = new CultivationData();
+        NAMES.clear();
+        pendingCreation = null;
+        mayStay = null;
         SWORD_FLYERS.clear();
         MEDITATORS.clear();
         if (cameraSwitched) Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);

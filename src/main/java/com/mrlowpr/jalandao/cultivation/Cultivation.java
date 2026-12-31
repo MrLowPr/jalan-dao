@@ -1,6 +1,10 @@
 package com.mrlowpr.jalandao.cultivation;
 
 import com.mrlowpr.jalandao.network.Net;
+import com.mrlowpr.jalandao.path.CultivationPath;
+import com.mrlowpr.jalandao.path.Origin;
+import com.mrlowpr.jalandao.path.SectDuties;
+import net.minecraft.world.entity.monster.Monster;
 import com.mrlowpr.jalandao.registry.ModContent;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -73,7 +77,7 @@ public final class Cultivation {
         double p = data.realm.power(data.stage);
         set(player, Attributes.MAX_HEALTH, HEALTH, p * 8 + data.markCount() * 4, AttributeModifier.Operation.ADDITION);
         set(player, Attributes.ATTACK_DAMAGE, DAMAGE, p * 2, AttributeModifier.Operation.ADDITION);
-        set(player, Attributes.MOVEMENT_SPEED, SPEED, p * 0.07, AttributeModifier.Operation.MULTIPLY_TOTAL);
+        set(player, Attributes.MOVEMENT_SPEED, SPEED, Math.min(p, 6) * 0.07, AttributeModifier.Operation.MULTIPLY_TOTAL);
         set(player, Attributes.ARMOR, ARMOR, p * 1.5, AttributeModifier.Operation.ADDITION);
         set(player, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK, p * 0.12, AttributeModifier.Operation.ADDITION);
         if (player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
@@ -106,6 +110,11 @@ public final class Cultivation {
         } else {
             data.meditating = true;
             data.boost = 1;
+            if (data.origin != null && !data.originRevealed) {
+                data.originRevealed = true;
+                say(player, ChatFormatting.LIGHT_PURPLE, "message.jalandao.origin_reveal",
+                        Component.translatable(data.origin.key() + ".gift"));
+            }
             MEDITATION_SPOT.put(player.getUUID(), player.position());
             Net.meditation(player, true);
             say(player, ChatFormatting.AQUA, "message.jalandao.meditate_start");
@@ -122,12 +131,26 @@ public final class Cultivation {
 
     /** Dipanggil sekali per detik. */
     private static void meditateSecond(ServerPlayer player, CultivationData data) {
-        double gain = 4.0 * data.root.speed();
+        double gain = 4.0 * data.root.speed() * data.realm.gain;
         boolean onMat = player.level().getBlockState(player.blockPosition()).is(ModContent.MEDITATION_MAT.get());
         if (onMat) gain *= 2;
         boolean nearVein = nearSpiritVein(player);
         if (nearVein) gain *= 2;
         data.boost = (onMat ? 2 : 1) * (nearVein ? 2 : 1);
+        double extra = 1;
+        if (data.path != null) {
+            ServerLevel level = player.serverLevel();
+            BlockPos pos = player.blockPosition();
+            boolean day = level.isDay();
+            boolean calm = level.getEntitiesOfClass(Monster.class, player.getBoundingBox().inflate(16)).isEmpty();
+            extra *= data.path.breathing(day && level.canSeeSky(pos.above()), level.dimensionType().hasSkyLight() && !day,
+                    pos.getY() < 50, calm, player.getRandom().nextDouble());
+            if (data.path == CultivationPath.BUDDHIST) player.heal(1);
+        }
+        if (data.origin == Origin.BAMBOO && pos(data).closerThan(player.blockPosition(), 64)) extra *= 1.2;
+        extra *= SectDuties.meditationBonus(data, player.level().getGameTime());
+        gain *= extra;
+        data.boost *= extra;
         ItemStack offhand = player.getOffhandItem();
         if (offhand.is(ModContent.SPIRIT_STONE.get()) && data.progress < data.needed()) {
             gain *= 2;
@@ -141,6 +164,10 @@ public final class Cultivation {
         if (!wasFull && data.progress >= data.needed() && !data.atPeak()) {
             say(player, ChatFormatting.YELLOW, "message.jalandao.ready");
         }
+    }
+
+    private static BlockPos pos(CultivationData data) {
+        return BlockPos.of(data.home);
     }
 
     /** Inti Urat Spirit dalam jarak 5 blok. */
@@ -171,16 +198,18 @@ public final class Cultivation {
             data.tribulationLeft = data.realm.tribulationStrikes();
             NEXT_STRIKE.put(player.getUUID(), player.level().getGameTime() + 100);
             say(player, ChatFormatting.LIGHT_PURPLE, "message.jalandao.tribulation_start", data.tribulationLeft);
+            if (data.realm == Realm.SPIRIT) say(player, ChatFormatting.DARK_PURPLE, "message.jalandao.heart_demon");
             sound(player, SoundEvents.WITHER_SPAWN, 0.6f);
         } else if (passed) {
             succeed(player, data);
         } else {
-            data.progress *= 0.7;
+            boolean demonic = data.path == CultivationPath.DEMONIC;
+            data.progress *= demonic ? 0.5 : 0.7;
             data.pillBonus = 0;
             data.insight *= 0.5;
             // simpan dulu: damage memicu event yang membaca dan menulis data yang sama
             data.save(player);
-            player.hurt(player.damageSources().magic(), player.getMaxHealth() * 0.4f);
+            player.hurt(player.damageSources().magic(), player.getMaxHealth() * (demonic ? 0.6f : 0.4f));
             player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 160));
             player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 600));
             say(player, ChatFormatting.DARK_RED, "message.jalandao.deviation");
@@ -197,6 +226,7 @@ public final class Cultivation {
         ((ServerLevel) player.level()).sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1, player.getZ(), 80, 0.4, 1.0, 0.4, 0.15);
         sound(player, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1f);
         say(player, ChatFormatting.GREEN, "message.jalandao.breakthrough", realmName(data.realm, data.stage));
+        if (data.stage == 0) say(player, ChatFormatting.GRAY, data.realm.key() + ".power");
     }
 
     public static void tickTribulation(ServerPlayer player, CultivationData data) {
@@ -217,8 +247,17 @@ public final class Cultivation {
         }
         // simpan SEBELUM damage: kalau pemain mati di sini, itu dihitung gagal tribulasi
         data.save(player);
-        float damage = player.getMaxHealth() * 0.22f;
+        float damage = player.getMaxHealth() * data.realm.strikeFraction();
         if (data.root.has(Element.LIGHTNING)) damage *= 0.5f;
+        if (data.path == CultivationPath.BUDDHIST) damage *= 0.6f;
+        if (data.origin == Origin.DESERT) damage *= 0.75f;
+        // Iblis Hati: memutus tiga ikatan saat keluar dari Pemutusan Jiwa
+        if (data.realm == Realm.SPIRIT && data.tribulationLeft % 4 == 0) {
+            int tie = 3 - data.tribulationLeft / 4;
+            say(player, ChatFormatting.DARK_PURPLE, "message.jalandao.sever." + Math.max(0, Math.min(2, tie)));
+            player.addEffect(new MobEffectInstance(tie == 0 ? MobEffects.CONFUSION : tie == 1
+                    ? MobEffects.MOVEMENT_SLOWDOWN : MobEffects.DARKNESS, 160));
+        }
         player.hurt(player.damageSources().lightningBolt(), damage);
 
         if (!player.isAlive()) return; // ditangani LivingDeathEvent

@@ -11,7 +11,9 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraft.network.chat.Component;
 import net.minecraftforge.client.event.RenderPlayerEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -32,6 +34,13 @@ public final class ClientEvents {
         while (ClientSetup.CAST.consumeClick()) Net.send(Net.Action.CAST);
         while (ClientSetup.CYCLE.consumeClick()) Net.send(Net.Action.CYCLE);
         while (ClientSetup.PANEL.consumeClick()) ClientHooks.openPanel();
+        ClientHooks.tickCreation();
+    }
+
+    @SubscribeEvent
+    public static void displayName(PlayerEvent.NameFormat event) {
+        String nick = ClientHooks.NAMES.get(event.getEntity().getUUID());
+        if (nick != null && event.getEntity().level().isClientSide) event.setDisplayname(Component.literal(nick));
     }
 
     @SubscribeEvent

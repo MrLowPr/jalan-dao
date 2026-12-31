@@ -17,9 +17,35 @@
 Selama bersila, persentase keberhasilan terobosan naik: pelan selagi bar kultivasi belum penuh, empat kali lebih cepat
 setelah penuh, maksimal tambahan 50%. Matras mempercepatnya. Gagal menerobos menghilangkan separuh tambahan itu.
 
+## Awal permainan
+Saat pertama masuk dunia kamu membuat karakter: nama lengkap dan panggilan, jalan, sekte (atau tanpa sekte), lalu
+tempat lahir. Layar bisa ditunda dan dibuka lagi dengan G.
+
+| Jalan | Napas | Kitab | Sekte |
+|---|---|---|---|
+| Lurus | Awan Ungu (siang, langit terbuka) | Kebenaran Langit (terobosan +10%) | Pedang Awan Langit, Puncak Giok |
+| Iblis | Darah Malam (malam) | Sutra Iblis Darah (membunuh x2, terobosan -10%) | Darah Bulan, Tulang Hitam |
+| Liar | Kura-kura Terbalik (acak, bawah tanah) | Seratus Sungai (pil +50%) | Seribu Racun, Bayangan Bebas |
+| Buddha | Teratai Hening (tanpa monster) | Hati Vajra (luka -15%, tribulasi -40%) | Vajra Emas, Teratai Putih |
+
+Tiap jalan punya lima teknik sendiri (jurus, gerak, seni raga), ditambah jurus elemen dari akar spiritual.
+
+**Anggota sekte** mendapat bonus meditasi, jatah pil harian, dan pangkat, dengan kewajiban satu tugas per hari
+(tiga hari lalai, hak dibekukan). **Tanpa sekte** tidak mendapat dan tidak dibebani apa pun.
+
+**Tempat lahir** (dunia normal): Lembah Bambu, Bukit Persik, Puncak Salju, Gurun Pasir Emas, Rawa Kabut, Dataran Damai.
+Tiap tempat punya perkemahan, peti bekal, harta tersembunyi, anugerah rahasia, serta struktur penting dan kultivator
+acak di sekitarnya.
+
 ## Ranah
-Manusia Fana, Pengumpulan Qi (9 lapis), Pembangunan Fondasi, Inti Emas, Jiwa Baru Lahir, Transformasi Dewa.
-Tribulasi petir muncul saat menembus Inti Emas (3 sambaran), Jiwa Baru Lahir (6), dan Transformasi Dewa (9).
+Dimulai sebagai Manusia Fana, lalu 14 ranah:
+
+- **Bumi:** Pengembunan Qi, Pembangunan Fondasi, Pembentukan Inti, Jiwa Baru, Pemutusan Jiwa
+- **Langit:** Kaisar, Suci, Penguasa, Tertinggi, Langit dan Bumi
+- **Surga:** Yin dan Yang, Kesatuan, Langit Ilahi, Dao Langit
+
+Penjelasan dan kemampuan tiap ranah ada di Kitab Ranah (G, lalu **Ranah**). Tribulasi petir muncul mulai terobosan
+menuju Inti Emas; keluar dari Pemutusan Jiwa disertai Iblis Hati.
 
 ## Struktur
 Muncul di chunk yang baru dibuat di Overworld.
@@ -95,7 +121,8 @@ Klik kanan untuk bicara. Kultivator pengelana muncul di sekitar pemain di Overwo
 | Gulungan Dao | 2 kertas + 1 kantung tinta |
 
 ## Perintah
-`/kultivasi info`. Untuk operator (uji coba): `/kultivasi isi`, `/kultivasi akar`, `/kultivasi ranah <nama> [lapis]`.
+`/kultivasi info`. Untuk operator (uji coba): `/kultivasi isi`, `/kultivasi akar`, `/kultivasi ranah <nama> [lapis]`,
+`/kultivasi jalan <nama>`, `/kultivasi asal <tempat>` (bangun perkemahan tanpa pindah).
 
 ## Build
 GitHub Actions membangun jar di setiap push, menjalankan GameTest di server, lalu menerbitkannya ke Releases.

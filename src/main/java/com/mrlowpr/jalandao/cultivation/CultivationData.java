@@ -1,8 +1,12 @@
 package com.mrlowpr.jalandao.cultivation;
 
+import com.mrlowpr.jalandao.path.CultivationPath;
+import com.mrlowpr.jalandao.path.Origin;
+import com.mrlowpr.jalandao.path.Sect;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 
+import javax.annotation.Nullable;
 import java.util.List;
 
 /**
@@ -32,6 +36,29 @@ public class CultivationData {
     public static final double MARK_BONUS = 0.05;
     /** Keadaan misi dan jeda layanan NPC. */
     public CompoundTag npc = new CompoundTag();
+
+    // ---------- karakter ----------
+    public boolean created;
+    public String fullName = "";
+    public String nickname = "";
+    @Nullable
+    public CultivationPath path;
+    public Sect sect = Sect.NONE;
+    /** null berarti tidak memilih tempat lahir (pemain lama yang tetap di tempatnya). */
+    @Nullable
+    public Origin origin;
+    /** Anugerah tempat lahir sudah disadari pemain. */
+    public boolean originRevealed;
+    /** Posisi perkemahan tempat lahir (BlockPos.asLong). */
+    public long home;
+    /** Catatan keanggotaan sekte: jasa, tugas harian, dan jatah. */
+    public int contribution;
+    public int dutyProgress;
+    public long dutyDay = -1;
+    public long dutyDoneDay = -1;
+    public long stipendDay = -1;
+    /** Hari game terakhir jiwa bayi spirit menyelamatkan pemain. */
+    public long rebirthTime;
 
     public static CultivationData get(Player player) {
         CompoundTag persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
@@ -63,6 +90,20 @@ public class CultivationData {
         tag.putInt("tribulationLeft", tribulationLeft);
         tag.putInt("bossMarks", bossMarks);
         tag.put("npc", npc.copy());
+        tag.putBoolean("created", created);
+        tag.putString("fullName", fullName);
+        tag.putString("nickname", nickname);
+        tag.putString("path", path == null ? "" : path.id());
+        tag.putString("sect", sect.id());
+        tag.putString("origin", origin == null ? "" : origin.id());
+        tag.putBoolean("originRevealed", originRevealed);
+        tag.putLong("home", home);
+        tag.putInt("contribution", contribution);
+        tag.putInt("dutyProgress", dutyProgress);
+        tag.putLong("dutyDay", dutyDay);
+        tag.putLong("dutyDoneDay", dutyDoneDay);
+        tag.putLong("stipendDay", stipendDay);
+        tag.putLong("rebirthTime", rebirthTime);
         return tag;
     }
 
@@ -85,6 +126,20 @@ public class CultivationData {
         tribulationLeft = tag.getInt("tribulationLeft");
         bossMarks = tag.getInt("bossMarks");
         npc = tag.getCompound("npc").copy();
+        created = tag.getBoolean("created");
+        fullName = tag.getString("fullName");
+        nickname = tag.getString("nickname");
+        path = CultivationPath.byId(tag.getString("path"));
+        sect = Sect.byId(tag.getString("sect"));
+        origin = Origin.byId(tag.getString("origin"));
+        originRevealed = tag.getBoolean("originRevealed");
+        home = tag.getLong("home");
+        contribution = tag.getInt("contribution");
+        dutyProgress = tag.getInt("dutyProgress");
+        dutyDay = tag.contains("dutyDay") ? tag.getLong("dutyDay") : -1;
+        dutyDoneDay = tag.contains("dutyDoneDay") ? tag.getLong("dutyDoneDay") : -1;
+        stipendDay = tag.contains("stipendDay") ? tag.getLong("stipendDay") : -1;
+        rebirthTime = tag.getLong("rebirthTime");
     }
 
     public int needed() {
@@ -92,11 +147,12 @@ public class CultivationData {
     }
 
     public int maxQi() {
-        return realm.maxQi(stage);
+        int max = realm.maxQi(stage);
+        return origin == Origin.SNOW ? max * 5 / 4 : max;
     }
 
     public boolean atPeak() {
-        return realm == Realm.SPIRIT && stage == realm.stages() - 1;
+        return realm == Realm.HEAVENLY_DAO && stage == realm.stages() - 1;
     }
 
     /** Menambah kultivasi; tidak bisa melebihi batas lapis sampai pemain menerobos. */
@@ -120,7 +176,8 @@ public class CultivationData {
             case QI -> 0.35;
             case FOUNDATION -> 0.4;
             case CORE -> 0.35;
-            default -> 0.3;
+            case NASCENT -> 0.3;
+            default -> 0.25;
         };
     }
 
@@ -130,8 +187,10 @@ public class CultivationData {
 
     public double successChance() {
         double chance = baseChance() + root.breakthroughBonus() + insight + (isMajorStep() ? pillBonus : 0)
-                + markCount() * MARK_BONUS;
-        return Math.min(1.0, chance);
+                + markCount() * MARK_BONUS
+                + (path == null ? 0 : path.breakthroughBonus)
+                + (origin == Origin.PEACH ? 0.05 : 0);
+        return Math.max(0, Math.min(1.0, chance));
     }
 
     /**
@@ -158,7 +217,7 @@ public class CultivationData {
     }
 
     public List<Technique> techniques() {
-        return Technique.available(root, realm);
+        return Technique.available(root, realm, path);
     }
 
     public Technique selectedTechnique() {

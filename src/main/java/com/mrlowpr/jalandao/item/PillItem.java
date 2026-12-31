@@ -45,7 +45,7 @@ public class PillItem extends Item {
         CultivationData data = CultivationData.get(player);
         switch (kind) {
             case QI -> {
-                data.addProgress(150 * data.root.speed());
+                data.addProgress(150 * data.root.speed() * data.realm.gain * (data.path == null ? 1 : data.path.pillFactor));
                 data.addQi(data.maxQi() * 0.5);
                 Cultivation.say(player, ChatFormatting.AQUA, "message.jalandao.pill_qi");
             }
@@ -56,7 +56,8 @@ public class PillItem extends Item {
                 Cultivation.say(player, ChatFormatting.AQUA, "message.jalandao.pill_foundation");
             }
             case CORE -> {
-                if (!data.realm.atLeast(Realm.FOUNDATION)) return refuse(player);
+                // hanya berkhasiat di tingkat Bumi
+                if (!data.realm.atLeast(Realm.FOUNDATION) || data.realm.tier != Realm.Tier.EARTH) return refuse(player);
                 data.addProgress(data.needed() * 0.25);
                 data.pillBonus = 0.2;
                 Cultivation.say(player, ChatFormatting.AQUA, "message.jalandao.pill_core");

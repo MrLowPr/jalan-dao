@@ -7,6 +7,8 @@ import com.mrlowpr.jalandao.cultivation.CultivationData;
 import com.mrlowpr.jalandao.cultivation.Techniques;
 import com.mrlowpr.jalandao.npc.NpcInteraction;
 import com.mrlowpr.jalandao.npc.NpcKind;
+import com.mrlowpr.jalandao.path.CharacterCreation;
+import com.mrlowpr.jalandao.path.SectDuties;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,10 +21,11 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.Supplier;
 
 public final class Net {
-    private static final String VERSION = "3";
+    private static final String VERSION = "4";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             JalanDao.id("main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -37,6 +40,13 @@ public final class Net {
     public record MeditationPacket(int entityId, boolean meditating) {}
     public record DialogPacket(int entityId, int kind, int line, int status, int step, int progress, int needed) {}
     public record NpcActionPacket(int entityId, NpcKind.Cap action) {}
+    public record OpenCreationPacket(boolean mayStay) {}
+    public record CreatePacket(String fullName, String nickname, String path, String sect, String origin) {}
+    public record CreationClosedPacket() {}
+    public record NamePacket(UUID id, String nickname) {}
+    public record SectPacket(SectAction action) {}
+
+    public enum SectAction { SUBMIT, STIPEND }
 
     private Net() {}
 
@@ -83,6 +93,100 @@ public final class Net {
                 },
                 buf -> new NpcActionPacket(buf.readVarInt(), buf.readEnum(NpcKind.Cap.class)),
                 Net::handleNpcAction, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(6, OpenCreationPacket.class,
+                (OpenCreationPacket m, FriendlyByteBuf buf) -> buf.writeBoolean(m.mayStay()),
+                buf -> new OpenCreationPacket(buf.readBoolean()),
+                Net::handleOpenCreation, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(7, CreatePacket.class,
+                (CreatePacket m, FriendlyByteBuf buf) -> {
+                    buf.writeUtf(m.fullName(), 64);
+                    buf.writeUtf(m.nickname(), 64);
+                    buf.writeUtf(m.path(), 32);
+                    buf.writeUtf(m.sect(), 32);
+                    buf.writeUtf(m.origin(), 32);
+                },
+                buf -> new CreatePacket(buf.readUtf(64), buf.readUtf(64), buf.readUtf(32), buf.readUtf(32), buf.readUtf(32)),
+                Net::handleCreate, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(8, CreationClosedPacket.class,
+                (CreationClosedPacket m, FriendlyByteBuf buf) -> {},
+                buf -> new CreationClosedPacket(),
+                Net::handleCreationClosed, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(9, NamePacket.class,
+                (NamePacket m, FriendlyByteBuf buf) -> {
+                    buf.writeUUID(m.id());
+                    buf.writeUtf(m.nickname(), 64);
+                },
+                buf -> new NamePacket(buf.readUUID(), buf.readUtf(64)),
+                Net::handleName, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(10, SectPacket.class,
+                (SectPacket m, FriendlyByteBuf buf) -> buf.writeEnum(m.action()),
+                buf -> new SectPacket(buf.readEnum(SectAction.class)),
+                Net::handleSect, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+    }
+
+    public static void openCreation(ServerPlayer player, boolean mayStay) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new OpenCreationPacket(mayStay));
+    }
+
+    public static void create(CreatePacket packet) {
+        CHANNEL.sendToServer(packet);
+    }
+
+    public static void creationClosed() {
+        CHANNEL.sendToServer(new CreationClosedPacket());
+    }
+
+    public static void sect(SectAction action) {
+        CHANNEL.sendToServer(new SectPacket(action));
+    }
+
+    public static void name(ServerPlayer player, String nickname) {
+        CHANNEL.send(PacketDistributor.ALL.noArg(), new NamePacket(player.getUUID(), nickname));
+    }
+
+    public static void nameTo(ServerPlayer watcher, UUID id, String nickname) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> watcher), new NamePacket(id, nickname));
+    }
+
+    private static void handleOpenCreation(OpenCreationPacket packet, Supplier<NetworkEvent.Context> context) {
+        context.get().enqueueWork(() ->
+                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHooks.offerCreation(packet.mayStay())));
+        context.get().setPacketHandled(true);
+    }
+
+    private static void handleName(NamePacket packet, Supplier<NetworkEvent.Context> context) {
+        context.get().enqueueWork(() ->
+                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHooks.name(packet.id(), packet.nickname())));
+        context.get().setPacketHandled(true);
+    }
+
+    private static void handleCreate(CreatePacket packet, Supplier<NetworkEvent.Context> context) {
+        context.get().enqueueWork(() -> {
+            ServerPlayer player = context.get().getSender();
+            if (player == null || !player.isAlive() || player.isSpectator()) return;
+            CharacterCreation.create(player, packet.fullName(), packet.nickname(), packet.path(), packet.sect(), packet.origin());
+        });
+        context.get().setPacketHandled(true);
+    }
+
+    private static void handleCreationClosed(CreationClosedPacket packet, Supplier<NetworkEvent.Context> context) {
+        context.get().enqueueWork(() -> {
+            ServerPlayer player = context.get().getSender();
+            if (player != null) CharacterCreation.closed(player);
+        });
+        context.get().setPacketHandled(true);
+    }
+
+    private static void handleSect(SectPacket packet, Supplier<NetworkEvent.Context> context) {
+        context.get().enqueueWork(() -> {
+            ServerPlayer player = context.get().getSender();
+            if (player == null || !player.isAlive() || player.isSpectator()) return;
+            switch (packet.action()) {
+                case SUBMIT -> SectDuties.submit(player);
+                case STIPEND -> SectDuties.stipend(player);
+            }
+        });
+        context.get().setPacketHandled(true);
     }
 
     public static void dialog(ServerPlayer player, DialogPacket packet) {
