@@ -273,7 +273,7 @@ public class JalanDaoTests {
     @GameTest(template = "empty")
     public static void npcRoster(GameTestHelper helper) {
         var level = helper.getLevel();
-        helper.assertTrue(NpcKind.values().length == 20, "harus ada 20 jenis NPC");
+        helper.assertTrue(NpcKind.values().length == 21, "harus ada 21 jenis NPC");
         var realms = java.util.EnumSet.noneOf(Realm.class);
         for (NpcKind kind : NpcKind.values()) {
             realms.add(kind.realm);
@@ -295,7 +295,6 @@ public class JalanDaoTests {
             helper.assertTrue(!kind.can(NpcKind.Cap.QUEST) || !NpcQuests.of(kind).isEmpty(), "misi kosong: " + kind.id);
         }
         var expected = java.util.EnumSet.range(Realm.MORTAL, Realm.EMPEROR);
-        expected.remove(Realm.RADIANT); // belum ada NPC Radiant
         helper.assertTrue(realms.containsAll(expected), "ranah Bumi sampai Kaisar harus punya NPC");
         var random = net.minecraft.util.RandomSource.create(3);
         for (int i = 0; i < 2000; i++) {
@@ -572,6 +571,37 @@ public class JalanDaoTests {
             helper.assertTrue(helper.getTick() > 61 && !npc.isAirborne() && !npc.isNoGravity(), "NPC belum mendarat");
             npc.discard();
         });
+    }
+
+    @GameTest(template = "empty")
+    public static void npcBrainChoices(GameTestHelper helper) {
+        var c = new com.mrlowpr.jalandao.npc.NpcBrain.Context();
+        c.threatened = true;
+        helper.assertTrue(com.mrlowpr.jalandao.npc.NpcBrain.decide(c) == com.mrlowpr.jalandao.npc.NpcBrain.Activity.FIGHT, "harus melawan");
+        c.health = 0.2f;
+        helper.assertTrue(com.mrlowpr.jalandao.npc.NpcBrain.decide(c) == com.mrlowpr.jalandao.npc.NpcBrain.Activity.FLEE, "harus kabur");
+        c.threatened = false;
+        helper.assertTrue(com.mrlowpr.jalandao.npc.NpcBrain.decide(c) == com.mrlowpr.jalandao.npc.NpcBrain.Activity.MEDITATE, "harus memulihkan diri");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void residentRespawns(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
+        var data = com.mrlowpr.jalandao.persistence.RespawnData.get(level);
+        CultivatorEntity npc = ModEntities.CULTIVATOR.get().create(level);
+        npc.setKind(NpcKind.PETANI);
+        npc.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+        npc.settle(at);
+        level.addFreshEntity(npc);
+        npc.kill();
+        var entry = data.waiting.stream().filter(e -> e.home().equals(at)).findFirst().orElse(null);
+        helper.assertTrue(entry != null && entry.due() >= level.getGameTime() + 48000, "kematian penetap tidak dicatat");
+        com.mrlowpr.jalandao.npc.NpcRespawn.revive(level, entry.due());
+        helper.assertTrue(data.waiting.stream().noneMatch(e -> e.home().equals(at)), "NPC tidak muncul lagi");
+        level.getEntitiesOfClass(CultivatorEntity.class, new net.minecraft.world.phys.AABB(at).inflate(2)).forEach(e -> e.discard());
+        helper.succeed();
     }
 
     @GameTest(template = "empty")

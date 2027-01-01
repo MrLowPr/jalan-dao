@@ -307,6 +307,8 @@ def npcs():
         pattern="stripe", mark=(255, 40, 40), metal=(200, 40, 60))
     npc("leluhur", (246, 246, 252), (232, 200, 90), white, eye=(60, 190, 230), pattern="cross", beard=white,
         mark=(240, 200, 60))
+    npc("orakel", (52, 44, 110), (190, 230, 255), (214, 220, 244), eye=(120, 240, 255), female=True,
+        pattern="cross", mark=(150, 240, 255))
 
 
 if __name__ == "__main__":

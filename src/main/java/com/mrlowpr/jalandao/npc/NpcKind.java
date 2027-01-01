@@ -11,7 +11,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.function.Supplier;
 
-/** Dua puluh jenis NPC. Urutan dipakai untuk sinkronisasi, jadi jenis baru ditambahkan di akhir. */
+/** Dua puluh satu jenis NPC. Urutan dipakai untuk sinkronisasi, jadi jenis baru ditambahkan di akhir. */
 public enum NpcKind {
     PETANI("petani", Realm.MORTAL, 0, 14, () -> Items.WOODEN_HOE, "hat", Cap.TRADE, Cap.QUEST),
     PEMBURU("pemburu", Realm.MORTAL, 0, 12, () -> Items.BOW, "backpack", Cap.QUEST),
@@ -37,7 +37,8 @@ public enum NpcKind {
     PERTAPA("pertapa", Realm.NASCENT, 0, 2, () -> Items.BAMBOO, "hat,long_hair", Cap.TEACH),
     RAJA_IBLIS("raja_iblis", Realm.SPIRIT, 2, 1, () -> ModContent.SOUL_SWORD.get(), "crown,horns,long_hair", Cap.HOSTILE),
 
-    LELUHUR("leluhur", Realm.EMPEROR, 2, 1, () -> Items.END_ROD, "crown,long_hair,sword", Cap.TEACH, Cap.DUEL);
+    LELUHUR("leluhur", Realm.EMPEROR, 2, 1, () -> Items.END_ROD, "crown,long_hair,sword", Cap.TEACH, Cap.DUEL),
+    ORAKEL("orakel", Realm.RADIANT, 1, 1, () -> Items.AMETHYST_SHARD, "crown,bun,long_hair", Cap.TEACH, Cap.DUEL);
 
     public enum Cap { TRADE, QUEST, DUEL, TEACH, HEAL, HOSTILE }
 

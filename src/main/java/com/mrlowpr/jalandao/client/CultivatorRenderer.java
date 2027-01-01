@@ -38,6 +38,14 @@ public class CultivatorRenderer extends HumanoidMobRenderer<CultivatorEntity, Cu
     }
 
     @Override
+    public void render(CultivatorEntity entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffer, int light) {
+        pose.pushPose();
+        if (entity.isMeditating()) pose.translate(0, -0.52, 0);
+        super.render(entity, yaw, partialTick, pose, buffer, light);
+        pose.popPose();
+    }
+
+    @Override
     public ResourceLocation getTextureLocation(CultivatorEntity entity) {
         return JalanDao.id("textures/entity/npc/" + entity.kind().id + ".png");
     }

@@ -213,7 +213,7 @@ public final class SpawnSites {
             if (!level.noCollision(npc)) continue;
             NpcKind kind = NpcSpawner.pick(random, Realm.MORTAL, true);
             npc.setKind(kind);
-            npc.setPersistenceRequired();
+            npc.settle(npc.blockPosition());
             level.addFreshEntity(npc);
             made++;
         }

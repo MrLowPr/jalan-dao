@@ -20,6 +20,7 @@ public class CultivatorModel extends HumanoidModel<CultivatorEntity> {
     private final ModelPart horns;
     private final ModelPart backpack;
     private final ModelPart backSword;
+    private final ModelPart robe;
 
     public CultivatorModel(ModelPart root) {
         super(root);
@@ -30,6 +31,7 @@ public class CultivatorModel extends HumanoidModel<CultivatorEntity> {
         this.horns = head.getChild("horns");
         this.backpack = body.getChild("backpack");
         this.backSword = body.getChild("back_sword");
+        this.robe = body.getChild("robe");
     }
 
     public static LayerDefinition create() {
@@ -66,6 +68,18 @@ public class CultivatorModel extends HumanoidModel<CultivatorEntity> {
         backpack.visible = kind.accessories.contains("backpack");
         backSword.visible = kind.accessories.contains("sword");
         hat.visible = !kind.accessories.contains("hat");
+        // jubah bawah disembunyikan saat bersila supaya tidak menembus tanah
+        robe.visible = !entity.isMeditating();
+        if (entity.isMeditating()) {
+            rightLeg.xRot = -1.42f;
+            leftLeg.xRot = -1.42f;
+            rightLeg.yRot = 0.55f;
+            leftLeg.yRot = -0.55f;
+            rightArm.xRot = -0.7f;
+            leftArm.xRot = -0.7f;
+            rightArm.yRot = -0.35f;
+            leftArm.yRot = 0.35f;
+        }
         if (entity.isCasting()) {
             rightArm.xRot = -2.5f;
             leftArm.xRot = -2.5f;

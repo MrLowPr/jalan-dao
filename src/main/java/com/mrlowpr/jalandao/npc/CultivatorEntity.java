@@ -7,6 +7,8 @@ import com.mrlowpr.jalandao.cultivation.CultivationData;
 import com.mrlowpr.jalandao.cultivation.Realm;
 import com.mrlowpr.jalandao.registry.ModContent;
 import com.mrlowpr.jalandao.registry.ModSounds;
+import com.mrlowpr.jalandao.persistence.RespawnData;
+import com.mrlowpr.jalandao.registry.StructureBlocks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -89,6 +91,15 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
     private int airCooldown = 300;
     private int airStrike;
 
+    private static final EntityDataAccessor<Boolean> MEDITATING = SynchedEntityData.defineId(CultivatorEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Penetap: berasal dari struktur atau tempat lahir, muncul lagi setelah mati. */
+    private boolean resident;
+    private NpcBrain.Activity activity = NpcBrain.Activity.WALK;
+    private int activityTicks = 40;
+    private boolean urgent;
+    private BlockPos errand;
+    private CultivatorEntity companion;
+
     public CultivatorEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
     }
@@ -108,6 +119,7 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
         entityData.define(KIND, 0);
         entityData.define(CASTING, false);
         entityData.define(AIRBORNE, false);
+        entityData.define(MEDITATING, false);
     }
 
     public NpcKind kind() {
@@ -145,6 +157,25 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
         return wanderer;
     }
 
+    /** Menjadikan NPC ini penetap di tempat tertentu. */
+    public void settle(BlockPos at) {
+        resident = true;
+        home = at;
+        setPersistenceRequired();
+    }
+
+    public boolean isResident() {
+        return resident;
+    }
+
+    public boolean isMeditating() {
+        return entityData.get(MEDITATING);
+    }
+
+    public NpcBrain.Activity activity() {
+        return activity;
+    }
+
     @Override
     protected Component getTypeName() {
         return Component.translatable(kind().nameKey());
@@ -164,12 +195,12 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.1, true) {
             @Override
             public boolean canUse() {
-                return fights() && castTicks == 0 && !isAirborne() && super.canUse();
+                return fights() && activity != NpcBrain.Activity.FLEE && castTicks == 0 && !isAirborne() && super.canUse();
             }
 
             @Override
             public boolean canContinueToUse() {
-                return fights() && castTicks == 0 && !isAirborne() && super.canContinueToUse();
+                return fights() && activity != NpcBrain.Activity.FLEE && castTicks == 0 && !isAirborne() && super.canContinueToUse();
             }
         });
         goalSelector.addGoal(5, new MoveTowardsRestrictionGoal(this, 0.8));
@@ -177,7 +208,8 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
             @Override
             public boolean canUse() {
                 // berhenti kalau ada yang mendekat, supaya mudah diajak bicara
-                return !isAirborne() && level().getNearestPlayer(CultivatorEntity.this, 4) == null && super.canUse();
+                return activity == NpcBrain.Activity.WALK && !isAirborne()
+                        && level().getNearestPlayer(CultivatorEntity.this, 4) == null && super.canUse();
             }
         });
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8f));
@@ -203,6 +235,19 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
                 return fights() && !kind().hostile() && duelist == null && super.canUse();
             }
         });
+        targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, CultivatorEntity.class, 40, true, false, this::rivals) {
+            @Override
+            public boolean canUse() {
+                return fights() && duelist == null && customer == null && super.canUse();
+            }
+        });
+    }
+
+    /** Musuh dan kultivator baik saling serang, asal lawannya tidak jauh lebih kuat. */
+    private boolean rivals(LivingEntity other) {
+        return other instanceof CultivatorEntity npc && npc.kind().hostile() != kind().hostile()
+                && !npc.isDueling() && !npc.isNoAi() && !npc.isInvulnerable()
+                && npc.kind().realm.ordinal() <= kind().realm.ordinal() + 1;
     }
 
     private boolean fights() {
@@ -216,13 +261,164 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
         super.customServerAiStep();
         if (!wanderer) {
             if (home == null) home = blockPosition();
-            // radius -1 berarti bebas, dipakai saat sedang bertarung
-            restrictTo(home, getTarget() == null ? 5 : -1);
+            // radius -1 berarti bebas, dipakai saat bertarung atau kabur
+            restrictTo(home, getTarget() == null && activity != NpcBrain.Activity.FLEE ? 16 : -1);
         }
         if (duelist != null) tickDuel();
         if (tickCount % 100 == 0 && getTarget() == null && getHealth() < getMaxHealth()) heal(getMaxHealth() * 0.1f);
+        updateActivity();
         updateCast();
         updateFlight();
+    }
+
+    // ---------- kegiatan (behavior tree) ----------
+
+    @Nullable
+    private LivingEntity threat() {
+        if (getTarget() != null && getTarget().isAlive()) return getTarget();
+        if (getLastHurtByMob() != null && getLastHurtByMob().isAlive()) return getLastHurtByMob();
+        if (kind().realm != Realm.MORTAL) return null;
+        return level().getEntitiesOfClass(CultivatorEntity.class, getBoundingBox().inflate(8),
+                other -> other != this && other.kind().hostile() && !kind().hostile()).stream().findFirst().orElse(null);
+    }
+
+    private NpcBrain.Context context(@Nullable LivingEntity threat) {
+        NpcBrain.Context context = new NpcBrain.Context();
+        context.health = getHealth() / getMaxHealth();
+        context.mortal = kind().realm == Realm.MORTAL;
+        context.hostile = kind().hostile();
+        context.trader = kind().can(NpcKind.Cap.TRADE);
+        context.questGiver = kind().can(NpcKind.Cap.QUEST);
+        context.dueling = duelist != null;
+        context.customer = customer != null;
+        context.threatened = threat != null;
+        context.threatIsPlayer = threat instanceof Player;
+        context.playerNear = level().getNearestPlayer(this, 3) != null;
+        long time = level().getDayTime() % 24000;
+        context.night = time > 13000 && time < 23000;
+        context.roll = random.nextDouble();
+        return context;
+    }
+
+    private void updateActivity() {
+        activityTicks--;
+        if (tickCount % 10 == 0 || activityTicks <= 0) {
+            LivingEntity threat = threat();
+            boolean now = threat != null || customer != null
+                    || !kind().hostile() && level().getNearestPlayer(this, 3) != null;
+            // putuskan ulang saat waktunya habis atau ada keadaan mendesak yang muncul atau selesai
+            if (activityTicks <= 0 || now || urgent) {
+                NpcBrain.Context context = context(threat);
+                if (!now) lookAround(context);
+                begin(NpcBrain.decide(context), now);
+            }
+            urgent = now;
+        }
+        perform();
+    }
+
+    /** Pemindaian sekitar yang lebih mahal, hanya saat memilih kegiatan santai. */
+    private void lookAround(NpcBrain.Context context) {
+        errand = null;
+        companion = null;
+        context.marketNear = peer(16, npc -> npc.kind().can(NpcKind.Cap.TRADE)) != null;
+        context.companionNear = peer(10, npc -> npc.getTarget() == null && !npc.isAirborne()) != null;
+        context.boardNear = context.questGiver && BlockPos.findClosestMatch(blockPosition(), 12, 3,
+                pos -> level().getBlockState(pos).is(StructureBlocks.QUEST_BOARD.get())).isPresent();
+        context.flightReady = canFly() && airCooldown == 0 && level().getNearestPlayer(this, 8) == null
+                && level().canSeeSky(blockPosition().above(2));
+    }
+
+    @Nullable
+    private CultivatorEntity peer(int range, java.util.function.Predicate<CultivatorEntity> filter) {
+        CultivatorEntity best = null;
+        for (CultivatorEntity other : level().getEntitiesOfClass(CultivatorEntity.class, getBoundingBox().inflate(range, 4, range),
+                npc -> npc != this && npc.isAlive() && !npc.isNoAi() && npc.kind().hostile() == kind().hostile())) {
+            if (filter.test(other) && (best == null || distanceToSqr(other) < distanceToSqr(best))) best = other;
+        }
+        return best;
+    }
+
+    private void begin(NpcBrain.Activity next, boolean pressing) {
+        boolean changed = next != activity;
+        activity = next;
+        activityTicks = pressing ? 20 : 200 + random.nextInt(400);
+        entityData.set(MEDITATING, next == NpcBrain.Activity.MEDITATE && !isAirborne());
+        if (changed) getNavigation().stop();
+        switch (next) {
+            case MARKET -> companion = peer(16, npc -> npc.kind().can(NpcKind.Cap.TRADE));
+            case CHAT -> {
+                companion = peer(10, npc -> npc.getTarget() == null && !npc.isAirborne());
+                if (companion != null) companion.invite(this);
+            }
+            case BOARD -> errand = BlockPos.findClosestMatch(blockPosition(), 12, 3,
+                    pos -> level().getBlockState(pos).is(StructureBlocks.QUEST_BOARD.get())).orElse(null);
+            case FLY -> {
+                if (!isAirborne() && duelist == null) takeOff(200);
+            }
+            default -> {
+            }
+        }
+    }
+
+    /** Diajak mengobrol oleh NPC lain. */
+    private void invite(CultivatorEntity other) {
+        if (urgent || activity != NpcBrain.Activity.WALK && activity != NpcBrain.Activity.REST) return;
+        activity = NpcBrain.Activity.CHAT;
+        activityTicks = 160;
+        companion = other;
+        getNavigation().stop();
+    }
+
+    private void perform() {
+        switch (activity) {
+            case SERVE -> {
+                getNavigation().stop();
+                Player player = customer != null ? customer : level().getNearestPlayer(this, 4);
+                if (player != null) getLookControl().setLookAt(player, 30f, 30f);
+            }
+            case REST -> getNavigation().stop();
+            case MEDITATE -> meditate();
+            case FLEE -> flee();
+            case MARKET -> visit(companion == null || !companion.isAlive() ? null : companion.position(), ParticleTypes.HAPPY_VILLAGER);
+            case CHAT -> visit(companion == null || !companion.isAlive() ? null : companion.position(), ParticleTypes.NOTE);
+            case BOARD -> visit(errand == null ? null : Vec3.atCenterOf(errand), ParticleTypes.ENCHANT);
+            default -> {
+            }
+        }
+    }
+
+    /** Berjalan ke tujuan, lalu berurusan di sana sambil sesekali memberi tanda. */
+    private void visit(@Nullable Vec3 place, net.minecraft.core.particles.SimpleParticleType sign) {
+        if (place == null) {
+            activity = NpcBrain.Activity.WALK;
+            return;
+        }
+        if (position().distanceToSqr(place) > 6.5) {
+            if (tickCount % 20 == 0 || getNavigation().isDone()) getNavigation().moveTo(place.x, place.y, place.z, 0.7);
+            return;
+        }
+        getNavigation().stop();
+        getLookControl().setLookAt(place.x, place.y + 1, place.z);
+        if (tickCount % 40 == 0) {
+            swing(InteractionHand.MAIN_HAND);
+            ((ServerLevel) level()).sendParticles(sign, getX(), getY() + 2.1, getZ(), 3, 0.25, 0.2, 0.25, 0);
+        }
+    }
+
+    private void meditate() {
+        getNavigation().stop();
+        if (tickCount % 10 == 0) {
+            ((ServerLevel) level()).sendParticles(ParticleTypes.END_ROD, getX(), getY() + 0.4, getZ(), 2, 0.5, 0.2, 0.5, 0.01);
+        }
+        if (tickCount % 40 == 0 && getHealth() < getMaxHealth()) heal(getMaxHealth() * 0.05f);
+    }
+
+    private void flee() {
+        LivingEntity threat = threat();
+        if (threat == null || !getNavigation().isDone()) return;
+        Vec3 away = net.minecraft.world.entity.ai.util.DefaultRandomPos.getPosAway(this, 16, 7, threat.position());
+        if (away != null) getNavigation().moveTo(away.x, away.y, away.z, 1.3);
     }
 
     // ---------- terbang ----------
@@ -249,9 +445,7 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
         if (airCooldown > 0) airCooldown--;
         if (!isAirborne()) {
             if (grounded) return;
-            boolean patrol = airCooldown == 0 && target == null && level().getNearestPlayer(this, 8) == null
-                    && random.nextInt(200) == 0 && level().canSeeSky(blockPosition().above(2));
-            if (forced || patrol || wantsToFight(target)) takeOff(patrol ? 200 : 100);
+            if (forced || activity != NpcBrain.Activity.FLEE && wantsToFight(target)) takeOff(100);
             return;
         }
 
@@ -300,6 +494,7 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
     }
 
     private void takeOff(int ticks) {
+        entityData.set(MEDITATING, false);
         takeoff = position();
         airTicks = ticks;
         landing = false;
@@ -514,6 +709,10 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
         boolean first = !dead;
         super.die(source);
         if (!first || !dead || level().isClientSide) return;
+        if (resident && level() instanceof ServerLevel server) {
+            RespawnData.get(server).add(kind().id, home != null ? home : blockPosition(),
+                    NpcRespawn.due(server.getGameTime(), random));
+        }
         if (kind().hostile() && source.getEntity() instanceof ServerPlayer player) NpcInteraction.slainHostile(player, this);
     }
 
@@ -615,6 +814,7 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
         super.addAdditionalSaveData(tag);
         tag.putString("Kind", kind().id);
         tag.putBoolean("Wanderer", wanderer);
+        tag.putBoolean("Resident", resident);
         if (home != null) tag.put("Home", NbtUtils.writeBlockPos(home));
         if (takeoff != null) tag.put("Takeoff", NbtUtils.writeBlockPos(BlockPos.containing(takeoff)));
         if (offers != null) {
@@ -628,8 +828,13 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
         super.readAdditionalSaveData(tag);
         NpcKind kind = NpcKind.byId(tag.getString("Kind"));
         // NPC dari file struktur hanya membawa jenisnya: lengkapi status dan senjata
-        if (!tag.contains("Health")) setKind(kind);
-        else entityData.set(KIND, kind.ordinal());
+        if (!tag.contains("Health")) {
+            setKind(kind);
+            resident = true;
+        } else {
+            entityData.set(KIND, kind.ordinal());
+            resident = tag.getBoolean("Resident");
+        }
         wanderer = tag.getBoolean("Wanderer");
         if (tag.contains("Home")) home = NbtUtils.readBlockPos(tag.getCompound("Home"));
         // tersimpan saat di udara: lanjutkan dengan mendarat

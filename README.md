@@ -108,7 +108,10 @@ tetap jatuh. Dunia lama: struktur yang sudah terbentuk tetap seperti semula, yan
 
 Di dunia lama, struktur yang sudah terbentuk tidak punya segel. Jelajahi chunk baru atau pakai jimat.
 
-## NPC (20 jenis)
+## NPC (21 jenis)
+
+NPC hidup memakai pohon perilaku: berjalan, bersila, terbang dengan pedang, berbelanja, mendatangi papan quest, mengobrol,
+bertarung dengan NPC lawan, dan kabur saat terluka parah. NPC penetap muncul lagi 2–4 hari gim setelah mati.
 Klik kanan untuk bicara. Kultivator pengelana muncul di sekitar pemain di Overworld, dan sebagian menghuni struktur.
 
 | Ranah | NPC | Peran |
@@ -136,7 +139,7 @@ Klik kanan untuk bicara. Kultivator pengelana muncul di sekitar pemain di Overwo
 - **Duel** berhenti saat nyawa salah satu pihak tinggal 30%, tidak ada yang mati. Hadiah sekali sehari per jenis NPC.
 - **Musuh** hanya muncul bila ranahnya paling tinggi satu tingkat di atasmu, dan tidak muncul di Peaceful.
 - Batu Spirit adalah mata uang.
-- Perintah (cheats): `/kultivasi npc semua` memajang ke-20 NPC (diam), `/kultivasi npc <id>` memanggil satu.
+- Perintah (cheats): `/kultivasi npc semua` memajang ke-21 NPC (diam), `/kultivasi npc <id>` memanggil satu.
 
 ## Resep
 | Hasil | Bahan |
