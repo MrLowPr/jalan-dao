@@ -67,7 +67,10 @@ public class DialogScreen extends PortraitScreen {
         frame(g, mouseX, mouseY);
         int y = top() + 10;
         y = text(g, title, y, 0xFFFFD866);
-        y = text(g, Cultivation.realmName(kind.realm, kind.stage), y + 2, 0xFF8FE8D8);
+        // ranah yang terlalu tinggi tidak terbaca oleh pemain
+        Component realm = ClientHooks.data.realm.canSense(kind.realm) ? Cultivation.realmName(kind.realm, kind.stage)
+                : Component.translatable("screen.jalandao.realm_unknown");
+        y = text(g, realm, y + 2, 0xFF8FE8D8);
         y = text(g, Component.translatable(kind.nameKey() + ".line" + (packet.line() + 1)), y + 6, 0xFFE4E4EC);
         if (kind.can(NpcKind.Cap.QUEST) && status() != NpcQuests.Status.FINISHED && status() != NpcQuests.Status.NONE) {
             String key = "quest.jalandao." + kind.id + (kind == NpcKind.KETUA_SEKTE ? "." + packet.step() : "");

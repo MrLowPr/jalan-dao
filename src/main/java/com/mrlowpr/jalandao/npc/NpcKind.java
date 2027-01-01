@@ -79,15 +79,15 @@ public enum NpcKind {
     }
 
     public double maxHealth() {
-        return new double[]{20, 36, 70, 130, 240, 450, 700}[realm.ordinal()];
+        return new double[]{20, 36, 70, 130, 240, 450, 560, 700}[realm.ordinal()];
     }
 
     public double damage() {
-        return new double[]{2, 4, 6, 9, 13, 18, 24}[realm.ordinal()];
+        return new double[]{2, 4, 6, 9, 13, 18, 21, 24}[realm.ordinal()];
     }
 
     public double armor() {
-        return new double[]{0, 2, 6, 10, 14, 18, 20}[realm.ordinal()];
+        return new double[]{0, 2, 6, 10, 14, 18, 19, 20}[realm.ordinal()];
     }
 
     public static NpcKind byId(String id) {
@@ -101,7 +101,12 @@ public enum NpcKind {
         return values()[Math.floorMod(ordinal, values().length)];
     }
 
-    /** Batu spirit: mata uang antar kultivator. */
+    /** Koin emas: uang sehari-hari di Bumi. */
+    public static Item coin() {
+        return ModContent.GOLD_COIN.get();
+    }
+
+    /** Batu spirit: dipakai membeli pil dan jurus. */
     public static Item currency() {
         return ModContent.SPIRIT_STONE.get();
     }

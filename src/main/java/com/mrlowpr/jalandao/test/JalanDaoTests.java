@@ -144,14 +144,18 @@ public class JalanDaoTests {
     public static void attributesScale(GameTestHelper helper) {
         // FakePlayer: atribut lengkap tanpa koneksi jaringan
         var player = net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(helper.getLevel());
-        float before = player.getMaxHealth();
         CultivationData data = new CultivationData();
         data.realm = Realm.CORE;
         Cultivation.applyAttributes(player, data);
-        helper.assertTrue(player.getMaxHealth() > before + 15, "nyawa harus naik di Inti Emas");
+        float core = player.getMaxHealth();
         data.realm = Realm.MORTAL;
         Cultivation.applyAttributes(player, data);
-        helper.assertTrue(player.getMaxHealth() == before, "bonus harus hilang saat kembali fana");
+        helper.assertTrue(player.getMaxHealth() == 8 && core > 8, "Fana 4 hati, Core Formation lebih banyak");
+        helper.assertTrue(Realm.SPIRIT.maxHearts(2) < Realm.RADIANT.maxHearts(2) && Realm.RADIANT.maxHearts(2) == 10
+                && Realm.HEAVEN_EARTH.maxHearts(2) == 15 && Realm.HEAVENLY_DAO.maxHearts(2) == 25, "batas hati tiap tingkat");
+        helper.assertTrue(Realm.MORTAL.canSense(Realm.EMPEROR) == false && Realm.MORTAL.canSense(Realm.NASCENT)
+                && !Realm.EMPEROR.canSense(Realm.SUPREME) && Realm.EMPEROR.canSense(Realm.SAINT)
+                && !Realm.SPIRIT.canSense(Realm.RADIANT) && Realm.RADIANT.canSense(Realm.RADIANT), "aturan membaca ranah");
         helper.succeed();
     }
 
@@ -324,9 +328,9 @@ public class JalanDaoTests {
 
     @GameTest(template = "empty")
     public static void realmsAndPaths(GameTestHelper helper) {
-        helper.assertTrue(Realm.values().length == 15, "Fana ditambah 14 ranah");
+        helper.assertTrue(Realm.values().length == 16, "Fana ditambah 15 ranah");
         var tiers = java.util.Arrays.stream(Realm.values()).collect(java.util.stream.Collectors.groupingBy(r -> r.tier));
-        helper.assertTrue(tiers.get(Realm.Tier.EARTH).size() == 5 && tiers.get(Realm.Tier.HEAVEN).size() == 5
+        helper.assertTrue(tiers.get(Realm.Tier.EARTH).size() == 6 && tiers.get(Realm.Tier.HEAVEN).size() == 5
                 && tiers.get(Realm.Tier.DIVINE).size() == 4, "pembagian tingkat salah");
         for (Realm realm : Realm.values()) {
             helper.assertTrue(realm.strikeFraction() * realm.tribulationStrikes() <= 1.4f, "tribulasi terlalu berat: " + realm);

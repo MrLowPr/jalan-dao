@@ -3,7 +3,7 @@ package com.mrlowpr.jalandao.cultivation;
 import java.util.Locale;
 
 /**
- * Ranah kultivasi: Fana, lalu 14 ranah dalam tiga tingkat (Bumi, Langit, Surga).
+ * Ranah kultivasi: Fana, lalu 15 ranah dalam tiga tingkat (Bumi, Langit, Surga).
  * Nama konstanta dipakai untuk menyimpan data, jadi jangan diganti:
  * QI = Pengembunan Qi, CORE = Pembentukan Inti, NASCENT = Jiwa Baru, SPIRIT = Pemutusan Jiwa.
  * Kelas ini sengaja tidak memakai kelas Minecraft.
@@ -17,6 +17,8 @@ public enum Realm {
     CORE(Tier.EARTH, 600, 120, 2.5, 4000, 5500, 7000),
     NASCENT(Tier.EARTH, 1200, 250, 4, 10000, 13000, 16000),
     SPIRIT(Tier.EARTH, 2500, 500, 7, 22000, 28000, 35000),
+    // Visi Dewa: puncak tingkat Bumi, gerbang menuju Langit
+    RADIANT(Tier.EARTH, 3200, 650, 9.5, 36000, 40000, 44000),
 
     // ---- tingkat 2: Langit (Qi -> Shen) ----
     EMPEROR(Tier.HEAVEN, 4000, 800, 12, 45000, 55000, 65000),
@@ -87,7 +89,7 @@ public enum Realm {
             case FOUNDATION -> 3;
             case CORE -> 6;
             // ujung tiap tingkat: tribulasi terbesar
-            case SPIRIT, HEAVEN_EARTH, HEAVENLY -> 12;
+            case SPIRIT, RADIANT, HEAVEN_EARTH, HEAVENLY -> 12;
             default -> 9;
         };
     }
@@ -95,6 +97,58 @@ public enum Realm {
     /** Porsi nyawa maksimum yang diambil satu sambaran; total seluruh tribulasi sekitar 135%. */
     public float strikeFraction() {
         return (float) Math.min(0.22, 1.35 / Math.max(1, tribulationStrikes()));
+    }
+
+    /** Nyawa maksimum dalam jumlah hati: Fana 4, Bumi sampai 10, Langit sampai 15, Surga sampai 25. */
+    public int maxHearts(int stage) {
+        if (this == MORTAL) return 4;
+        int low = switch (tier) {
+            case HEAVEN -> 10;
+            case DIVINE -> 15;
+            default -> 4;
+        };
+        int index = 0;
+        int count = 0;
+        for (Realm realm : values()) {
+            if (realm.tier != tier) continue;
+            if (realm == this) index = count;
+            count++;
+        }
+        double done = (index + Math.min(stage + 1, stages()) / (double) stages()) / count;
+        return (int) Math.round(low + done * (tierHearts() - low));
+    }
+
+    /** Batas atas hati pada tingkat ini; tanda dao bos tidak bisa melewatinya. */
+    public int tierHearts() {
+        return switch (tier) {
+            case MORTAL -> 4;
+            case EARTH -> 10;
+            case HEAVEN -> 15;
+            case DIVINE -> 25;
+        };
+    }
+
+    /** Pengali luka dari serangan makhluk lain: tubuh Fana lembek, makin tinggi makin tahan banting. */
+    public float damageTaken() {
+        return switch (this) {
+            case MORTAL -> 1.25f;
+            case QI -> 1.1f;
+            case FOUNDATION -> 0.9f;
+            case CORE -> 0.75f;
+            case NASCENT -> 0.65f;
+            case SPIRIT -> 0.55f;
+            case RADIANT -> 0.5f;
+            default -> tier == Tier.HEAVEN ? 0.4f : 0.3f;
+        };
+    }
+
+    /**
+     * Apakah pemain di ranah ini bisa membaca ranah target. Ranah Radiant ke atas hanya terbaca
+     * oleh sesama Radiant ke atas; selain Fana, target dua ranah atau lebih di atas tidak terbaca.
+     */
+    public boolean canSense(Realm target) {
+        if (target.atLeast(RADIANT) && !atLeast(RADIANT)) return false;
+        return this == MORTAL || target.ordinal() - ordinal() < 2;
     }
 
     public String id() {

@@ -105,6 +105,8 @@ public final class RealmPassives {
     public static void hurt(LivingHurtEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             CultivationData data = CultivationData.get(player);
+            // hanya serangan makhluk; lingkungan dan tribulasi tidak ikut dikurangi
+            if (event.getSource().getEntity() != null) event.setAmount(event.getAmount() * data.realm.damageTaken());
             if (data.path == CultivationPath.BUDDHIST) event.setAmount(event.getAmount() * 0.85f);
             if (data.origin == Origin.DESERT && event.getSource().is(DamageTypeTags.IS_FIRE)) {
                 event.setAmount(event.getAmount() * 0.5f);

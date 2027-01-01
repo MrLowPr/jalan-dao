@@ -202,6 +202,16 @@ def blood_pearl():
 
 
 # ---------- 20 NPC ----------
+def gold_coin():
+    """Koin emas bulat dengan lubang persegi."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse((1, 1, 14, 14), fill=(232, 188, 52, 255), outline=(132, 92, 18, 255))
+    d.ellipse((3, 3, 12, 12), outline=(255, 226, 120, 255))
+    d.rectangle((6, 6, 9, 9), fill=(0, 0, 0, 0), outline=(132, 92, 18, 255))
+    save(img, "item/gold_coin.png")
+
+
 def npc(name, robe, trim, hair, skin=(226, 186, 152), eye=(40, 30, 30), pattern="sash", beard=None, veil=None,
         mark=None, female=False, straw=(206, 172, 92), metal=(236, 196, 80)):
     img = Image.new("RGBA", (64, 96))
@@ -312,4 +322,5 @@ if __name__ == "__main__":
     jade_claw()
     soul_sword()
     blood_pearl()
+    gold_coin()
     npcs()

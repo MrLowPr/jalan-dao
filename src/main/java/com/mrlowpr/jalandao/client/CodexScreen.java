@@ -42,8 +42,8 @@ public class CodexScreen extends Screen {
         g.fill(x, y, x + W, y + H, 0xF0101018);
         g.renderOutline(x, y, W, H, 0xFFC9A227);
         Realm realm = REALMS.get(page);
-        int number = realm.ordinal() <= Realm.SPIRIT.ordinal() ? realm.ordinal() : realm.ordinal() <= Realm.HEAVEN_EARTH.ordinal()
-                ? realm.ordinal() - Realm.SPIRIT.ordinal() : realm.ordinal() - Realm.HEAVEN_EARTH.ordinal();
+        int number = realm.ordinal() <= Realm.RADIANT.ordinal() ? realm.ordinal() : realm.ordinal() <= Realm.HEAVEN_EARTH.ordinal()
+                ? realm.ordinal() - Realm.RADIANT.ordinal() : realm.ordinal() - Realm.HEAVEN_EARTH.ordinal();
         g.drawCenteredString(font, Component.translatable(realm.tier.key()), width / 2, y + 8, 0xFF8FE8D8);
         int line = y + 20;
         line = paragraph(g, Component.translatable(realm.tier.key() + ".desc"), x + 10, line, 0xFF9090A0) + 6;

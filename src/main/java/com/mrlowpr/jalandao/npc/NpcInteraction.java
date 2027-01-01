@@ -113,9 +113,9 @@ public final class NpcInteraction {
 
     private static void heal(ServerPlayer player, CultivatorEntity npc) {
         CultivationData data = CultivationData.get(player);
-        int price = data.realm.ordinal() == 0 ? 0 : 2;
-        if (price > 0 && !take(player, NpcKind.currency(), price)) {
-            Cultivation.say(player, ChatFormatting.RED, "message.jalandao.npc.no_money", price);
+        int price = data.realm.ordinal() == 0 ? 0 : 10;
+        if (price > 0 && !take(player, NpcKind.coin(), price)) {
+            Cultivation.say(player, ChatFormatting.RED, "message.jalandao.npc.no_coin", price);
             return;
         }
         player.setHealth(player.getMaxHealth());

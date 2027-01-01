@@ -2,6 +2,8 @@ package com.mrlowpr.jalandao.protection;
 
 import com.mrlowpr.jalandao.JalanDao;
 import com.mrlowpr.jalandao.combat.duel.Arena;
+import com.mrlowpr.jalandao.cultivation.CultivationData;
+import com.mrlowpr.jalandao.cultivation.Realm;
 import com.mrlowpr.jalandao.persistence.ProtectionData;
 import com.mrlowpr.jalandao.registry.StructureBlocks;
 import net.minecraft.ChatFormatting;
@@ -66,6 +68,14 @@ public final class Protection {
         return level instanceof ServerLevel server && !bypass(player) && isProtected(server, pos);
     }
 
+    /** Kultivator tingkat Langit dan Surga sanggup menghancurkan struktur; arena duel tetap utuh. */
+    private static boolean mayShatter(LevelAccessor level, Player player) {
+        if (!(player instanceof ServerPlayer server) || !(level instanceof ServerLevel world)
+                || world.dimension() == Arena.DIMENSION) return false;
+        Realm.Tier tier = CultivationData.get(server).realm.tier;
+        return tier == Realm.Tier.HEAVEN || tier == Realm.Tier.DIVINE;
+    }
+
     private static void warn(Player player) {
         if (player instanceof ServerPlayer server) {
             server.displayClientMessage(Component.translatable("message.jalandao.protected")
@@ -76,7 +86,7 @@ public final class Protection {
     @SubscribeEvent
     public static void onBreak(BlockEvent.BreakEvent event) {
         if (!denied(event.getLevel(), event.getPos(), event.getPlayer())) return;
-        if (event.getState().is(BREAKABLE)) return;
+        if (event.getState().is(BREAKABLE) || mayShatter(event.getLevel(), event.getPlayer())) return;
         // lantai tepat di atas peti tersembunyi boleh dibongkar, supaya harta tempat lahir bisa diambil
         if (event.getLevel().getBlockState(event.getPos().below()).is(StructureBlocks.DAO_CHEST.get())) return;
         event.setCanceled(true);

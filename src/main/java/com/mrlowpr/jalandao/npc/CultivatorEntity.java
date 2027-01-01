@@ -524,6 +524,7 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
         int rank = kind().realm.ordinal();
         spawnAtLocation(new ItemStack(ModContent.SPIRIT_STONE.get(), rank * 2 + random.nextInt(rank * 2 + 1)));
         spawnAtLocation(new ItemStack(ModContent.BEAST_CORE.get(), Math.max(1, rank - 1)));
+        spawnAtLocation(new ItemStack(ModContent.GOLD_COIN.get(), rank * 4 + random.nextInt(5)));
         if (rank >= Realm.CORE.ordinal()) spawnAtLocation(new ItemStack(ModContent.GOLDEN_CORE_PILL.get()));
         else if (random.nextInt(3) == 0) spawnAtLocation(new ItemStack(ModContent.QI_PILL.get()));
     }

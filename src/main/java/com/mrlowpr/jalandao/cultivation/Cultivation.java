@@ -82,7 +82,10 @@ public final class Cultivation {
 
     public static void applyAttributes(ServerPlayer player, CultivationData data) {
         double p = data.realm.power(data.stage);
-        set(player, Attributes.MAX_HEALTH, HEALTH, p * 8 + data.markCount() * 4, AttributeModifier.Operation.ADDITION);
+        // nyawa ditentukan ranah (bisa di bawah 20); tanda dao menambah 2 hati sampai batas tingkat
+        int hearts = data.realm.maxHearts(data.stage) + data.markCount() * 2;
+        if (data.realm != Realm.MORTAL) hearts = Math.min(hearts, data.realm.tierHearts());
+        set(player, Attributes.MAX_HEALTH, HEALTH, hearts * 2 - 20, AttributeModifier.Operation.ADDITION);
         set(player, Attributes.ATTACK_DAMAGE, DAMAGE, p * 2, AttributeModifier.Operation.ADDITION);
         set(player, Attributes.MOVEMENT_SPEED, SPEED, Math.min(p, 6) * 0.07, AttributeModifier.Operation.MULTIPLY_TOTAL);
         set(player, Attributes.ARMOR, ARMOR, p * 1.5, AttributeModifier.Operation.ADDITION);
@@ -94,7 +97,7 @@ public final class Cultivation {
         AttributeInstance instance = player.getAttribute(attribute);
         if (instance == null) return;
         instance.removeModifier(id);
-        if (value > 0) instance.addTransientModifier(new AttributeModifier(id, "jalandao", value, op));
+        if (value != 0) instance.addTransientModifier(new AttributeModifier(id, "jalandao", value, op));
     }
 
     // ---------- akar ----------

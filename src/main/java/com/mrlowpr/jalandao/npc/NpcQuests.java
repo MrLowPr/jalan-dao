@@ -44,11 +44,15 @@ public final class NpcQuests {
         return new ItemStack(ModContent.SPIRIT_STONE.get(), count);
     }
 
+    private static ItemStack coins(int count) {
+        return new ItemStack(ModContent.GOLD_COIN.get(), count);
+    }
+
     /** Daftar misi satu jenis NPC. Lebih dari satu berarti rantai misi. */
     public static List<Quest> of(NpcKind kind) {
         return switch (kind) {
-            case PETANI -> List.of(deliver(() -> Items.WHEAT, 8, 30, () -> List.of(stones(3))));
-            case PEMBURU -> List.of(kill(5, 80, () -> List.of(stones(4), new ItemStack(ModContent.BEAST_CORE.get(), 2))));
+            case PETANI -> List.of(deliver(() -> Items.WHEAT, 8, 30, () -> List.of(coins(16))));
+            case PEMBURU -> List.of(kill(5, 80, () -> List.of(coins(20), new ItemStack(ModContent.BEAST_CORE.get(), 2))));
             case PENGEMBARA -> List.of(deliver(() -> ModContent.SPIRIT_GRASS.get().asItem(), 4, 120,
                     () -> List.of(stones(4), new ItemStack(ModContent.QI_PILL.get()))));
             case TABIB -> List.of(deliver(() -> ModContent.BEAST_CORE.get(), 4, 200,
