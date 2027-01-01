@@ -61,10 +61,22 @@ public final class SectBuilder {
                         return;
                     }
                 } else if (distance < 60 * 60) {
+                    if (!discovered(level, player, place)) {
+                        built.tag.putBoolean(found(player, place), true);
+                        built.setDirty();
+                    }
                     player.displayClientMessage(Component.literal(place.name()), true);
                 }
             }
         }
+    }
+
+    private static String found(ServerPlayer player, SectLayout.Place place) {
+        return "d" + place.index() + "_" + player.getUUID();
+    }
+
+    public static boolean discovered(ServerLevel level, ServerPlayer player, SectLayout.Place place) {
+        return Built.get(level).tag.getBoolean(found(player, place));
     }
 
     /** @return sudut halaman yang dipakai */

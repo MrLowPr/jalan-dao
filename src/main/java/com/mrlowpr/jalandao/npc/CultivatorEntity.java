@@ -99,6 +99,10 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
     private boolean urgent;
     private BlockPos errand;
     private CultivatorEntity companion;
+    /** Tujuan gerobak. */
+    private BlockPos destination;
+    /** Koin yang dirampas, dijatuhkan lagi saat bandit kalah. */
+    private int stolen;
 
     public CultivatorEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -164,6 +168,25 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
         setPersistenceRequired();
     }
 
+    public void travel(@Nullable BlockPos to) {
+        destination = to;
+    }
+
+    @Override
+    public boolean doHurtTarget(net.minecraft.world.entity.Entity target) {
+        boolean hit = super.doHurtTarget(target);
+        if (hit && stolen == 0 && kind() == NpcKind.BANDIT && target instanceof net.minecraft.server.level.ServerPlayer player
+                && Bandits.preys(com.mrlowpr.jalandao.cultivation.CultivationData.get(player).realm)) {
+            stolen = player.getInventory().clearOrCountMatchingItems(stack -> stack.is(NpcKind.coin()), 5,
+                    player.inventoryMenu.getCraftSlots());
+            if (stolen > 0) {
+                player.sendSystemMessage(Component.translatable("message.jalandao.robbed", stolen)
+                        .withStyle(net.minecraft.ChatFormatting.RED));
+            }
+        }
+        return hit;
+    }
+
     public boolean isResident() {
         return resident;
     }
@@ -221,7 +244,10 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
                 return fights() && duelist == null && super.canUse();
             }
         });
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true) {
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
+                // bandit tidak mengusik pemain yang ranahnya sudah di atas Radiant
+                other -> kind() != NpcKind.BANDIT || !(other instanceof Player player)
+                        || Bandits.preys(com.mrlowpr.jalandao.cultivation.CultivationData.get(player).realm)) {
             @Override
             public boolean canUse() {
                 return kind().hostile() && super.canUse();
@@ -301,6 +327,13 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
     }
 
     private void updateActivity() {
+        if (kind() == NpcKind.GEROBAK && destination != null && customer == null && threat() == null) {
+            // gerobak terus berjalan ke tujuannya, sepotong demi sepotong
+            activity = NpcBrain.Activity.REST;
+            activityTicks = 0;
+            if (getNavigation().isDone() || tickCount % 100 == 0) advanceCart();
+            return;
+        }
         activityTicks--;
         if (tickCount % 10 == 0 || activityTicks <= 0) {
             LivingEntity threat = threat();
@@ -315,6 +348,20 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
             urgent = now;
         }
         perform();
+    }
+
+    private void advanceCart() {
+        Vec3 way = new Vec3(destination.getX() - getX(), 0, destination.getZ() - getZ());
+        if (way.lengthSqr() < 36) {
+            destination = null;
+            return;
+        }
+        Vec3 next = position().add(way.normalize().scale(14));
+        int x = net.minecraft.util.Mth.floor(next.x);
+        int z = net.minecraft.util.Mth.floor(next.z);
+        if (!level().hasChunk(x >> 4, z >> 4)) return;
+        int y = level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        getNavigation().moveTo(x + 0.5, y, z + 0.5, 0.6);
     }
 
     /** Pemindaian sekitar yang lebih mahal, hanya saat memilih kegiatan santai. */
@@ -719,6 +766,8 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
     @Override
     protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit) {
         super.dropCustomDeathLoot(source, looting, recentlyHit);
+        if (kind() == NpcKind.GEROBAK) spawnAtLocation(Cargo.goods(Cargo.of(getUUID())));
+        if (stolen > 0) spawnAtLocation(new net.minecraft.world.item.ItemStack(NpcKind.coin(), stolen));
         if (!kind().hostile()) return;
         int rank = kind().realm.ordinal();
         spawnAtLocation(new ItemStack(ModContent.SPIRIT_STONE.get(), rank * 2 + random.nextInt(rank * 2 + 1)));
@@ -815,6 +864,8 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
         tag.putString("Kind", kind().id);
         tag.putBoolean("Wanderer", wanderer);
         tag.putBoolean("Resident", resident);
+        tag.putInt("Stolen", stolen);
+        if (destination != null) tag.putLong("Destination", destination.asLong());
         if (home != null) tag.put("Home", NbtUtils.writeBlockPos(home));
         if (takeoff != null) tag.put("Takeoff", NbtUtils.writeBlockPos(BlockPos.containing(takeoff)));
         if (offers != null) {
@@ -828,6 +879,8 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
         super.readAdditionalSaveData(tag);
         NpcKind kind = NpcKind.byId(tag.getString("Kind"));
         // NPC dari file struktur hanya membawa jenisnya: lengkapi status dan senjata
+        stolen = tag.getInt("Stolen");
+        destination = tag.contains("Destination") ? BlockPos.of(tag.getLong("Destination")) : null;
         if (!tag.contains("Health")) {
             setKind(kind);
             resident = true;

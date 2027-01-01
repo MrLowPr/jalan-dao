@@ -12,13 +12,13 @@ public final class SectLayout {
     public record Place(int index, String name, Region region, int x, int z) {}
 
     private static final String[][] NAMES = {
-            {"Azure Sword Sect", "Jade Peak Sect", "White Lotus Temple", "Golden Vajra Monastery", "Serene Cloud Pavilion",
-                    "Spring Willow Sect", "Nine Bamboo Hall", "Clear Pond Academy", "Morning Dew Sect", "Harmony Dao Palace"},
-            {"Frost Moon Sect", "Black Bone Hall", "Snow Pine Temple", "Glacier Sword Sect"},
-            {"Thousand Poison Valley", "Blood Moon Sect", "Emerald Serpent Hall", "Southern Flame Sect",
+            {"Mount Hua Sect", "Wudang Sect", "Shaolin Temple", "Beggar Sect", "Serene Cloud Pavilion",
+                    "Spring Willow Sect", "High Heaven Pavilion", "Clear Pond Academy", "Taiyi Sect", "Sword God Sect"},
+            {"Northern Heavenly Sword Sect", "Heaven Mystic Sect", "Snow Pine Temple", "Glacier Sword Sect"},
+            {"Heavenly Demon Sect", "Tang Clan", "Emerald Serpent Hall", "Southern Flame Sect",
                     "Mist Marsh Temple", "Wild Beast Fortress", "Jungle Shadow Sect"},
-            {"Free Shadow Sect", "Sand Buddha Temple", "Crimson Dune Fortress"},
-            {"Blossom Rain Sect", "Rising Sun Pavilion", "Tide Listening Temple", "Flying Crane Sect"}};
+            {"Kunlun Sect", "Sand Buddha Temple", "Crimson Dune Fortress"},
+            {"Misty Cloud Sect", "Gusu Lan Sect", "Tide Listening Temple", "Flying Crane Sect"}};
     /** Urutan wilayah sesuai NAMES. */
     private static final Region[] ORDER = {Region.CENTRAL, Region.NORTH, Region.SOUTH, Region.WEST, Region.EAST};
 

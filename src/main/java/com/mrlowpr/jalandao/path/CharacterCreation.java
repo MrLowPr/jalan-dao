@@ -95,7 +95,7 @@ public final class CharacterCreation {
         Sect sect = Sect.byId(sectId);
         Origin origin = Origin.byId(originId);
         boolean mayStay = data.realm != Realm.MORTAL || data.progress > 0;
-        if (full.isEmpty() || nick.isEmpty() || path == null || sect != Sect.NONE && sect.path != path
+        if (full.isEmpty() || nick.isEmpty() || path == null || sect != Sect.NONE && (sect.path != path || !sect.starter)
                 || origin == null && !mayStay) {
             Cultivation.say(player, ChatFormatting.RED, "message.jalandao.create_invalid");
             open(player);
@@ -131,8 +131,11 @@ public final class CharacterCreation {
         announceName(player, data);
         Cultivation.say(player, ChatFormatting.GOLD, "message.jalandao.welcome", full, nick,
                 Component.translatable(path.key()), Component.translatable(sect.key()));
-        BlockPos hall = origin == null ? null : SiteData.get(player.server.overworld()).hall(origin);
-        if (sect != Sect.NONE && hall != null) {
+        BlockPos hall = null;
+        for (SectLayout.Place place : SectLayout.all(player.server.overworld().getSeed())) {
+            if (place.name().equals(sect.title)) hall = new BlockPos(place.x(), player.server.overworld().getSeaLevel() + 1, place.z());
+        }
+        if (hall != null) {
             Cultivation.say(player, ChatFormatting.AQUA, "message.jalandao.sect.hall", hall.getX(), hall.getY(), hall.getZ());
         }
         Guide.openFirstTime(player);

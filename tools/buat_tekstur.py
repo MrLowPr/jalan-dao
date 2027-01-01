@@ -309,6 +309,7 @@ def npcs():
         mark=(240, 200, 60))
     npc("orakel", (52, 44, 110), (190, 230, 255), (214, 220, 244), eye=(120, 240, 255), female=True,
         pattern="cross", mark=(150, 240, 255))
+    npc("pedagang_gerobak", (120, 96, 66), (196, 168, 120), (52, 40, 30), straw=(200, 170, 100))
 
 
 if __name__ == "__main__":

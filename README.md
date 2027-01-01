@@ -122,7 +122,15 @@ alkimia, asrama, aula utama, paviliun kitab, kebun herba, dan kolam meditasi.
 28 sekte: 10 di Central Plains (pelataran taman), 4 di utara, 7 di selatan, 3 di barat, 4 di timur. Dibangun saat
 pemain pertama kali mendekat (±200 blok). `/kultivasi sekte` menampilkan nama dan letaknya.
 
-## NPC (21 jenis)
+## Gerobak, bandit, dan terobosan
+
+Gerobak pasokan (makanan, pil, obat, hasil tani, ikan) berjalan ke sekte; 30% di antaranya dihadang bandit. Pemain
+dihadang dengan peluang 30% tiap ±5 menit di alam liar sampai ranahnya melewati Radiant; bandit merampas maksimal 5 koin.
+Peluang terobosan dasar 100% di awal, turun 2% tiap dua ranah sampai Radiant.
+
+Sekte awal: Mount Hua, Wudang, Heavenly Demon, Tang, Misty Cloud. Sekte lain tampil setelah didatangi.
+
+## NPC (22 jenis)
 
 NPC hidup memakai pohon perilaku: berjalan, bersila, terbang dengan pedang, berbelanja, mendatangi papan quest, mengobrol,
 bertarung dengan NPC lawan, dan kabur saat terluka parah. NPC penetap muncul lagi 2–4 hari gim setelah mati.

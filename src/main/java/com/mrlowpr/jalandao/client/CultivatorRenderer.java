@@ -1,5 +1,8 @@
 package com.mrlowpr.jalandao.client;
 
+import com.mrlowpr.jalandao.npc.NpcKind;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.mrlowpr.jalandao.JalanDao;
@@ -42,6 +45,26 @@ public class CultivatorRenderer extends HumanoidMobRenderer<CultivatorEntity, Cu
         pose.pushPose();
         if (entity.isMeditating()) pose.translate(0, -0.52, 0);
         super.render(entity, yaw, partialTick, pose, buffer, light);
+        if (entity.kind() == NpcKind.GEROBAK) {
+            pose.mulPose(Axis.YP.rotationDegrees(-net.minecraft.util.Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot)));
+            // bak gerobak di belakang, dua roda, dan dua gagang ke tangan penarik
+            part(pose, buffer, light, Blocks.BARREL.defaultBlockState(), -0.45, 0.35, -1.75, 0.9f, 0.65f, 1.0f);
+            for (double side : new double[]{-0.6, 0.48}) {
+                part(pose, buffer, light, Blocks.SPRUCE_PLANKS.defaultBlockState(), side, 0.0, -1.55, 0.12f, 0.65f, 0.65f);
+            }
+            for (double side : new double[]{-0.4, 0.32}) {
+                part(pose, buffer, light, Blocks.SPRUCE_PLANKS.defaultBlockState(), side, 0.65, -0.8, 0.08f, 0.08f, 0.85f);
+            }
+        }
+        pose.popPose();
+    }
+
+    private static void part(PoseStack pose, MultiBufferSource buffer, int light, BlockState state,
+                             double x, double y, double z, float w, float h, float d) {
+        pose.pushPose();
+        pose.translate(x, y, z);
+        pose.scale(w, h, d);
+        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(state, pose, buffer, light, OverlayTexture.NO_OVERLAY);
         pose.popPose();
     }
 

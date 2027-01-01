@@ -130,7 +130,7 @@ public class JalanDaoTests {
     public static void chanceRisesWhileCultivating(GameTestHelper helper) {
         CultivationData data = new CultivationData();
         data.root = SpiritRoot.of(Element.METAL, Element.WOOD, Element.WATER, Element.FIRE);
-        data.realm = Realm.QI;
+        data.realm = Realm.EMPEROR;
         double start = data.successChance();
         data.gainInsight(1.0);
         double slow = data.successChance() - start;
@@ -254,10 +254,11 @@ public class JalanDaoTests {
     public static void bossRewardsAndPressure(GameTestHelper helper) {
         CultivationData data = new CultivationData();
         data.root = SpiritRoot.of(Element.METAL, Element.WOOD, Element.WATER, Element.FIRE);
-        data.realm = Realm.QI;
+        data.realm = Realm.EMPEROR;
         double before = data.successChance();
         helper.assertTrue(BossRewards.apply(data, BossKind.TIGER), "kemenangan pertama memberi tanda");
         helper.assertTrue(data.progress > 0 && data.successChance() > before + 0.19, "hadiah kultivasi dan peluang");
+        data.realm = Realm.QI;
         helper.assertTrue(!BossRewards.apply(data, BossKind.TIGER) && data.markCount() == 1, "tanda tidak boleh dobel");
         CultivationData copy = new CultivationData();
         copy.load(data.write());
@@ -273,7 +274,7 @@ public class JalanDaoTests {
     @GameTest(template = "empty")
     public static void npcRoster(GameTestHelper helper) {
         var level = helper.getLevel();
-        helper.assertTrue(NpcKind.values().length == 21, "harus ada 21 jenis NPC");
+        helper.assertTrue(NpcKind.values().length == 22, "harus ada 22 jenis NPC");
         var realms = java.util.EnumSet.noneOf(Realm.class);
         for (NpcKind kind : NpcKind.values()) {
             realms.add(kind.realm);
@@ -385,11 +386,11 @@ public class JalanDaoTests {
             var all = Technique.available(SpiritRoot.of(Element.FIRE), Realm.HEAVENLY_DAO, path);
             helper.assertTrue(all.size() == 6 && all.stream().allMatch(t -> t.path == path || t.element == Element.FIRE),
                     "jurus jalan lain ikut terbuka: " + path);
-            helper.assertTrue(Sect.choices(path).size() == 3 && Sect.choices(path).get(0) == Sect.NONE, "pilihan sekte: " + path);
+            helper.assertTrue(Sect.choices(path).size() >= 2 && Sect.choices(path).get(0) == Sect.NONE, "pilihan sekte: " + path);
         }
         CultivationData data = new CultivationData();
         data.root = SpiritRoot.of(Element.METAL, Element.WOOD, Element.WATER, Element.FIRE);
-        data.realm = Realm.QI;
+        data.realm = Realm.EMPEROR;
         double base = data.successChance();
         data.path = CultivationPath.RIGHTEOUS;
         helper.assertTrue(data.successChance() > base + 0.09, "Jalan Lurus menambah peluang");
@@ -415,11 +416,11 @@ public class JalanDaoTests {
         data.nickname = "Wei";
         data.path = CultivationPath.BUDDHIST;
         data.origin = Origin.SWAMP;
-        SectDuties.join(data, Sect.WHITE_LOTUS, 0);
+        SectDuties.join(data, Sect.MISTY_CLOUD, 0);
         CultivationData copy = new CultivationData();
         copy.load(data.write());
         helper.assertTrue(copy.created && copy.nickname.equals("Wei") && copy.fullName.equals("Li Wei Han")
-                && copy.path == CultivationPath.BUDDHIST && copy.origin == Origin.SWAMP && copy.sect == Sect.WHITE_LOTUS,
+                && copy.path == CultivationPath.BUDDHIST && copy.origin == Origin.SWAMP && copy.sect == Sect.MISTY_CLOUD,
                 "karakter hilang setelah disimpan");
 
         long day = SectDuties.DAY;

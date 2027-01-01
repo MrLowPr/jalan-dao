@@ -241,13 +241,22 @@ public final class CultivationEvents {
             }));
         }
         event.getDispatcher().register(Commands.literal("kultivasi")
-                // daftar 28 sekte beserta letaknya
+                // sekte awal selalu tampil; sisanya setelah didatangi (operator melihat semua)
                 .then(Commands.literal("sekte").executes(c -> {
-                    for (var sect : com.mrlowpr.jalandao.path.SectLayout.all(c.getSource().getServer().overworld().getSeed())) {
-                        c.getSource().sendSuccess(() -> Component.translatable(sect.region().nameKey())
+                    var source = c.getSource();
+                    var world = source.getServer().overworld();
+                    var viewer = source.getPlayer();
+                    int shown = 0;
+                    for (var sect : com.mrlowpr.jalandao.path.SectLayout.all(world.getSeed())) {
+                        boolean starter = java.util.Arrays.stream(com.mrlowpr.jalandao.path.Sect.values())
+                                .anyMatch(known -> known.starter && known.title.equals(sect.name()));
+                        if (!starter && viewer != null && !source.hasPermission(2)
+                                && !com.mrlowpr.jalandao.path.SectBuilder.discovered(world, viewer, sect)) continue;
+                        source.sendSuccess(() -> Component.translatable(sect.region().nameKey())
                                 .append(": " + sect.name() + "  x=" + sect.x() + " z=" + sect.z()), false);
+                        shown++;
                     }
-                    return 28;
+                    return shown;
                 }))
                 .then(Commands.literal("info").executes(c -> {
                     ServerPlayer player = c.getSource().getPlayerOrException();

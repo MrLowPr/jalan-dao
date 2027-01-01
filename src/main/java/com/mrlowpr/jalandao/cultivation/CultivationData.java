@@ -170,6 +170,8 @@ public class CultivationData {
 
     /** Peluang dasar menurut besarnya langkah, sebelum bonus. */
     private double baseChance() {
+        // sampai Radiant: 100% di awal, turun 2% setiap dua ranah
+        if (realm.ordinal() <= Realm.RADIANT.ordinal()) return 1.0 - 0.02 * (realm.ordinal() / 2);
         if (!isMajorStep()) return 0.6;
         return switch (realm) {
             case MORTAL -> 0.8;
