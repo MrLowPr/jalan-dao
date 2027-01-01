@@ -1,4 +1,9 @@
 {
+  "region.jalandao.central": "Central Plains",
+  "region.jalandao.north": "Northern Tundra",
+  "region.jalandao.south": "Southern Wilds",
+  "region.jalandao.east": "Eastern Shores",
+  "region.jalandao.west": "Western Desert",
   "itemGroup.jalandao": "Dao Harmony",
   "block.jalandao.spirit_stone_ore": "Bijih Batu Spirit",
   "block.jalandao.deepslate_spirit_stone_ore": "Bijih Batu Spirit Deepslate",

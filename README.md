@@ -108,6 +108,12 @@ tetap jatuh. Dunia lama: struktur yang sudah terbentuk tetap seperti semula, yan
 
 Di dunia lama, struktur yang sudah terbentuk tidak punya segel. Jelajahi chunk baru atau pakai jimat.
 
+## Wilayah
+
+Central Plains (tengah, ±1500 blok dari 0,0), Northern Tundra, Southern Wilds, Eastern Shores, dan Western Desert.
+Bentuk tanah tetap bawaan; yang berbeda biomanya. Struktur tidak menggantung di atas air: di pesisir diberi fondasi
+sampai dasar, dan pulau melayang hanya dibuat di atas daratan. Berlaku untuk chunk yang baru dibuat.
+
 ## NPC (21 jenis)
 
 NPC hidup memakai pohon perilaku: berjalan, bersila, terbang dengan pedang, berbelanja, mendatangi papan quest, mengobrol,

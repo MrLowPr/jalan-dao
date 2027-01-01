@@ -549,7 +549,7 @@ public class JalanDaoTests {
         helper.assertTrue(arena.getBlockState(center).is(com.mrlowpr.jalandao.registry.StructureBlocks.COURTYARD_STONE.get()), "lantai arena hilang");
         helper.assertTrue(com.mrlowpr.jalandao.protection.Protection.isProtected(arena, center), "arena harus terlindungi");
         helper.assertTrue(com.mrlowpr.jalandao.combat.duel.Arena.outside(center, center.getX() + 20, center.getY() + 1, center.getZ()), "batas arena");
-        helper.assertTrue(com.mrlowpr.jalandao.guide.Guide.size() == 6, "halaman panduan: " + com.mrlowpr.jalandao.guide.Guide.size());
+        helper.assertTrue(com.mrlowpr.jalandao.guide.Guide.size() == 7, "halaman panduan: " + com.mrlowpr.jalandao.guide.Guide.size());
         helper.succeed();
     }
 
@@ -601,6 +601,16 @@ public class JalanDaoTests {
         com.mrlowpr.jalandao.npc.NpcRespawn.revive(level, entry.due());
         helper.assertTrue(data.waiting.stream().noneMatch(e -> e.home().equals(at)), "NPC tidak muncul lagi");
         level.getEntitiesOfClass(CultivatorEntity.class, new net.minecraft.world.phys.AABB(at).inflate(2)).forEach(e -> e.discard());
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void worldRegions(GameTestHelper helper) {
+        helper.assertTrue(com.mrlowpr.jalandao.worldgen.Region.at(0, 0) == com.mrlowpr.jalandao.worldgen.Region.CENTRAL
+                && com.mrlowpr.jalandao.worldgen.Region.at(0, -5000) == com.mrlowpr.jalandao.worldgen.Region.NORTH
+                && com.mrlowpr.jalandao.worldgen.Region.at(0, 5000) == com.mrlowpr.jalandao.worldgen.Region.SOUTH
+                && com.mrlowpr.jalandao.worldgen.Region.at(5000, 0) == com.mrlowpr.jalandao.worldgen.Region.EAST
+                && com.mrlowpr.jalandao.worldgen.Region.at(-5000, 0) == com.mrlowpr.jalandao.worldgen.Region.WEST, "pembagian wilayah salah");
         helper.succeed();
     }
 

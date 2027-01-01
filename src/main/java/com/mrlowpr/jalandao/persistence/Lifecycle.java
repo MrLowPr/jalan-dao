@@ -27,5 +27,6 @@ public final class Lifecycle {
         DuelManager.clear();
         com.mrlowpr.jalandao.alchemy.Alchemy.clear();
         com.mrlowpr.jalandao.quest.QuestBoard.clear();
+        com.mrlowpr.jalandao.worldgen.RegionNotice.clear();
     }
 }

@@ -1,14 +1,13 @@
 {
-  "type": "minecraft:jigsaw",
-  "biomes": "#minecraft:is_overworld",
+  "type": "jalandao:grounded",
+  "biomes": "#jalandao:has_structure/daratan",
   "step": "surface_structures",
   "spawn_overrides": {},
   "terrain_adaptation": "none",
   "start_pool": "jalandao:pulau_roh",
-  "size": 1,
   "start_height": {
     "absolute": 168
   },
-  "max_distance_from_center": 80,
-  "use_expansion_hack": false
+  "max_water": 0.0,
+  "foundation": false
 }

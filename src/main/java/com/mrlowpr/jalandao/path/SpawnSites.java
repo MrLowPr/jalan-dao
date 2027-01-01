@@ -95,11 +95,17 @@ public final class SpawnSites {
         }
         if (first && !flat) {
             // satu pulau melayang terlihat dari perkemahan
-            double a = random.nextDouble() * Math.PI * 2;
-            BlockPos at = new BlockPos(spawn.getX() + (int) (Math.cos(a) * 60) - 19,
-                    Math.min(level.getMaxBuildHeight() - 40, Math.max(spawn.getY() + 40, 130)),
-                    spawn.getZ() + (int) (Math.sin(a) * 60) - 19);
-            island(level, "pulau_sekte", at);
+            double start = random.nextDouble() * Math.PI * 2;
+            // pulau tidak boleh melayang di atas air; bila semua arah berair, tidak dibuat
+            for (int turn = 0; turn < 8; turn++) {
+                double a = start + turn * Math.PI / 4;
+                BlockPos at = new BlockPos(spawn.getX() + (int) (Math.cos(a) * 60) - 19,
+                        Math.min(level.getMaxBuildHeight() - 40, Math.max(spawn.getY() + 40, 130)),
+                        spawn.getZ() + (int) (Math.sin(a) * 60) - 19);
+                if (!overLand(level, at, 38)) continue;
+                island(level, "pulau_sekte", at);
+                break;
+            }
         }
         if (first) npcs = scatterNpcs(level, spawn, random);
         for (String entry : placed) {
@@ -168,7 +174,8 @@ public final class SpawnSites {
             for (int z = 0; z < size.getZ(); z++) {
                 BlockPos.MutableBlockPos below = corner.offset(x, -1, z).mutable();
                 level.getChunk(below.getX() >> 4, below.getZ() >> 4);
-                for (int i = 0; i < 12 && (level.getBlockState(below).canBeReplaced()
+                // sampai tanah padat, termasuk menembus air sampai dasar
+                for (int i = 0; i < 64 && (level.getBlockState(below).canBeReplaced()
                         || level.getBlockState(below).is(BlockTags.LEAVES)); i++) {
                     level.setBlock(below, foundation.defaultBlockState(), 2);
                     below.move(Direction.DOWN);
@@ -184,6 +191,17 @@ public final class SpawnSites {
         template.placeInWorld(level, corner, corner, new StructurePlaceSettings(), level.random, 2);
         ProtectionData.get(level).add(new BoundingBox(corner.getX(), corner.getY() - 1, corner.getZ(),
                 corner.getX() + size.getX() - 1, corner.getY() + size.getY(), corner.getZ() + size.getZ() - 1));
+    }
+
+    private static boolean overLand(ServerLevel level, BlockPos corner, int width) {
+        for (int x = 0; x <= 4; x++) {
+            for (int z = 0; z <= 4; z++) {
+                if (!level.getFluidState(ground(level, corner.getX() + width * x / 4, corner.getZ() + width * z / 4)).isEmpty()) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     /** Pulau melayang: ditaruh apa adanya, tanpa fondasi ke tanah. */

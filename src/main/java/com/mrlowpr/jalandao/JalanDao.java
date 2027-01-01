@@ -5,6 +5,7 @@ import com.mrlowpr.jalandao.protection.Protection;
 import com.mrlowpr.jalandao.registry.ModContent;
 import com.mrlowpr.jalandao.registry.ModEntities;
 import com.mrlowpr.jalandao.registry.ModSounds;
+import com.mrlowpr.jalandao.registry.ModWorldgen;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
@@ -19,6 +20,7 @@ public class JalanDao {
         ModContent.register(bus);
         ModEntities.register(bus);
         ModSounds.register(bus);
+        ModWorldgen.STRUCTURE_TYPES.register(bus);
         Net.register();
         Protection.init();
     }
