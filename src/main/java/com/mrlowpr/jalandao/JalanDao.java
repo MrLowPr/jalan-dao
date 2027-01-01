@@ -21,6 +21,7 @@ public class JalanDao {
         ModEntities.register(bus);
         ModSounds.register(bus);
         ModWorldgen.STRUCTURE_TYPES.register(bus);
+        ModWorldgen.FEATURES.register(bus);
         Net.register();
         Protection.init();
     }

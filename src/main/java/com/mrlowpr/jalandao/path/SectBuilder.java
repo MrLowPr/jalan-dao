@@ -81,7 +81,7 @@ public final class SectBuilder {
 
     /** @return sudut halaman yang dipakai */
     public static BlockPos build(ServerLevel level, SectLayout.Place place) {
-        BlockPos at = SpawnSites.flattest(level, place.x() - WIDTH / 2, place.z() - DEPTH / 2, WIDTH, DEPTH, 3);
+        BlockPos at = SpawnSites.flattest(level, place.x() - WIDTH / 2, place.z() - DEPTH / 2, WIDTH, DEPTH, 0);
         String template = place.region() == Region.CENTRAL ? "sekte_sejuk" : "sekte";
         SpawnSites.place(level, StructureBlocks.FOUNDATION_STONE.get(), template, at, 0);
         return at;

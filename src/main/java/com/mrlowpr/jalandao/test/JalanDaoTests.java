@@ -362,7 +362,7 @@ public class JalanDaoTests {
             helper.assertTrue(server.getRecipeManager().byKey(JalanDao.id(recipe)).isPresent(), "resep hilang: " + recipe);
         }
         var features = server.registryAccess().registryOrThrow(Registries.PLACED_FEATURE);
-        for (String feature : new String[]{"spirit_stone_ore", "spirit_grass"}) {
+        for (String feature : new String[]{"spirit_stone_ore", "spirit_grass", "peta"}) {
             helper.assertTrue(features.containsKey(ResourceKey.create(Registries.PLACED_FEATURE, JalanDao.id(feature))),
                     "worldgen hilang: " + feature);
         }
@@ -618,12 +618,35 @@ public class JalanDaoTests {
     }
 
     @GameTest(template = "empty")
+    public static void mapBlocksExist(GameTestHelper helper) {
+        var used = new java.util.HashSet<String>();
+        used.add("jalandao:foundation_stone");
+        for (var town : com.mrlowpr.jalandao.worldgen.map.MapPlan.SETTLEMENTS) {
+            if (town.kind() == com.mrlowpr.jalandao.worldgen.map.MapPlan.Kind.CAPITAL) continue;
+            for (int x = 0; x < town.kind().size; x++) {
+                for (int z = 0; z < town.kind().size; z++) {
+                    com.mrlowpr.jalandao.worldgen.map.CityShape.column(town, x, z, (y, block) -> used.add(block));
+                }
+            }
+        }
+        var blocks = net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup();
+        for (String block : used) {
+            try {
+                net.minecraft.commands.arguments.blocks.BlockStateParser.parseForBlock(blocks, block, false);
+            } catch (com.mojang.brigadier.exceptions.CommandSyntaxException error) {
+                helper.fail("blok peta tidak dikenal: " + block);
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void worldRegions(GameTestHelper helper) {
         helper.assertTrue(com.mrlowpr.jalandao.worldgen.Region.at(0, 0) == com.mrlowpr.jalandao.worldgen.Region.CENTRAL
-                && com.mrlowpr.jalandao.worldgen.Region.at(0, -5000) == com.mrlowpr.jalandao.worldgen.Region.NORTH
-                && com.mrlowpr.jalandao.worldgen.Region.at(0, 5000) == com.mrlowpr.jalandao.worldgen.Region.SOUTH
-                && com.mrlowpr.jalandao.worldgen.Region.at(5000, 0) == com.mrlowpr.jalandao.worldgen.Region.EAST
-                && com.mrlowpr.jalandao.worldgen.Region.at(-5000, 0) == com.mrlowpr.jalandao.worldgen.Region.WEST, "pembagian wilayah salah");
+                && com.mrlowpr.jalandao.worldgen.Region.at(0, -9000) == com.mrlowpr.jalandao.worldgen.Region.NORTH
+                && com.mrlowpr.jalandao.worldgen.Region.at(0, 9000) == com.mrlowpr.jalandao.worldgen.Region.SOUTH
+                && com.mrlowpr.jalandao.worldgen.Region.at(9000, 0) == com.mrlowpr.jalandao.worldgen.Region.EAST
+                && com.mrlowpr.jalandao.worldgen.Region.at(-9000, 0) == com.mrlowpr.jalandao.worldgen.Region.WEST, "pembagian wilayah salah");
         helper.succeed();
     }
 

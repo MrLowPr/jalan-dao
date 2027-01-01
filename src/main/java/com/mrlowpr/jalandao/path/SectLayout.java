@@ -36,7 +36,7 @@ public final class SectLayout {
                 double radius;
                 if (region == Region.CENTRAL) {
                     angle = turn + i * Math.PI * 2 / count;
-                    radius = i % 2 == 0 ? 450 : 950;
+                    radius = i % 2 == 0 ? 1300 : 3400;
                 } else {
                     double axis = switch (region) {
                         case NORTH -> -Math.PI / 2;
@@ -45,7 +45,7 @@ public final class SectLayout {
                         default -> 0;
                     };
                     angle = axis + Math.toRadians(-32 + 64.0 * i / (count - 1));
-                    radius = i % 2 == 0 ? 2100 : 2800;
+                    radius = i % 2 == 0 ? 7200 : 8400;
                 }
                 radius += random.nextInt(81) - 40;
                 out.add(new Place(out.size(), NAMES[r][i], region,

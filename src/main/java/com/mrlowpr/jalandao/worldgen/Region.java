@@ -5,7 +5,7 @@ public enum Region {
     CENTRAL, NORTH, SOUTH, EAST, WEST;
 
     /** Jari-jari Central Plains dalam blok, diukur dari titik 0,0. */
-    public static final int CENTER_RADIUS = 1500;
+    public static final int CENTER_RADIUS = 6000;
 
     public String nameKey() {
         return "region.jalandao." + name().toLowerCase(java.util.Locale.ROOT);

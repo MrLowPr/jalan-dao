@@ -1,6 +1,7 @@
 package com.mrlowpr.jalandao.worldgen;
 
 import com.mrlowpr.jalandao.JalanDao;
+import com.mrlowpr.jalandao.worldgen.map.MapPlan;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
@@ -28,6 +29,8 @@ public final class RegionNotice {
         if (player.tickCount % 60 != 0 || player.level().dimension() != Level.OVERWORLD) return;
         // dunia datar tidak punya wilayah
         if (!(player.serverLevel().getChunkSource().getGenerator().getBiomeSource() instanceof MultiNoiseBiomeSource)) return;
+        MapPlan.Settlement here = MapPlan.settlementAt(player.getBlockX(), player.getBlockZ());
+        if (here != null) player.displayClientMessage(Component.literal(here.title()), true);
         Region now = Region.at(player.getBlockX(), player.getBlockZ());
         if (LAST.put(player.getUUID(), now) == now) return;
         player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 50, 20));

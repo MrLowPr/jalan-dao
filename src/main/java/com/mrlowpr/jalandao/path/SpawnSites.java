@@ -7,6 +7,7 @@ import com.mrlowpr.jalandao.npc.NpcSpawner;
 import com.mrlowpr.jalandao.persistence.ProtectionData;
 import com.mrlowpr.jalandao.cultivation.Realm;
 import com.mrlowpr.jalandao.registry.ModEntities;
+import com.mrlowpr.jalandao.worldgen.map.MapPlan;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -52,9 +53,9 @@ public final class SpawnSites {
             if (!flat) {
                 BlockPos sea = new BlockPos(from.getX(), level.getSeaLevel(), from.getZ());
                 // utamakan bioma khasnya (sakura, hutan bambu, dst.), baru penggantinya
-                var found = level.findClosestBiome3d(biome -> biome.is(origin.biomes.get(0)), sea, 4800, 32, 64);
+                var found = level.findClosestBiome3d(biome -> biome.is(origin.biomes.get(0)), sea, 9600, 64, 64);
                 if (found == null) {
-                    found = level.findClosestBiome3d(biome -> origin.biomes.stream().anyMatch(biome::is), sea, 6400, 32, 64);
+                    found = level.findClosestBiome3d(biome -> origin.biomes.stream().anyMatch(biome::is), sea, 12800, 64, 64);
                 }
                 if (found != null) {
                     center = found.getFirst();
@@ -62,6 +63,9 @@ public final class SpawnSites {
                 }
             }
         }
+
+        // perkemahan tidak boleh menimpa kota
+        while (!flat && MapPlan.settlementAt(center.getX(), center.getZ()) != null) center = center.offset(200, 0, 0);
 
         // tiap pemain mendapat perkemahan (dan petinya) sendiri, berjajar 24 blok
         int index = sites.camps(origin);

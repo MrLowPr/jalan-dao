@@ -258,6 +258,15 @@ public final class CultivationEvents {
                     }
                     return shown;
                 }))
+                .then(Commands.literal("peta").executes(c -> {
+                    var source = c.getSource();
+                    var places = com.mrlowpr.jalandao.worldgen.map.MapPlan.SETTLEMENTS;
+                    for (var town : places) {
+                        if (town.kind() == com.mrlowpr.jalandao.worldgen.map.MapPlan.Kind.VILLAGE) continue;
+                        source.sendSuccess(() -> Component.literal(town.title() + "  x=" + town.x() + " z=" + town.z()), false);
+                    }
+                    return places.size();
+                }))
                 .then(Commands.literal("info").executes(c -> {
                     ServerPlayer player = c.getSource().getPlayerOrException();
                     CultivationData data = CultivationData.get(player);

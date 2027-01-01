@@ -6,16 +6,18 @@
   },
   "isi": {
     "id_id": [
-      "Central Plains ada di tengah dunia, sekitar 1500 blok dari titik 0,0.",
+      "Central Plains ada di tengah dunia, sekitar 6000 blok dari titik 0,0. Di sinilah Great Yuan Empire dengan lima benuanya.",
       "Ke utara Northern Tundra yang bersalju, ke selatan Southern Wilds yang berhutan lebat.",
       "Ke timur Eastern Shores dengan sakura dan bambu, ke barat Western Desert.",
-      "Ada 28 sekte: 10 di tengah, 4 utara, 7 selatan, 3 barat, 4 timur. Ketik /kultivasi sekte untuk melihat letaknya."
+      "Ada 28 sekte: 10 di tengah, 4 utara, 7 selatan, 3 barat, 4 timur. Ketik /kultivasi sekte untuk melihat letaknya.",
+      "Great Tang Empire berada di utara. Sepuluh kerajaan berada di dalam kedua kekaisaran, dan jalan batu menghubungkan kota, desa, serta sekte. Ketik /kultivasi peta."
     ],
     "en_us": [
-      "The Central Plains lie in the middle, about 1500 blocks around 0,0.",
+      "The Central Plains lie in the middle, about 6000 blocks around 0,0. The Great Yuan Empire and its five continents are here.",
       "North is the snowy Northern Tundra, south the dense Southern Wilds.",
       "East are the Eastern Shores with cherry and bamboo, west the Western Desert.",
-      "There are 28 sects: 10 central, 4 north, 7 south, 3 west, 4 east. Type /kultivasi sekte to see where they are."
+      "There are 28 sects: 10 central, 4 north, 7 south, 3 west, 4 east. Type /kultivasi sekte to see where they are.",
+      "The Great Tang Empire lies north. Ten kingdoms sit inside the two empires, with stone roads linking cities, villages and sects. Type /kultivasi peta."
     ]
   }
 }

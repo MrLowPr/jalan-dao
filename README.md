@@ -110,9 +110,26 @@ Di dunia lama, struktur yang sudah terbentuk tidak punya segel. Jelajahi chunk b
 
 ## Wilayah
 
-Central Plains (tengah, ±1500 blok dari 0,0), Northern Tundra, Southern Wilds, Eastern Shores, dan Western Desert.
+Central Plains (tengah, ±6000 blok dari 0,0), Northern Tundra, Southern Wilds, Eastern Shores, dan Western Desert.
 Bentuk tanah tetap bawaan; yang berbeda biomanya. Struktur tidak menggantung di atas air: di pesisir diberi fondasi
 sampai dasar, dan pulau melayang hanya dibuat di atas daratan. Berlaku untuk chunk yang baru dibuat.
+
+## Kekaisaran, kerajaan, dan jalan
+
+Great Yuan Empire (benua Shenzhou, Qinglong, Chiyan, Xuanbing, Jinsha) di tengah; Great Tang Empire (Fenglan, Leize,
+Houtu) di utara. Di dalamnya sepuluh kerajaan: yang agung berpusat di kota prefektur, yang kecil di kota distrik,
+masing-masing dengan dua desa.
+
+| Permukiman | Ukuran (blok) |
+|---|---|
+| Desa | 96×96 |
+| Kota distrik | 192×192 |
+| Kota prefektur | 320×320 |
+| Ibu kota | 640×640 |
+
+Tiap permukiman punya tembok atau pagar dengan empat gerbang, jalan utama, balai pusat beruang-ruang, rumah berkamar,
+toko, penginapan dua lantai, dan taman. Jalan batu berlampu menghubungkan desa, kota, ibu kota, dan sekte, dengan
+jembatan bertiang di atas air. `/kultivasi peta` menampilkan letaknya. Butuh dunia baru.
 
 ## Sekte
 

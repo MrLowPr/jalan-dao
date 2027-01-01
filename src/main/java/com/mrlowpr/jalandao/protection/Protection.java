@@ -6,6 +6,7 @@ import com.mrlowpr.jalandao.cultivation.CultivationData;
 import com.mrlowpr.jalandao.cultivation.Realm;
 import com.mrlowpr.jalandao.persistence.ProtectionData;
 import com.mrlowpr.jalandao.registry.StructureBlocks;
+import com.mrlowpr.jalandao.worldgen.map.MapPlan;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,7 +18,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.piston.PistonStructureResolver;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -56,8 +59,15 @@ public final class Protection {
     public static boolean isProtected(ServerLevel level, BlockPos pos) {
         if (level.dimension() == Arena.DIMENSION) return true;
         if (!level.getGameRules().getBoolean(RULE)) return false;
-        return ProtectionData.get(level).contains(pos)
+        return inSettlement(level, pos) || ProtectionData.get(level).contains(pos)
                 || level.structureManager().getStructureWithPieceAt(pos, STRUCTURES).isValid();
+    }
+
+    /** Kota dan desa peta terlindungi dari sedikit di bawah tanah sampai ke langit. */
+    private static boolean inSettlement(ServerLevel level, BlockPos pos) {
+        return level.dimension() == Level.OVERWORLD && pos.getY() > level.getSeaLevel() - 8
+                && !(level.getChunkSource().getGenerator() instanceof FlatLevelSource)
+                && MapPlan.settlementAt(pos.getX(), pos.getZ()) != null;
     }
 
     private static boolean bypass(Player player) {
