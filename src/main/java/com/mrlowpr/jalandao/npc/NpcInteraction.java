@@ -146,6 +146,7 @@ public final class NpcInteraction {
         data.addProgress(CultivationEvents.killProgress(data, npc.getMaxHealth() * 1.5));
         SectDuties.onKill(data, player.level().getGameTime());
         NpcQuests.onKill(data);
+        com.mrlowpr.jalandao.quest.QuestBoard.onKill(player);
         Cultivation.commit(player, data);
     }
 

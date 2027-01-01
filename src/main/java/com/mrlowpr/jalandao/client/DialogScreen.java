@@ -41,6 +41,13 @@ public class DialogScreen extends PortraitScreen {
             boolean active = status == NpcQuests.Status.AVAILABLE || status == NpcQuests.Status.READY;
             y = button(y, label, NpcKind.Cap.QUEST, active, false);
         }
+        if (kind.can(NpcKind.Cap.QUEST)) {
+            // papan quest acak yang sama, dibuka lewat NPC ini
+            addRenderableWidget(Button.builder(Component.translatable("screen.jalandao.npc.board"),
+                            b -> Net.boardAction(com.mrlowpr.jalandao.quest.QuestBoard.OPEN_NPC, packet.entityId()))
+                    .bounds(left() + CONTENT_X, y, CONTENT_W, 18).build());
+            y += 22;
+        }
         // tawaran duel membuka layarnya sendiri, jadi dialog tidak perlu ditutup dulu
         if (kind.can(NpcKind.Cap.DUEL)) y = button(y, Component.translatable("screen.jalandao.npc.duel"), NpcKind.Cap.DUEL, true, false);
         if (kind.can(NpcKind.Cap.TEACH)) {

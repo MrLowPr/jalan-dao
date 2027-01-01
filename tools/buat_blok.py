@@ -95,6 +95,7 @@ add("spirit_crystal", "cluster", "crystal", (126, 208, 240), "Kristal Spirit", "
 add("scroll_shelf", "column", "shelf", (128, 90, 56), "Rak Gulungan", "Scroll Shelf", ["bookshelf"], "wood")
 add("alchemy_furnace", "column", "furnace", (140, 108, 62), "Tungku Alkimia Kuno", "Ancient Alchemy Furnace",
     ["cauldron", "water_cauldron", "brewing_stand"], "metal")
+add("quest_board", "cube", "board", (140, 96, 56), "Papan Quest", "Quest Board", [], "wood")
 add("dao_chest", "chest", "chest", (132, 66, 44), "Peti Dao", "Dao Chest", ["chest"], "wood")
 
 # blok bawaan -> blok khusus, dipakai buat_struktur.py (air, udara, dan spawner tetap bawaan)
@@ -176,6 +177,12 @@ def texture(style, color, part="side", seed=0):
                 else:
                     scroll = ((226, 214, 178), (170, 60, 52), (222, 208, 170), (66, 110, 130))[(x // 3 + y // 5) % 4]
                     px(x, y, -30 if x % 3 == 0 else 0, scroll)
+            elif style == "board":
+                paper = any(x0 <= x <= x0 + 4 and y0 <= y <= y0 + 5 for x0, y0 in ((2, 2), (9, 3), (5, 9)))
+                if paper:
+                    px(x, y, -40 if y % 2 == 0 and x % 5 else 0, (226, 214, 178))
+                else:
+                    px(x, y, -34 if edge else (8 if y % 5 == 0 else -6))
             elif style == "furnace":
                 if part == "top":
                     r = (x - 7.5) ** 2 + (y - 7.5) ** 2

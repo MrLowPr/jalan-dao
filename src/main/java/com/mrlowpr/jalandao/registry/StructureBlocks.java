@@ -81,6 +81,7 @@ public final class StructureBlocks {
     public static final RegistryObject<Block> SPIRIT_CRYSTAL = add("spirit_crystal", () -> new AmethystClusterBlock(7, 3, props(4.0f, 8.0f, SoundType.STONE).noOcclusion().lightLevel(s -> 5)));
     public static final RegistryObject<Block> SCROLL_SHELF = add("scroll_shelf", () -> new Block(props(3.0f, 5.0f, SoundType.WOOD)));
     public static final RegistryObject<Block> ALCHEMY_FURNACE = add("alchemy_furnace", () -> new Block(props(4.0f, 8.0f, SoundType.METAL)));
+    public static final RegistryObject<Block> QUEST_BOARD = add("quest_board", () -> new Block(props(3.0f, 5.0f, SoundType.WOOD)));
     public static final RegistryObject<Block> DAO_CHEST = add("dao_chest", () -> new DaoChestBlock(props(3.0f, 5.0f, SoundType.WOOD)));
 
     private StructureBlocks() {}

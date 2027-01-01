@@ -25,5 +25,7 @@ public final class Lifecycle {
         BossSealBlock.clearPending();
         CharacterCreation.clear();
         DuelManager.clear();
+        com.mrlowpr.jalandao.alchemy.Alchemy.clear();
+        com.mrlowpr.jalandao.quest.QuestBoard.clear();
     }
 }

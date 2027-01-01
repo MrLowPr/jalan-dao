@@ -143,6 +143,7 @@ public final class CultivationEvents {
             CultivationData data = CultivationData.get(killer);
             data.addProgress(killProgress(data, Math.min(200, victim.getMaxHealth() * 0.6)));
             NpcQuests.onKill(data);
+            com.mrlowpr.jalandao.quest.QuestBoard.onKill(killer);
             SectDuties.onKill(data, killer.level().getGameTime());
             Cultivation.commit(killer, data);
         }

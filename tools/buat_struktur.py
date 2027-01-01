@@ -189,6 +189,8 @@ def paviliun():
             b.set(8, 1, i, "mangrove_fence")
     b.mat(5, 1, 5)
     b.chest(4, 1, 7, "paviliun")
+    b.set(3, 1, 3, "jalandao:quest_board")
+    b.set(7, 1, 7, "jalandao:alchemy_furnace")
     for x, z in ((1, 1), (9, 1), (1, 9), (9, 9)):
         b.set(x, 0, z, "grass_block", snowy=False)
         b.set(x, 1, z, "jalandao:spirit_grass")
@@ -365,6 +367,7 @@ def sekte():
               waterlogged=False)
         b.lantern(x, 2, z)
     b.set(16, 1, 11, "jalandao:seal_demon", dormant=False)
+    b.set(11, 1, 2, "jalandao:quest_board")
     for x, y, z, kind in ((13, 1, 2, "penjaga"), (19, 1, 2, "penjaga"), (7, 1, 12, "murid_luar"),
                           (25, 1, 12, "murid_luar"), (9, 1, 17, "murid_luar"), (23, 1, 16, "murid_dalam"),
                           (23, 1, 10, "murid_dalam"), (12, 2, 25, "tetua"), (20, 2, 25, "ketua_sekte"),
@@ -401,6 +404,8 @@ def lahir(nama, tiang, lantai, hias, atap, fondasi):
         b.lantern(x, 4, 1, hanging=True)
         b.set(x, 5, 1, lantai)
     b.mat(4, 2, 4)
+    b.set(1, 2, 4, "jalandao:quest_board")
+    b.set(7, 2, 4, "jalandao:alchemy_furnace")
     b.chest(4, 2, 7, "lahir/" + nama)
     # harta tersembunyi: satu ubin lantai yang coraknya berbeda
     b.set(2, 1, 6, hias)

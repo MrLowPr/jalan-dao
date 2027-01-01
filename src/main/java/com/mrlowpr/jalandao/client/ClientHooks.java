@@ -51,6 +51,18 @@ public final class ClientHooks {
         }
     }
 
+    public static void alchemy(CompoundTag state) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen instanceof AlchemyScreen screen) screen.update(state);
+        else if (state.getBoolean("open")) mc.setScreen(new AlchemyScreen(state));
+    }
+
+    public static void board(CompoundTag state) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen instanceof BoardScreen screen) screen.update(state);
+        else if (state.getBoolean("open")) mc.setScreen(new BoardScreen(state));
+    }
+
     public static void dialog(Net.DialogPacket packet) {
         Minecraft.getInstance().setScreen(new DialogScreen(packet));
     }

@@ -1,0 +1,19 @@
+{
+  "urutan": 6,
+  "judul": {
+    "id_id": "Alkimia dan Papan Quest",
+    "en_us": "Alchemy and Quest Board"
+  },
+  "isi": {
+    "id_id": [
+      "Tungku alkimia ada di perkemahan baru, paviliun, dan sekte. Klik kanan, pilih resep, hafalkan urutan bahan, lalu jaga api.",
+      "Terlalu panas: tungku meledak. Kurang terjaga: pil mutu rendah atau gagal.",
+      "Papan quest ada di tempat yang sama, atau lewat NPC pemberi misi. NPC lain bisa mendahuluimu."
+    ],
+    "en_us": [
+      "Alchemy furnaces are in new camps, pavilions and sects. Right click, pick a recipe, memorize the order, then tend the fire.",
+      "Too hot and the furnace explodes. Poorly tended fire gives a low quality pill or nothing.",
+      "Quest boards are in the same places, or ask a quest giving NPC. Other NPCs may beat you to it."
+    ]
+  }
+}

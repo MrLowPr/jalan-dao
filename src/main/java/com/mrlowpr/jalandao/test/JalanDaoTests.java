@@ -44,6 +44,47 @@ import java.util.Random;
 public class JalanDaoTests {
 
     @GameTest(template = "empty")
+    public static void alchemyRules(GameTestHelper helper) {
+        var wrong = new com.mrlowpr.jalandao.alchemy.AlchemySession(com.mrlowpr.jalandao.alchemy.PillRecipe.QI);
+        for (int i = 0; i < 3; i++) wrong.add(com.mrlowpr.jalandao.alchemy.PillRecipe.Ingredient.CORE);
+        helper.assertTrue(wrong.outcome() == com.mrlowpr.jalandao.alchemy.AlchemySession.Outcome.RUINED, "tiga salah harus gagal");
+
+        var good = new com.mrlowpr.jalandao.alchemy.AlchemySession(com.mrlowpr.jalandao.alchemy.PillRecipe.QI);
+        good.recipe.order.forEach(good::add);
+        helper.assertTrue(good.firing(), "urutan benar harus menyalakan api");
+        for (int i = 0; i < 300 && good.outcome() == null; i++) {
+            good.fan(good.heat() < good.zone());
+            good.tick();
+        }
+        helper.assertTrue(good.outcome() == com.mrlowpr.jalandao.alchemy.AlchemySession.Outcome.PERFECT, "api terjaga harus sempurna");
+
+        var hot = new com.mrlowpr.jalandao.alchemy.AlchemySession(com.mrlowpr.jalandao.alchemy.PillRecipe.QI);
+        hot.recipe.order.forEach(hot::add);
+        hot.fan(true);
+        for (int i = 0; i < 100; i++) hot.tick();
+        helper.assertTrue(hot.outcome() == com.mrlowpr.jalandao.alchemy.AlchemySession.Outcome.EXPLODED, "api berlebih harus meledak");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void questBoardRules(GameTestHelper helper) {
+        var board = new com.mrlowpr.jalandao.quest.BoardQuests();
+        var random = new Random(11);
+        board.update(0, random);
+        helper.assertTrue(board.open() >= 3 && board.open() <= 8, "jumlah quest terbuka");
+        var player = java.util.UUID.randomUUID();
+        int id = board.quests.get(0).id;
+        helper.assertTrue(board.accept(id, player, 0, random), "quest harus bisa diambil");
+        helper.assertTrue(!board.accept(id, java.util.UUID.randomUUID(), 0, random), "quest tidak bisa diambil dua kali");
+        var copy = com.mrlowpr.jalandao.persistence.BoardData.read(
+                com.mrlowpr.jalandao.persistence.BoardData.write(board.find(id)));
+        helper.assertTrue(copy != null && player.equals(copy.owner) && copy.count == board.find(id).count, "quest hilang saat disimpan");
+        var lost = board.update(board.find(id).deadline, random);
+        helper.assertTrue(lost.size() == 1 && board.find(id) == null, "lewat batas harus hilang");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void realmProgression(GameTestHelper helper) {
         CultivationData data = new CultivationData();
         data.root = SpiritRoot.of(Element.FIRE);
@@ -509,7 +550,7 @@ public class JalanDaoTests {
         helper.assertTrue(arena.getBlockState(center).is(com.mrlowpr.jalandao.registry.StructureBlocks.COURTYARD_STONE.get()), "lantai arena hilang");
         helper.assertTrue(com.mrlowpr.jalandao.protection.Protection.isProtected(arena, center), "arena harus terlindungi");
         helper.assertTrue(com.mrlowpr.jalandao.combat.duel.Arena.outside(center, center.getX() + 20, center.getY() + 1, center.getZ()), "batas arena");
-        helper.assertTrue(com.mrlowpr.jalandao.guide.Guide.size() == 5, "halaman panduan: " + com.mrlowpr.jalandao.guide.Guide.size());
+        helper.assertTrue(com.mrlowpr.jalandao.guide.Guide.size() == 6, "halaman panduan: " + com.mrlowpr.jalandao.guide.Guide.size());
         helper.succeed();
     }
 

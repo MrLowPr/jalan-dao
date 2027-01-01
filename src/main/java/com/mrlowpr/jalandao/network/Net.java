@@ -23,12 +23,14 @@ import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
+import com.mrlowpr.jalandao.alchemy.Alchemy;
+import com.mrlowpr.jalandao.quest.QuestBoard;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
 
 public final class Net {
-    private static final String VERSION = "6";
+    private static final String VERSION = "7";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             JalanDao.id("main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -52,6 +54,10 @@ public final class Net {
     public record DuelOfferPacket(int entityId, int kind, DuelTerms terms) {}
     public record DuelAcceptPacket(int entityId) {}
     public record GuidePacket(String json) {}
+    public record AlchemyPacket(CompoundTag state) {}
+    public record AlchemyActionPacket(int action, int value) {}
+    public record BoardPacket(CompoundTag state) {}
+    public record BoardActionPacket(int action, int value) {}
 
     public enum SectAction { SUBMIT, STIPEND }
     private static final int GUIDE_MAX = 200_000;
@@ -155,6 +161,74 @@ public final class Net {
                 (GuidePacket m, FriendlyByteBuf buf) -> buf.writeUtf(m.json(), GUIDE_MAX),
                 buf -> new GuidePacket(buf.readUtf(GUIDE_MAX)),
                 Net::handleGuide, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(14, AlchemyPacket.class,
+                (AlchemyPacket m, FriendlyByteBuf buf) -> buf.writeNbt(m.state()),
+                buf -> new AlchemyPacket(buf.readNbt()),
+                Net::handleAlchemy, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(15, AlchemyActionPacket.class,
+                (AlchemyActionPacket m, FriendlyByteBuf buf) -> {
+                    buf.writeVarInt(m.action());
+                    buf.writeVarInt(m.value());
+                },
+                buf -> new AlchemyActionPacket(buf.readVarInt(), buf.readVarInt()),
+                Net::handleAlchemyAction, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(16, BoardPacket.class,
+                (BoardPacket m, FriendlyByteBuf buf) -> buf.writeNbt(m.state()),
+                buf -> new BoardPacket(buf.readNbt()),
+                Net::handleBoard, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(17, BoardActionPacket.class,
+                (BoardActionPacket m, FriendlyByteBuf buf) -> {
+                    buf.writeVarInt(m.action());
+                    buf.writeVarInt(m.value());
+                },
+                buf -> new BoardActionPacket(buf.readVarInt(), buf.readVarInt()),
+                Net::handleBoardAction, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+    }
+
+    public static void alchemy(ServerPlayer player, CompoundTag state) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new AlchemyPacket(state));
+    }
+
+    public static void alchemyAction(int action, int value) {
+        CHANNEL.sendToServer(new AlchemyActionPacket(action, value));
+    }
+
+    public static void board(ServerPlayer player, CompoundTag state) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new BoardPacket(state));
+    }
+
+    public static void boardAction(int action, int value) {
+        CHANNEL.sendToServer(new BoardActionPacket(action, value));
+    }
+
+    private static void handleAlchemy(AlchemyPacket packet, Supplier<NetworkEvent.Context> context) {
+        context.get().enqueueWork(() ->
+                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHooks.alchemy(packet.state())));
+        context.get().setPacketHandled(true);
+    }
+
+    private static void handleAlchemyAction(AlchemyActionPacket packet, Supplier<NetworkEvent.Context> context) {
+        context.get().enqueueWork(() -> {
+            ServerPlayer player = context.get().getSender();
+            if (player == null || !player.isAlive() || player.isSpectator()) return;
+            Alchemy.act(player, packet.action(), packet.value());
+        });
+        context.get().setPacketHandled(true);
+    }
+
+    private static void handleBoard(BoardPacket packet, Supplier<NetworkEvent.Context> context) {
+        context.get().enqueueWork(() ->
+                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHooks.board(packet.state())));
+        context.get().setPacketHandled(true);
+    }
+
+    private static void handleBoardAction(BoardActionPacket packet, Supplier<NetworkEvent.Context> context) {
+        context.get().enqueueWork(() -> {
+            ServerPlayer player = context.get().getSender();
+            if (player == null || !player.isAlive() || player.isSpectator()) return;
+            QuestBoard.act(player, packet.action(), packet.value());
+        });
+        context.get().setPacketHandled(true);
     }
 
     public static void duelOffer(ServerPlayer player, DuelOfferPacket packet) {
