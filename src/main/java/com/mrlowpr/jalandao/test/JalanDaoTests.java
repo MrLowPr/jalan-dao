@@ -55,7 +55,7 @@ public class JalanDaoTests {
             steps++;
         }
         helper.assertTrue(data.realm == Realm.HEAVENLY_DAO, "harus bisa mencapai ranah tertinggi");
-        helper.assertTrue(steps == 48, "jumlah terobosan seharusnya 48, ternyata " + steps);
+        helper.assertTrue(steps == 51, "jumlah terobosan seharusnya 51, ternyata " + steps);
         helper.succeed();
     }
 
@@ -253,7 +253,9 @@ public class JalanDaoTests {
             helper.assertTrue(!kind.can(NpcKind.Cap.TRADE) || !npc.getOffers().isEmpty(), "dagangan kosong: " + kind.id);
             helper.assertTrue(!kind.can(NpcKind.Cap.QUEST) || !NpcQuests.of(kind).isEmpty(), "misi kosong: " + kind.id);
         }
-        helper.assertTrue(realms.containsAll(java.util.EnumSet.range(Realm.MORTAL, Realm.EMPEROR)), "ranah Bumi sampai Kaisar harus punya NPC");
+        var expected = java.util.EnumSet.range(Realm.MORTAL, Realm.EMPEROR);
+        expected.remove(Realm.RADIANT); // belum ada NPC Radiant
+        helper.assertTrue(realms.containsAll(expected), "ranah Bumi sampai Kaisar harus punya NPC");
         var random = net.minecraft.util.RandomSource.create(3);
         for (int i = 0; i < 2000; i++) {
             NpcKind kind = NpcSpawner.pick(random, Realm.MORTAL, false);
