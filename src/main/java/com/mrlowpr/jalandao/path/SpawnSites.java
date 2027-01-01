@@ -93,6 +93,14 @@ public final class SpawnSites {
                 placed.add(names[i] + " " + origin0.getX() + " " + origin0.getY() + " " + origin0.getZ());
             }
         }
+        if (first && !flat) {
+            // satu pulau melayang terlihat dari perkemahan
+            double a = random.nextDouble() * Math.PI * 2;
+            BlockPos at = new BlockPos(spawn.getX() + (int) (Math.cos(a) * 60) - 19,
+                    Math.min(level.getMaxBuildHeight() - 40, Math.max(spawn.getY() + 40, 130)),
+                    spawn.getZ() + (int) (Math.sin(a) * 60) - 19);
+            island(level, "pulau_sekte", at);
+        }
         if (first) npcs = scatterNpcs(level, spawn, random);
         for (String entry : placed) {
             String[] part = entry.split(" ");
@@ -175,6 +183,18 @@ public final class SpawnSites {
         }
         template.placeInWorld(level, corner, corner, new StructurePlaceSettings(), level.random, 2);
         ProtectionData.get(level).add(new BoundingBox(corner.getX(), corner.getY() - 1, corner.getZ(),
+                corner.getX() + size.getX() - 1, corner.getY() + size.getY(), corner.getZ() + size.getZ() - 1));
+    }
+
+    /** Pulau melayang: ditaruh apa adanya, tanpa fondasi ke tanah. */
+    private static void island(ServerLevel level, String name, BlockPos corner) {
+        StructureTemplate template = level.getStructureManager().getOrCreate(JalanDao.id(name));
+        Vec3i size = template.getSize();
+        for (int x = 0; x <= size.getX() >> 4; x++) {
+            for (int z = 0; z <= size.getZ() >> 4; z++) level.getChunk((corner.getX() >> 4) + x, (corner.getZ() >> 4) + z);
+        }
+        template.placeInWorld(level, corner, corner, new StructurePlaceSettings(), level.random, 2);
+        ProtectionData.get(level).add(new BoundingBox(corner.getX(), corner.getY(), corner.getZ(),
                 corner.getX() + size.getX() - 1, corner.getY() + size.getY(), corner.getZ() + size.getZ() - 1));
     }
 

@@ -1,0 +1,16 @@
+{
+  "entity.minecraft.zombie": "Jiangshi",
+  "entity.minecraft.husk": "Jiangshi Gurun",
+  "entity.minecraft.drowned": "Jiangshi Air",
+  "entity.minecraft.skeleton": "Arwah Tulang",
+  "entity.minecraft.creeper": "Roh Ledak",
+  "entity.minecraft.spider": "Laba Bayangan",
+  "item.minecraft.iron_sword": "Jian Besi",
+  "item.minecraft.diamond_sword": "Jian Kristal",
+  "item.minecraft.stone_sword": "Jian Batu",
+  "item.minecraft.wooden_sword": "Jian Kayu",
+  "item.minecraft.golden_sword": "Jian Emas",
+  "item.minecraft.netherite_sword": "Jian Baja Hitam",
+  "item.minecraft.bread": "Bakpao",
+  "item.minecraft.apple": "Persik Spirit"
+}

@@ -1,11 +1,11 @@
 package com.mrlowpr.jalandao.cultivation;
 
+import com.mrlowpr.jalandao.registry.ModSounds;
 import com.mrlowpr.jalandao.combat.duel.DuelManager;
 import com.mrlowpr.jalandao.network.Net;
 import com.mrlowpr.jalandao.registry.ModContent;
 import net.minecraft.ChatFormatting;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 
@@ -45,7 +45,7 @@ public final class SwordFlight {
             player.getAbilities().flying = true;
             player.onUpdateAbilities();
             Net.flight(player, true);
-            Cultivation.sound(player, SoundEvents.TRIDENT_RIPTIDE_1, 1.4f);
+            Cultivation.sound(player, ModSounds.FLIGHT.get(), 1f);
         }
         Cultivation.commit(player, data);
     }

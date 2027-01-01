@@ -62,9 +62,13 @@ def cmd(text):
     return answer
 
 
-for name in ("paviliun", "altar_urat", "makam_kuno", "sekte"):
+for name in ("paviliun", "altar_urat", "makam_kuno", "sekte", "pulau_sekte", "pulau_roh", "pulau_kecil"):
     if not re.search(r"\[-?\d+, ~, -?\d+\]", cmd("locate structure jalandao:" + name)):
         fail("struktur tidak ditemukan di dunia normal: " + name)
+
+# desa bawaan sudah diganti: tidak boleh ditemukan lagi
+if re.search(r"\[-?\d+, ~, -?\d+\]", cmd("locate structure minecraft:village_plains")):
+    fail("desa bawaan masih dibuat")
 
 # hitung bijih batu spirit di area 64x64 dengan menggantinya
 cmd("forceload add 0 0 63 63")

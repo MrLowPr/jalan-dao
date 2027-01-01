@@ -1,5 +1,6 @@
 package com.mrlowpr.jalandao.cultivation;
 
+import com.mrlowpr.jalandao.registry.ModSounds;
 import com.mrlowpr.jalandao.combat.duel.DuelManager;
 import com.mrlowpr.jalandao.network.Net;
 import com.mrlowpr.jalandao.path.CultivationPath;
@@ -128,6 +129,7 @@ public final class Cultivation {
             MEDITATION_SPOT.put(player.getUUID(), player.position());
             Net.meditation(player, true);
             say(player, ChatFormatting.AQUA, "message.jalandao.meditate_start");
+            sound(player, ModSounds.MEDITATE.get(), 1f);
         }
         commit(player, data);
     }
@@ -238,7 +240,7 @@ public final class Cultivation {
         applyAttributes(player, data);
         player.setHealth(player.getMaxHealth());
         ((ServerLevel) player.level()).sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1, player.getZ(), 80, 0.4, 1.0, 0.4, 0.15);
-        sound(player, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1f);
+        sound(player, ModSounds.BREAKTHROUGH.get(), 1f);
         say(player, ChatFormatting.GREEN, "message.jalandao.breakthrough", realmName(data.realm, data.stage));
         if (data.stage == 0) say(player, ChatFormatting.GRAY, data.realm.key() + ".power");
     }

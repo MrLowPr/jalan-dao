@@ -52,9 +52,16 @@ Struktur, perkemahan, dan arena tidak bisa diubah pemain. OP dalam mode creative
 ## Mengubah isi panduan
 Datapack: `data/jalandao/panduan/*.json` (`urutan`, `judul`, `isi` per bahasa), lalu `/reload`.
 
+## Dunia
+- Pulau melayang (`/locate structure jalandao:pulau_sekte`, `pulau_roh`, `pulau_kecil`), dicapai dengan pedang terbang.
+- Kultivator Fondasi ke atas bisa terbang: berpatroli, mengejar lawan di udara, dan turun bila didekati.
+- Desa, kuil, pos penjarah, puri, dan pedagang keliling bawaan tidak lagi muncul di chunk baru.
+- Musik, efek suara, menu, tombol, sebagian blok, barang, dan mob bawaan diganti versi orisinal yang dibuat lewat kode
+  (`tools/buat_audio.py`, `tools/buat_vanila.py`, `tools/buat_ui.py`).
+
 ## Batas
 Vanilla tidak bisa dihapus total dari Forge. Layar merah Mojang saat game dibuka, layar simpan singkat tertentu,
-serta sebagian besar blok, item, mob, dan suara bawaan masih ada. Dimensi arena membuat game tunggal bisa
+serta sebagian besar blok, item, mob, dan efek suara bawaan (langkah, hewan, cuaca) masih ada. Musik Nether dan End tidak diganti. Dimensi arena membuat game tunggal bisa
 menampilkan peringatan "pengaturan eksperimental" sekali.
 
 ## Ranah

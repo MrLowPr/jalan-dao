@@ -1,0 +1,60 @@
+{
+  "meditate": {
+    "sounds": [
+      "jalandao:meditate"
+    ],
+    "subtitle": "subtitles.jalandao.meditate"
+  },
+  "breakthrough": {
+    "sounds": [
+      "jalandao:breakthrough"
+    ],
+    "subtitle": "subtitles.jalandao.breakthrough"
+  },
+  "flight": {
+    "sounds": [
+      "jalandao:flight"
+    ],
+    "subtitle": "subtitles.jalandao.flight"
+  },
+  "gong": {
+    "sounds": [
+      "jalandao:gong"
+    ],
+    "subtitle": "subtitles.jalandao.gong"
+  },
+  "chime": {
+    "sounds": [
+      "jalandao:chime"
+    ],
+    "subtitle": "subtitles.jalandao.chime"
+  },
+  "music.menu": {
+    "sounds": [
+      {
+        "name": "jalandao:music/menu",
+        "stream": true
+      }
+    ]
+  },
+  "music.world": {
+    "sounds": [
+      {
+        "name": "jalandao:music/dunia_a",
+        "stream": true
+      },
+      {
+        "name": "jalandao:music/dunia_b",
+        "stream": true
+      }
+    ]
+  },
+  "music.arena": {
+    "sounds": [
+      {
+        "name": "jalandao:music/arena",
+        "stream": true
+      }
+    ]
+  }
+}

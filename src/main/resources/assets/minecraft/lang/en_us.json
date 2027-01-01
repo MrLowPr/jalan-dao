@@ -1,0 +1,16 @@
+{
+  "entity.minecraft.zombie": "Jiangshi",
+  "entity.minecraft.husk": "Desert Jiangshi",
+  "entity.minecraft.drowned": "Drowned Jiangshi",
+  "entity.minecraft.skeleton": "Bone Wraith",
+  "entity.minecraft.creeper": "Bursting Spirit",
+  "entity.minecraft.spider": "Shadow Spider",
+  "item.minecraft.iron_sword": "Iron Jian",
+  "item.minecraft.diamond_sword": "Crystal Jian",
+  "item.minecraft.stone_sword": "Stone Jian",
+  "item.minecraft.wooden_sword": "Wooden Jian",
+  "item.minecraft.golden_sword": "Golden Jian",
+  "item.minecraft.netherite_sword": "Black Steel Jian",
+  "item.minecraft.bread": "Steamed Bun",
+  "item.minecraft.apple": "Spirit Peach"
+}

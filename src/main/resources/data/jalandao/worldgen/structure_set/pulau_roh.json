@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "jalandao:pulau_roh",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 40,
+    "separation": 16,
+    "salt": 90317745
+  }
+}

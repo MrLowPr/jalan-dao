@@ -333,6 +333,55 @@ tombol g 4; foto 55-panel-dao-langit
 klik 640 570 3; foto 56-kitab-dao-langit
 tombol Escape 2
 
+# ---------- pulau melayang, NPC terbang, dan tampilan pengganti ----------
+perintah '/kill @e[type=!player]'
+perintah '/gamemode spectator'
+perintah '/time set noon'
+perintah '/tp @s 500 -40 500'
+sleep 8
+perintah '/place template jalandao:pulau_sekte 500 -30 520'
+perintah '/place template jalandao:pulau_roh 550 -35 520'
+perintah '/place template jalandao:pulau_kecil 480 -35 520'
+perintah '/tp @s 520 -2 470 0 20'
+sleep 12; tombol F1 6; foto 70-pulau; tombol F1 1
+perintah '/tp @s 563 -14 508 0 30'
+sleep 8; tombol F1 6; foto 71-pulau-roh; tombol F1 1
+# NPC terbang
+perintah '/kill @e[type=!player]'
+perintah '/gamemode creative'
+perintah '/tp @s 60 -60 600 0 -15'
+sleep 6
+perintah '/kultivasi npc pendekar'
+perintah '/tag @e[type=jalandao:cultivator,limit=1] add jalandao_terbang'
+sleep 5; foto 72-npc-terbang
+sleep 2; foto 73-npc-terbang
+# mob bawaan dengan rupa dan nama baru, serta blok bawaan
+perintah '/kill @e[type=!player]'
+perintah '/difficulty easy'
+perintah '/time set midnight'
+perintah '/tp @s 60 -60 700 0 8'
+sleep 5
+i=57
+for mob in zombie skeleton creeper spider; do
+  perintah "/summon minecraft:$mob $i -60 704 {NoAI:1b,Rotation:[180f,0f],PersistenceRequired:1b}"
+  i=$((i+2))
+done
+foto 74-mob
+perintah '/time set noon'
+perintah '/kill @e[type=!player]'
+x=55
+for blok in dirt grass_block stone cobblestone sand gravel deepslate oak_log birch_log spruce_log oak_planks oak_leaves; do
+  perintah "/setblock $x -60 705 minecraft:$blok"
+  x=$((x+1))
+done
+perintah '/clear'
+perintah '/give @s minecraft:iron_sword'
+perintah '/give @s minecraft:bread'
+perintah '/give @s minecraft:apple'
+perintah '/give @s minecraft:diamond_sword'
+foto 75-blok-dan-barang
+perintah '/difficulty peaceful'
+
 # ---------- menu utama dan layar memuat saat membuat dunia ----------
 # putus koneksi sebelum titik ini berarti ada masalah; sesudahnya client memang sengaja dimatikan
 putus=0

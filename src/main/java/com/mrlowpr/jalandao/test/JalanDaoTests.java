@@ -431,7 +431,7 @@ public class JalanDaoTests {
                     "blok bangunan menjatuhkan barang: " + block.getId());
         }
         // templat hanya boleh berisi blok Jalan Dao, udara, air, dan spawner
-        for (String name : new String[]{"paviliun", "altar_urat", "makam_kuno", "sekte", "lahir_bamboo", "lahir_peach",
+        for (String name : new String[]{"paviliun", "altar_urat", "makam_kuno", "sekte", "pulau_sekte", "pulau_roh", "pulau_kecil", "lahir_bamboo", "lahir_peach",
                 "lahir_snow", "lahir_desert", "lahir_swamp", "lahir_plains"}) {
             var saved = server.getStructureManager().get(JalanDao.id(name)).orElseThrow().save(new net.minecraft.nbt.CompoundTag());
             var palette = saved.getList("palette", 10);
@@ -466,7 +466,7 @@ public class JalanDaoTests {
         helper.assertTrue(!breakCanceled(level, at, player), "harta tersembunyi tidak bisa dibuka");
         var structures = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
         var tagged = structures.getTag(com.mrlowpr.jalandao.protection.Protection.STRUCTURES);
-        helper.assertTrue(tagged.isPresent() && tagged.get().size() == 4, "tag struktur terlindungi kosong");
+        helper.assertTrue(tagged.isPresent() && tagged.get().size() == 7, "tag struktur terlindungi kosong");
         helper.succeed();
     }
 
@@ -504,6 +504,33 @@ public class JalanDaoTests {
         helper.assertTrue(com.mrlowpr.jalandao.protection.Protection.isProtected(arena, center), "arena harus terlindungi");
         helper.assertTrue(com.mrlowpr.jalandao.combat.duel.Arena.outside(center, center.getX() + 20, center.getY() + 1, center.getZ()), "batas arena");
         helper.assertTrue(com.mrlowpr.jalandao.guide.Guide.size() == 5, "halaman panduan: " + com.mrlowpr.jalandao.guide.Guide.size());
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void cultivatorFlies(GameTestHelper helper) {
+        var level = helper.getLevel();
+        CultivatorEntity npc = ModEntities.CULTIVATOR.get().create(level);
+        npc.setKind(NpcKind.PENDEKAR);
+        BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
+        helper.setBlock(new BlockPos(1, 1, 1), com.mrlowpr.jalandao.registry.StructureBlocks.DAO_BRICKS.get());
+        npc.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+        npc.addTag(CultivatorEntity.TAG_FLY);
+        level.addFreshEntity(npc);
+        helper.runAfterDelay(60, () -> {
+            helper.assertTrue(npc.isAirborne() && npc.getY() > at.getY() + 2, "NPC tidak terbang: " + (npc.getY() - at.getY()));
+            npc.removeTag(CultivatorEntity.TAG_FLY);
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(helper.getTick() > 61 && !npc.isAirborne() && !npc.isNoGravity(), "NPC belum mendarat");
+            npc.discard();
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void soundsRegistered(GameTestHelper helper) {
+        helper.assertTrue(com.mrlowpr.jalandao.registry.ModSounds.GONG.isPresent()
+                && com.mrlowpr.jalandao.registry.ModSounds.MUSIC_MENU.isPresent(), "suara tidak terdaftar");
         helper.succeed();
     }
 }

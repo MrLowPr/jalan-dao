@@ -6,6 +6,7 @@ import com.mrlowpr.jalandao.cultivation.Cultivation;
 import com.mrlowpr.jalandao.cultivation.CultivationData;
 import com.mrlowpr.jalandao.cultivation.Realm;
 import com.mrlowpr.jalandao.registry.ModContent;
+import com.mrlowpr.jalandao.registry.ModSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -78,6 +79,16 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
     private int castType;
     private Vec3 castSpot;
 
+    private static final EntityDataAccessor<Boolean> AIRBORNE = SynchedEntityData.defineId(CultivatorEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Tag yang memaksa NPC tetap terbang (untuk perintah dan pengujian). */
+    public static final String TAG_FLY = "jalandao_terbang";
+    /** Titik lepas landas; tidak null selama NPC belum mendarat. */
+    private Vec3 takeoff;
+    private boolean landing;
+    private int airTicks;
+    private int airCooldown = 300;
+    private int airStrike;
+
     public CultivatorEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
     }
@@ -96,6 +107,7 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
         super.defineSynchedData();
         entityData.define(KIND, 0);
         entityData.define(CASTING, false);
+        entityData.define(AIRBORNE, false);
     }
 
     public NpcKind kind() {
@@ -152,12 +164,12 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.1, true) {
             @Override
             public boolean canUse() {
-                return fights() && castTicks == 0 && super.canUse();
+                return fights() && castTicks == 0 && !isAirborne() && super.canUse();
             }
 
             @Override
             public boolean canContinueToUse() {
-                return fights() && castTicks == 0 && super.canContinueToUse();
+                return fights() && castTicks == 0 && !isAirborne() && super.canContinueToUse();
             }
         });
         goalSelector.addGoal(5, new MoveTowardsRestrictionGoal(this, 0.8));
@@ -165,7 +177,7 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
             @Override
             public boolean canUse() {
                 // berhenti kalau ada yang mendekat, supaya mudah diajak bicara
-                return level().getNearestPlayer(CultivatorEntity.this, 4) == null && super.canUse();
+                return !isAirborne() && level().getNearestPlayer(CultivatorEntity.this, 4) == null && super.canUse();
             }
         });
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8f));
@@ -210,6 +222,105 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
         if (duelist != null) tickDuel();
         if (tickCount % 100 == 0 && getTarget() == null && getHealth() < getMaxHealth()) heal(getMaxHealth() * 0.1f);
         updateCast();
+        updateFlight();
+    }
+
+    // ---------- terbang ----------
+
+    public boolean isAirborne() {
+        return entityData.get(AIRBORNE);
+    }
+
+    /** Fondasi ke atas bisa mengendarai pedang. */
+    public boolean canFly() {
+        return kind().realm.ordinal() >= Realm.FOUNDATION.ordinal();
+    }
+
+    private boolean wantsToFight(LivingEntity target) {
+        return target != null && target.isAlive() && (target.getY() - getY() > 3 || distanceToSqr(target) > 100
+                || isAirborne() && distanceToSqr(target) < 40 * 40);
+    }
+
+    private void updateFlight() {
+        // duel melarang terbang, sama seperti untuk pemain
+        boolean grounded = !canFly() || duelist != null || customer != null;
+        LivingEntity target = getTarget();
+        boolean forced = getTags().contains(TAG_FLY);
+        if (airCooldown > 0) airCooldown--;
+        if (!isAirborne()) {
+            if (grounded) return;
+            boolean patrol = airCooldown == 0 && target == null && level().getNearestPlayer(this, 8) == null
+                    && random.nextInt(200) == 0 && level().canSeeSky(blockPosition().above(2));
+            if (forced || patrol || wantsToFight(target)) takeOff(patrol ? 200 : 100);
+            return;
+        }
+
+        getNavigation().stop();
+        fallDistance = 0;
+        if (airTicks > 0) airTicks--;
+        // ada yang mendekat untuk bicara: turun
+        boolean visitor = target == null && !forced && level().getNearestPlayer(this, 6) != null;
+        landing = grounded || visitor || !forced && airTicks == 0 && !wantsToFight(target);
+
+        Vec3 goal;
+        if (landing) {
+            Vec3 flat = new Vec3(takeoff.x - getX(), 0, takeoff.z - getZ());
+            if (flat.lengthSqr() > 1) {
+                goal = new Vec3(takeoff.x, takeoff.y + 4, takeoff.z);
+            } else {
+                goal = new Vec3(takeoff.x, takeoff.y - 1, takeoff.z);
+                if (onGround() || getY() <= takeoff.y + 0.3) {
+                    land();
+                    return;
+                }
+            }
+        } else if (target != null && target.isAlive()) {
+            goal = target.position();
+            airTicks = Math.max(airTicks, 60);
+            if (airStrike > 0) airStrike--;
+            if (castTicks == 0 && airStrike == 0 && distanceToSqr(target) < 7) {
+                swing(InteractionHand.MAIN_HAND);
+                doHurtTarget(target);
+                airStrike = 20;
+            }
+        } else {
+            double angle = tickCount * 0.04 + getId();
+            goal = takeoff.add(Math.cos(angle) * 7, 7, Math.sin(angle) * 7);
+        }
+
+        Vec3 way = goal.subtract(position());
+        double speed = Math.min(0.4, way.length() * 0.2);
+        Vec3 wanted = castTicks > 0 || way.lengthSqr() < 0.01 ? Vec3.ZERO : way.normalize().scale(speed);
+        setDeltaMovement(getDeltaMovement().scale(0.6).add(wanted.scale(0.4)));
+        if (wanted.horizontalDistanceSqr() > 0.001) {
+            float yaw = (float) (Math.atan2(wanted.z, wanted.x) * 180 / Math.PI) - 90;
+            setYRot(yaw);
+            setYBodyRot(yaw);
+        }
+    }
+
+    private void takeOff(int ticks) {
+        takeoff = position();
+        airTicks = ticks;
+        landing = false;
+        entityData.set(AIRBORNE, true);
+        setNoGravity(true);
+        setDeltaMovement(getDeltaMovement().add(0, 0.5, 0));
+        playSound(ModSounds.FLIGHT.get(), 0.7f, 1f);
+    }
+
+    private void land() {
+        takeoff = null;
+        airCooldown = 400;
+        entityData.set(AIRBORNE, false);
+        setNoGravity(false);
+        fallDistance = 0;
+        setDeltaMovement(Vec3.ZERO);
+    }
+
+    @Override
+    public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
+        return !canFly() && super.causeFallDamage(distance, multiplier, source);
     }
 
     @Override
@@ -468,7 +579,7 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
     @Override
     public void notifyTrade(MerchantOffer offer) {
         offer.increaseUses();
-        playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 1f, 1f);
+        playSound(ModSounds.CHIME.get(), 1f, 1f);
     }
 
     @Override
@@ -489,7 +600,7 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
 
     @Override
     public SoundEvent getNotifyTradeSound() {
-        return SoundEvents.AMETHYST_BLOCK_CHIME;
+        return ModSounds.CHIME.get();
     }
 
     public boolean isClientSide() {
@@ -504,6 +615,7 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
         tag.putString("Kind", kind().id);
         tag.putBoolean("Wanderer", wanderer);
         if (home != null) tag.put("Home", NbtUtils.writeBlockPos(home));
+        if (takeoff != null) tag.put("Takeoff", NbtUtils.writeBlockPos(BlockPos.containing(takeoff)));
         if (offers != null) {
             tag.put("Offers", offers.createTag());
             tag.putLong("RestockDay", restockDay);
@@ -519,6 +631,12 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
         else entityData.set(KIND, kind.ordinal());
         wanderer = tag.getBoolean("Wanderer");
         if (tag.contains("Home")) home = NbtUtils.readBlockPos(tag.getCompound("Home"));
+        // tersimpan saat di udara: lanjutkan dengan mendarat
+        if (tag.contains("Takeoff")) {
+            takeoff = Vec3.atBottomCenterOf(NbtUtils.readBlockPos(tag.getCompound("Takeoff")));
+            entityData.set(AIRBORNE, true);
+            setNoGravity(true);
+        }
         if (tag.contains("Offers")) {
             offers = new MerchantOffers(tag.getCompound("Offers"));
             restockDay = tag.getLong("RestockDay");

@@ -408,6 +408,96 @@ def lahir(nama, tiang, lantai, hias, atap, fondasi):
     b.save("lahir_" + nama)
 
 
+# ---------- pulau melayang ----------
+def pulau(b, cx, cz, radius, top, seed):
+    """Daratan berbentuk kerucut terbalik; permukaannya pada lapis `top`."""
+    rnd = random.Random(seed)
+    for x in range(b.size[0]):
+        for z in range(b.size[2]):
+            d = ((x - cx) ** 2 + (z - cz) ** 2) ** 0.5 + rnd.uniform(-0.7, 0.7)
+            if d > radius:
+                continue
+            depth = int((1 - d / radius) ** 0.7 * (top - 1)) + rnd.randint(0, 1)
+            depth = max(1, min(top, depth))
+            b.set(x, top, z, "grass_block", snowy=False)
+            for k in range(1, depth + 1):
+                b.set(x, top - k, z, "dirt" if k <= 2 else "stone")
+            if d < radius - 2 and rnd.random() < 0.05:
+                b.set(x, top + 1, z, "jalandao:spirit_grass")
+
+
+def paviliun_kecil(b, cx, cz, y, half):
+    b.fill(cx - half, y, cz - half, cx + half, y, cz + half, "polished_andesite")
+    for x in (cx - half, cx + half):
+        for z in (cz - half, cz + half):
+            b.fill(x, y + 1, z, x, y + 4, z, "stripped_mangrove_log", axis="y")
+    b.air(cx - half + 1, y + 1, cz - half + 1, cx + half - 1, y + 4, cz + half - 1)
+    b.roof(cx - half - 1, cz - half - 1, cx + half + 1, cz + half + 1, y + 5, layers=4)
+    for x in (cx - half + 1, cx + half - 1):
+        b.lantern(x, y + 4, cz - half, hanging=True)
+        b.set(x, y + 5, cz - half, "stripped_mangrove_log", axis="x")
+
+
+def pulau_sekte():
+    b = Build(39, 30, 39)
+    top = 17
+    pulau(b, 19, 19, 19, top, 71)
+    paviliun_kecil(b, 19, 24, top, 6)
+    for z in range(3, 18):
+        for x in (18, 19, 20):
+            b.set(x, top, z, "smooth_stone")
+    for z in (5, 11, 17):
+        for x in (16, 22):
+            b.fill(x, top + 1, z, x, top + 3, z, "chiseled_stone_bricks")
+            b.lantern(x, top + 4, z)
+    b.cherry_tree(8, top + 1, 15)
+    b.cherry_tree(30, top + 1, 13)
+    b.cherry_tree(9, top + 1, 28)
+    b.mat(19, top + 1, 27)
+    b.chest(16, top + 1, 28, "sekte_pusaka")
+    b.chest(22, top + 1, 28, "sekte")
+    b.npc(19, top + 1, 25, "ketua_sekte")
+    b.npc(16, top + 1, 22, "tetua")
+    b.npc(22, top + 1, 22, "murid_dalam")
+    b.npc(17, top + 1, 7, "penjaga")
+    b.npc(21, top + 1, 7, "penjaga")
+    b.npc(12, top + 1, 18, "pendekar")
+    b.npc(27, top + 1, 18, "murid_dalam")
+    b.save("pulau_sekte")
+
+
+def pulau_roh():
+    b = Build(27, 24, 27)
+    top = 13
+    pulau(b, 13, 13, 13, top, 5)
+    # mata air roh di tengah, berbingkai giok
+    b.fill(10, top, 10, 16, top, 16, "smooth_quartz")
+    b.fill(11, top, 11, 15, top, 15, "water")
+    b.set(13, top, 13, "jalandao:spirit_vein_core")
+    b.air(10, top + 1, 10, 16, top + 5, 16)
+    for x, z in ((8, 8), (18, 8), (8, 18), (18, 18)):
+        b.fill(x, top + 1, z, x, top + 5, z, "chiseled_stone_bricks")
+        b.lantern(x, top + 6, z, soul=True)
+    for x, z in ((13, 9), (13, 17), (9, 13), (17, 13)):
+        b.mat(x, top + 1, z)
+    b.cherry_tree(6, top + 1, 14)
+    b.chest(13, top + 1, 20, "altar")
+    b.npc(13, top + 1, 19, "pertapa")
+    b.npc(20, top + 1, 13, "peri_teratai")
+    b.save("pulau_roh")
+
+
+def pulau_kecil():
+    b = Build(15, 16, 15)
+    top = 8
+    pulau(b, 7, 7, 7, top, 12)
+    b.cherry_tree(7, top + 1, 7)
+    b.mat(7, top + 1, 4)
+    b.chest(9, top + 1, 7, "makam_kecil")
+    b.npc(4, top + 1, 7, "pemetik_herba")
+    b.save("pulau_kecil")
+
+
 if __name__ == "__main__":
     for nama, bahan in LAHIR.items():
         lahir(nama, *bahan)
@@ -415,3 +505,6 @@ if __name__ == "__main__":
     altar()
     makam()
     sekte()
+    pulau_sekte()
+    pulau_roh()
+    pulau_kecil()

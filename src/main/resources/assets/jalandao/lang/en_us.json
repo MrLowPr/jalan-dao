@@ -560,5 +560,10 @@
   "loading.jalandao.tip3": "Read duel rules before accepting.",
   "loading.jalandao.tip4": "Breakthrough chance rises while meditating.",
   "loading.jalandao.tip5": "Press H to open the guide.",
-  "gamerule.jalandaoProteksi": "Protect Dao structures"
+  "gamerule.jalandaoProteksi": "Protect Dao structures",
+  "subtitles.jalandao.meditate": "Cultivation breath",
+  "subtitles.jalandao.breakthrough": "Breakthrough",
+  "subtitles.jalandao.flight": "Sword takes flight",
+  "subtitles.jalandao.gong": "Duel gong",
+  "subtitles.jalandao.chime": "Jade chime"
 }

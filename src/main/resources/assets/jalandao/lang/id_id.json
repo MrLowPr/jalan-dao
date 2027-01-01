@@ -560,5 +560,10 @@
   "loading.jalandao.tip3": "Baca aturan duel sebelum menerima tantangan.",
   "loading.jalandao.tip4": "Peluang terobosan naik selama bersila.",
   "loading.jalandao.tip5": "Panduan bisa dibuka dengan tombol H.",
-  "gamerule.jalandaoProteksi": "Proteksi struktur Dao"
+  "gamerule.jalandaoProteksi": "Proteksi struktur Dao",
+  "subtitles.jalandao.meditate": "Napas kultivasi",
+  "subtitles.jalandao.breakthrough": "Terobosan",
+  "subtitles.jalandao.flight": "Pedang melesat",
+  "subtitles.jalandao.gong": "Gong duel",
+  "subtitles.jalandao.chime": "Denting giok"
 }

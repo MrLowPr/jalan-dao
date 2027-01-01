@@ -1,1 +1,11 @@
-{"values": ["jalandao:paviliun", "jalandao:altar_urat", "jalandao:makam_kuno", "jalandao:sekte"]}
+{
+  "values": [
+    "jalandao:paviliun",
+    "jalandao:altar_urat",
+    "jalandao:makam_kuno",
+    "jalandao:sekte",
+    "jalandao:pulau_sekte",
+    "jalandao:pulau_roh",
+    "jalandao:pulau_kecil"
+  ]
+}

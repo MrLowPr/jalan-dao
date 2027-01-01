@@ -1,5 +1,6 @@
 package com.mrlowpr.jalandao.combat.duel;
 
+import com.mrlowpr.jalandao.registry.ModSounds;
 import com.mrlowpr.jalandao.JalanDao;
 import com.mrlowpr.jalandao.cultivation.Cultivation;
 import com.mrlowpr.jalandao.cultivation.CultivationData;
@@ -259,6 +260,7 @@ public final class DuelManager {
                     match.fighter.setInvulnerable(false);
                     match.fighter.startDuel(player, match.ticks + 200);
                     title(player, Component.translatable("message.jalandao.duel.begin"));
+                    Cultivation.sound(player, ModSounds.GONG.get(), 1f);
                     referee(server, match, Component.translatable("message.jalandao.duel.begin"));
                 }
             }
