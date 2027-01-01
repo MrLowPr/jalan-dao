@@ -100,6 +100,8 @@ def main():
     vanilla = ROOT / "minecraft/textures/gui"
     vanilla.mkdir(parents=True, exist_ok=True)
     stone().save(vanilla / "options_background.png")
+    # layar Buat Dunia memakai latar terpisah
+    stone().save(vanilla / "light_dirt_background.png")
 
 
 if __name__ == "__main__":

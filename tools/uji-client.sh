@@ -260,7 +260,7 @@ sleep 2; tombol F1 2; foto 42-npc-kanan; tombol F1 1
 panggil() { perintah '/kill @e[type=!player]'; perintah '/tp @s 60 -60 200 0 10'; perintah "/kultivasi npc $1"; sleep 2; }
 # tombol dialog ke-n (mulai 0) pada layar 1280x720 dengan guiScale 2
 klik_tombol() { xdotool mousemove 800 $((394 + 44 * $1)) click 1; sleep 3; }
-terima_duel() { klik 684 538 2; }
+terima_duel() { klik 690 562 2; }
 
 panggil pedagang
 klik_kanan 3; foto 43-dialog-pedagang
@@ -339,14 +339,17 @@ sleep 10
 rm -rf run/client/saves
 JALANDAO_SERVER= gradle runClient > client-menu.log 2>&1 &
 client_pid=$!
-tunggu client-menu.log 'Sound engine started' 600
+# di mesin uji tidak ada perangkat suara, jadi baris OpenAL juga dianggap siap
+tunggu client-menu.log 'Sound engine started\|OpenAL' 600
 sleep 30
 jendela=$(xdotool search --name 'Minecraft' | head -1)
 xdotool windowmove "$jendela" 0 0 windowsize "$jendela" 1280 720 windowfocus "$jendela" mousemove 640 360
 sleep 5
 foto 60-menu-utama
 klik 640 296 5; foto 61-buat-dunia
-klik 480 684 1; foto 62-memuat-a
+klik 480 684 4; foto 61b-peringatan-eksperimental
+# dunia dengan dimensi tambahan meminta konfirmasi sekali
+klik 480 330 1; foto 62-memuat-a
 sleep 2; foto 63-memuat-b
 sleep 3; foto 64-memuat-c
 sleep 60; foto 65-dunia-baru
