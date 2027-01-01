@@ -334,6 +334,9 @@ klik 640 570 3; foto 56-kitab-dao-langit
 tombol Escape 2
 
 # ---------- menu utama dan layar memuat saat membuat dunia ----------
+# putus koneksi sebelum titik ini berarti ada masalah; sesudahnya client memang sengaja dimatikan
+putus=0
+grep -E 'Dev lost connection' server.log && putus=1
 kill "$client_pid" 2>/dev/null; pkill -f 'forgeclientuserdev'
 sleep 10
 rm -rf run/client/saves
@@ -373,7 +376,7 @@ grep -q 'Dev-pulang-dari-arena' server.log || { echo 'Pemain tidak dipulangkan d
 grep -q 'NPC-kembali' server.log || { echo 'NPC lawan tidak dipulihkan'; gagal=1; }
 grep -E 'Mixin apply failed|InvalidInjectionException|MixinApplyError|Reported exception|#@!@#' client.log && gagal=1
 grep -E 'at com\.mrlowpr' client.log server.log && gagal=1
-grep -E 'Dev lost connection' server.log && gagal=1
+[ $putus = 0 ] || { echo 'Client terputus saat diuji'; gagal=1; }
 # ketiga bos harus memberi hadiah, termasuk saat pukulan pertama pemain langsung mematikan
 grep -q 'Tanda Dao: 3 / 3' client.log || { echo 'Hadiah bos tidak lengkap'; grep -E 'Tanda Dao' client.log; gagal=1; }
 exit $gagal
