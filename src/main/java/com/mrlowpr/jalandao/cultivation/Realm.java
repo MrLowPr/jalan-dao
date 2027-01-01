@@ -99,7 +99,7 @@ public enum Realm {
         return (float) Math.min(0.22, 1.35 / Math.max(1, tribulationStrikes()));
     }
 
-    /** Nyawa maksimum dalam jumlah hati: Fana 4, Bumi sampai 10, Langit sampai 15, Surga sampai 25. */
+    /** Nyawa maksimum dalam jumlah hati: Fana 4, batas Bumi dan Langit 15, Surga 25. */
     public int maxHearts(int stage) {
         if (this == MORTAL) return 4;
         int low = switch (tier) {
@@ -115,15 +115,18 @@ public enum Realm {
             count++;
         }
         double done = (index + Math.min(stage + 1, stages()) / (double) stages()) / count;
-        return (int) Math.round(low + done * (tierHearts() - low));
+        int high = switch (tier) {
+            case EARTH -> 10;
+            default -> tierHearts();
+        };
+        return (int) Math.round(low + done * (high - low));
     }
 
     /** Batas atas hati pada tingkat ini; tanda dao bos tidak bisa melewatinya. */
     public int tierHearts() {
         return switch (tier) {
             case MORTAL -> 4;
-            case EARTH -> 10;
-            case HEAVEN -> 15;
+            case EARTH, HEAVEN -> 15;
             case DIVINE -> 25;
         };
     }
