@@ -138,6 +138,23 @@ class Build:
                 props[side] = "true" if solid else "false"
             props["waterlogged"] = "false"
 
+    def balik(self):
+        """Mencerminkan utara-selatan, termasuk arah hadap blok dan NPC."""
+        last = self.size[2] - 1
+        swap = {"north": "south", "south": "north"}
+        flipped = {}
+        for (x, y, z), (name, props, nbt) in self.blocks.items():
+            props = dict(props)
+            if "facing" in props:
+                props["facing"] = swap.get(props["facing"], props["facing"])
+            if "north" in props:
+                props["north"], props["south"] = props["south"], props["north"]
+            flipped[(x, y, last - z)] = (name, props, nbt)
+        self.blocks = flipped
+        for npc in self.entities:
+            npc["pos"][2] = last + 1 - npc["pos"][2]
+            npc["blockPos"][2] = last - npc["blockPos"][2]
+
     def save(self, name):
         self.connect()
         palette, index, blocks = [], {}, []
@@ -166,37 +183,60 @@ class Build:
 
 # ---------- 1. Paviliun Meditasi ----------
 def paviliun():
-    b = Build(11, 10, 11)
-    b.fill(1, 0, 1, 9, 0, 9, "stone_bricks")
-    b.air(0, 1, 0, 10, 9, 10)
-    b.fill(3, 0, 3, 7, 0, 7, "polished_andesite")
+    """Ting segi delapan beratap susun dua: terbuka tanpa dinding, di atas lantai batu berpagar."""
+    b = Build(11, 13, 11)
+
+    def segi8(dx, dz, r):
+        return max(abs(dx), abs(dz)) <= r and abs(dx) + abs(dz) <= r + r // 2
+
+    def atap(r, y):
+        for dx in range(-r, r + 1):
+            for dz in range(-r, r + 1):
+                if not segi8(dx, dz, r) or segi8(dx, dz, r - 1):
+                    continue
+                if abs(dx) == abs(dz) or not segi8(dx, dz, r) or (abs(dx) + abs(dz) == r + r // 2 and min(abs(dx), abs(dz)) > 0):
+                    b.set(5 + dx, y, 5 + dz, "dark_prismarine")
+                else:
+                    facing = ("south" if dz < 0 else "north") if abs(dz) >= abs(dx) else ("east" if dx < 0 else "west")
+                    b.set(5 + dx, y, 5 + dz, "dark_prismarine_stairs", facing=facing, half="bottom",
+                          shape="straight", waterlogged=False)
+
+    b.air(0, 1, 0, 10, 12, 10)
+    for dx in range(-5, 6):
+        for dz in range(-5, 6):
+            if segi8(dx, dz, 5):
+                b.set(5 + dx, 0, 5 + dz, "stone_bricks" if not segi8(dx, dz, 3) else "polished_andesite")
     b.set(5, 0, 5, "chiseled_stone_bricks")
-    for x in (2, 8):
-        for z in (2, 8):
-            b.fill(x, 1, z, x, 4, z, "stripped_mangrove_log", axis="y")
-    for i in range(2, 9):
-        for x, z, axis in ((i, 2, "x"), (i, 8, "x"), (2, i, "z"), (8, i, "z")):
-            b.set(x, 5, z, "stripped_mangrove_log", axis=axis)
-    b.roof(0, 0, 10, 10, 6, layers=4)
-    for x in (3, 7):
-        b.lantern(x, 4, 2, hanging=True)
-        b.lantern(x, 4, 8, hanging=True)
-        b.set(x, 5, 2, "stripped_mangrove_log", axis="x")
-    for i in range(3, 8):
-        b.set(i, 1, 8, "mangrove_fence")
-        if i != 5:
-            b.set(2, 1, i, "mangrove_fence")
-            b.set(8, 1, i, "mangrove_fence")
+    tiang = [(9, 3), (9, 7), (1, 3), (1, 7), (3, 1), (7, 1), (3, 9), (7, 9)]
+    for x, z in tiang:
+        b.fill(x, 1, z, x, 4, z, "stripped_mangrove_log", axis="y")
+    # pagar rendah di sisi-sisinya, satu sisi dibiarkan terbuka sebagai pintu masuk
+    for i in range(4, 7):
+        b.set(i, 1, 9, "mangrove_fence")
+        b.set(1, 1, i, "mangrove_fence")
+        b.set(9, 1, i, "mangrove_fence")
+    for x, z in ((2, 2), (8, 2), (2, 8), (8, 8)):
+        b.set(x, 1, z, "mangrove_fence")
+    atap(5, 5)
+    atap(4, 6)
+    # leher di antara dua atap: atap atas sengaja lebih kecil supaya susunannya terlihat
+    for x, z in ((3, 3), (7, 3), (3, 7), (7, 7)):
+        b.fill(x, 6, z, x, 8, z, "stripped_mangrove_log", axis="y")
+    atap(3, 9)
+    atap(2, 10)
+    b.fill(4, 10, 4, 6, 10, 6, "dark_prismarine")
+    b.fill(4, 11, 4, 6, 11, 6, "dark_prismarine_slab", type="bottom", waterlogged=False)
+    b.set(5, 11, 5, "dark_prismarine")
+    b.set(5, 12, 5, "gold_block")
+    for x, z in ((5, 1), (5, 9), (1, 5), (9, 5)):
+        b.lantern(x, 4, z, hanging=True)
+        b.set(x, 5, z, "dark_prismarine")
     b.mat(5, 1, 5)
     b.chest(4, 1, 7, "paviliun")
     b.set(3, 1, 3, "jalandao:quest_board")
     b.set(7, 1, 7, "jalandao:alchemy_furnace")
-    for x, z in ((1, 1), (9, 1), (1, 9), (9, 9)):
-        b.set(x, 0, z, "grass_block", snowy=False)
-        b.set(x, 1, z, "jalandao:spirit_grass")
     b.npc(7, 1, 4, "pengembara")
     b.save("paviliun")
-
 
 # ---------- 2. Altar Urat Spirit ----------
 def altar():
@@ -282,143 +322,194 @@ def makam():
 
 
 # ---------- 4. Halaman Sekte ----------
-def sekte(taman=False):
-    b = Build(33, 17, 33)
-    b.fill(0, 0, 0, 32, 0, 32, "grass_block", snowy=False)
-    b.air(0, 1, 0, 32, 16, 32)
-    b.fill(3, 0, 3, 29, 0, 19, "smooth_stone")
-    b.fill(14, 0, 0, 18, 0, 19, "polished_andesite")
-    b.fill(10, 0, 8, 22, 0, 14, "polished_andesite")
-    b.fill(15, 0, 10, 17, 0, 12, "chiseled_stone_bricks")
+def balai(b, x1, z1, x2, z2, y, dinding=True, lapis=3):
+    """Balai berlantai satu: umpak, tiang merah tiap empat blok, dinding belakang dan samping, atap genteng."""
+    b.fill(x1, y, z1, x2, y, z2, "stone_bricks")
+    b.fill(x1 + 1, y, z1 + 1, x2 - 1, y, z2 - 1, "mangrove_planks")
+    xs = sorted(set(range(x1 + 1, x2, 4)) | {x2 - 1})
+    for x in xs:
+        for z in (z1 + 1, z2 - 1):
+            b.fill(x, y + 1, z, x, y + 5, z, "stripped_mangrove_log", axis="y")
+    if dinding:
+        for x in range(x1 + 1, x2):
+            if x not in xs:
+                b.fill(x, y + 1, z2 - 1, x, y + 4, z2 - 1, "calcite")
+        for z in range(z1 + 2, z2 - 1):
+            for x in (x1 + 1, x2 - 1):
+                b.fill(x, y + 1, z, x, y + 2, z, "calcite")
+    for x in range(x1 + 1, x2):
+        for z in (z1 + 1, z2 - 1):
+            b.set(x, y + 5, z, "stripped_mangrove_log", axis="x")
+    for z in range(z1 + 2, z2 - 1):
+        for x in (x1 + 1, x2 - 1):
+            b.set(x, y + 5, z, "stripped_mangrove_log", axis="z")
+    b.roof(x1, z1, x2, z2, y + 6, layers=lapis)
+    for x in xs:
+        b.lantern(x, y + 4, z1, hanging=True)
+        b.set(x, y + 5, z1, "stripped_mangrove_log", axis="x")
 
-    # tembok keliling
-    for i in range(33):
-        for x, z in ((i, 0), (i, 32), (0, i), (32, i)):
-            b.fill(x, 1, z, x, 3, z, "calcite")
-            b.set(x, 0, z, "stone_bricks")
-            b.set(x, 4, z, "dark_prismarine_slab", type="bottom", waterlogged=False)
-    for i in range(0, 33, 8):
-        for x, z in ((i, 0), (i, 32), (0, i), (32, i)):
+
+def menara(b, cx, cz, lonceng):
+    """Menara lonceng (timur) atau menara genderang (barat), dua tingkat."""
+    b.fill(cx - 3, 0, cz - 3, cx + 3, 0, cz + 3, "stone_bricks")
+    for x in (cx - 2, cx + 2):
+        for z in (cz - 2, cz + 2):
+            b.fill(x, 1, z, x, 9, z, "stripped_mangrove_log", axis="y")
+    b.roof(cx - 3, cz - 3, cx + 3, cz + 3, 5, layers=1)
+    b.fill(cx - 2, 5, cz - 2, cx + 2, 5, cz + 2, "mangrove_planks")
+    b.roof(cx - 3, cz - 3, cx + 3, cz + 3, 10, layers=4)
+    if lonceng:
+        b.fill(cx, 8, cz, cx, 9, cz, "stripped_mangrove_log", axis="y")
+        b.set(cx, 7, cz, "gold_block")
+    else:
+        b.fill(cx - 1, 6, cz, cx + 1, 7, cz, "mangrove_planks")
+
+
+def sekte(taman=False):
+    """Kompleks berporos tengah: gerbang gunung, menara lonceng dan genderang, balai penjaga,
+    pelataran utama dengan balai samping, aula utama, lalu paviliun kitab di belakang."""
+    b = Build(49, 18, 65)
+    b.fill(0, 0, 0, 48, 0, 64, "grass_block", snowy=False)
+    b.air(0, 1, 0, 48, 17, 64)
+
+    # tembok keliling, dan dua tembok dalam dengan pintu samping
+    def tembok(x, z):
+        b.fill(x, 1, z, x, 3, z, "calcite")
+        b.set(x, 0, z, "stone_bricks")
+        b.set(x, 4, z, "dark_prismarine_slab", type="bottom", waterlogged=False)
+    for i in range(49):
+        tembok(i, 0)
+        tembok(i, 64)
+    for i in range(65):
+        tembok(0, i)
+        tembok(48, i)
+    for x in range(1, 48):
+        if x not in (6, 7, 8, 40, 41, 42) and not 16 <= x <= 32:
+            tembok(x, 19)
+        if x not in (5, 6, 7, 41, 42, 43) and not 12 <= x <= 36:
+            tembok(x, 40)
+    for x in (0, 16, 32, 48):
+        for z in (0, 19, 40, 64):
             b.fill(x, 1, z, x, 4, z, "stripped_mangrove_log", axis="y")
             b.lantern(x, 5, z)
 
-    # gerbang (paifang)
-    b.air(13, 1, 0, 19, 8, 0)
-    for x in (12, 20):
+    # jalan poros
+    b.fill(22, 0, 0, 26, 0, 53, "polished_andesite")
+
+    # 1. gerbang gunung dan pelataran depan
+    b.air(20, 1, 0, 28, 8, 0)
+    for x in (19, 29):
         b.fill(x, 1, 0, x, 7, 0, "stripped_mangrove_log", axis="y")
-    b.fill(12, 6, 0, 20, 6, 0, "stripped_mangrove_log", axis="x")
-    b.fill(15, 7, 0, 17, 7, 0, "gold_block")
-    b.roof(10, 0, 22, 2, 8, layers=2)
-    b.lantern(14, 5, 0, hanging=True)
-    b.lantern(18, 5, 0, hanging=True)
-
-    # aula utama di belakang, lantainya dinaikkan satu blok
-    b.fill(7, 1, 20, 25, 1, 30, "stone_bricks")
-    b.fill(8, 1, 21, 24, 1, 29, "mangrove_planks")
-    for x in range(14, 19):
-        b.set(x, 1, 19, "stone_brick_stairs", facing="south", half="bottom", shape="straight", waterlogged=False)
-    for x in (8, 12, 20, 24):
-        for z in (21, 29):
-            b.fill(x, 2, z, x, 7, z, "stripped_mangrove_log", axis="y")
-    for x in range(8, 25):
-        b.fill(x, 2, 30, x, 6, 30, "calcite")
-        b.set(x, 7, 21, "stripped_mangrove_log", axis="x")
-        b.set(x, 7, 29, "stripped_mangrove_log", axis="x")
-    for z in range(22, 29):
-        for x in (8, 24):
-            b.fill(x, 2, z, x, 3, z, "calcite")
-            b.set(x, 7, z, "stripped_mangrove_log", axis="z")
-    b.roof(6, 19, 26, 31, 8, layers=3)
-    b.fill(11, 11, 23, 21, 11, 27, "mangrove_planks")
-    b.roof(10, 22, 22, 28, 12)
-    for x in (10, 14, 18, 22):
-        b.lantern(x, 6, 21, hanging=True)
-        b.set(x, 7, 21, "stripped_mangrove_log", axis="x")
-    b.set(16, 2, 28, "jalandao:spirit_vein_core")
-    for x, z in ((16, 26), (13, 24), (19, 24), (13, 27), (19, 27)):
-        b.mat(x, 2, z)
-    b.chest(10, 2, 29, "sekte_pusaka", facing="north")
-    b.chest(22, 2, 29, "sekte", facing="north")
-    b.fill(15, 2, 29, 17, 2, 29, "bookshelf")
-
-    # sudut alkimia (barat)
-    b.fill(3, 0, 3, 9, 0, 7, "bricks")
-    for x in (3, 9):
-        for z in (3, 7):
-            b.fill(x, 1, z, x, 3, z, "stripped_mangrove_log", axis="y")
-    b.roof(2, 2, 10, 8, 4)
-    b.set(5, 1, 4, "water_cauldron", level=3)
-    b.set(7, 1, 4, "cauldron")
-    b.set(6, 1, 4, "brewing_stand", has_bottle_0=False, has_bottle_1=False, has_bottle_2=False)
-    b.chest(4, 1, 6, "sekte")
-
-    # kebun herba (timur)
-    b.fill(23, 0, 3, 29, 0, 8, "grass_block", snowy=False)
-    for x in range(23, 30):
-        b.set(x, 0, 5, "water", level=0)
-        for z in (3, 4, 6, 7):
-            if (x + z) % 2 == 0:
-                b.set(x, 1, z, "jalandao:spirit_grass")
-
-    for x, z in ((5, 13), (27, 13), (3, 24), (29, 24)):
-        b.cherry_tree(x, 1, z)
-    for x, z in ((12, 5), (20, 5), (12, 17), (20, 17)):
-        b.set(x, 1, z, "stone_brick_wall", up=True, north="none", south="none", east="none", west="none",
-              waterlogged=False)
-        b.lantern(x, 2, z)
-    b.set(16, 1, 11, "jalandao:seal_demon", dormant=False)
-    b.set(11, 1, 2, "jalandao:quest_board")
-    murid = ((7, 12), (25, 12), (9, 17), (23, 16), (23, 10))
-    if taman:
-        halaman_sejuk(b)
-        murid = ((12, 9), (20, 9), (9, 18), (23, 18), (20, 15))
-    for x, y, z, kind in ((13, 1, 2, "penjaga"), (19, 1, 2, "penjaga"), (murid[0][0], 1, murid[0][1], "murid_luar"),
-                          (murid[1][0], 1, murid[1][1], "murid_luar"), (murid[2][0], 1, murid[2][1], "murid_luar"),
-                          (murid[3][0], 1, murid[3][1], "murid_dalam"), (murid[4][0], 1, murid[4][1], "murid_dalam"),
-                          (12, 2, 25, "tetua"), (20, 2, 25, "ketua_sekte"), (6, 1, 5, "tabib")):
-        b.npc(x, y, z, kind)
-    b.save("sekte_sejuk" if taman else "sekte")
-
-
-def halaman_sejuk(b):
-    """Pelataran taman untuk sekte Central Plains: rumput, kolam kembar, jalan batu, dan pohon rindang."""
-    # lantai batu diganti rumput, sisakan jalan utama dan pelataran segel
-    b.fill(1, 0, 1, 31, 0, 18, "grass_block", snowy=False)
-    b.fill(3, 0, 3, 9, 0, 7, "bricks")
-    b.fill(14, 0, 0, 18, 0, 19, "smooth_stone")
-    b.fill(13, 0, 9, 19, 0, 13, "polished_andesite")
-    b.fill(15, 0, 10, 17, 0, 12, "chiseled_stone_bricks")
-    for x in range(23, 30):
-        b.set(x, 0, 5, "water", level=0)
-    # pohon lama berdiri di tempat kolam: dihapus dulu
-    for x0 in (3, 25):
-        b.air(x0, 1, 11, x0 + 4, 8, 15)
-
-    # kolam kembar berbingkai giok
-    for x1, x2 in ((3, 11), (21, 29)):
-        b.fill(x1, 0, 10, x2, 0, 16, "smooth_quartz")
-        b.fill(x1 + 1, 0, 11, x2 - 1, 0, 15, "water", level=0)
-        # batu pijakan melintasi kolam
-        for x in range(x1 + 1, x2, 2):
-            b.set(x, 0, 13, "smooth_quartz")
-
-    # tiang lentera di sepanjang jalan
-    for z in (3, 7, 16):
-        for x in (13, 19):
+    b.fill(19, 6, 0, 29, 6, 0, "stripped_mangrove_log", axis="x")
+    b.fill(23, 7, 0, 25, 7, 0, "gold_block")
+    b.roof(17, 0, 31, 2, 8, layers=2)
+    for x in (21, 27):
+        b.lantern(x, 5, 0, hanging=True)
+    menara(b, 8, 9, lonceng=False)
+    menara(b, 40, 9, lonceng=True)
+    for z in (5, 10, 14):
+        for x in (20, 28):
             b.set(x, 1, z, "stone_brick_wall", up=True, north="none", south="none", east="none", west="none",
                   waterlogged=False)
             b.lantern(x, 2, z)
+    b.set(18, 1, 3, "jalandao:quest_board")
 
-    # rumpun rumput spirit
-    rng = random.Random(8)
-    for x in range(2, 31):
-        for z in range(2, 19):
-            if b.get((x, 0, z)) == "minecraft:grass_block" and b.get((x, 1, z)) == "minecraft:air" and rng.random() < 0.18:
+    # 2. balai penjaga: bisa dilewati lewat tengah
+    balai(b, 16, 16, 32, 23, 0, dinding=False)
+    b.fill(22, 0, 16, 26, 0, 23, "polished_andesite")
+    for x in (18, 30):
+        b.fill(x, 1, 19, x, 1, 20, "chiseled_stone_bricks")
+
+    # 3. pelataran utama
+    b.fill(15, 0, 25, 33, 0, 39, "smooth_stone")
+    b.fill(22, 0, 24, 26, 0, 40, "polished_andesite")
+    b.fill(23, 0, 29, 25, 0, 31, "chiseled_stone_bricks")
+    b.set(24, 1, 30, "jalandao:seal_demon", dormant=False)
+    b.set(24, 1, 36, "cauldron")
+    if taman:
+        b.fill(15, 0, 25, 21, 0, 39, "grass_block", snowy=False)
+        b.fill(27, 0, 25, 33, 0, 39, "grass_block", snowy=False)
+        for x1 in (15, 28):
+            b.fill(x1, 0, 27, x1 + 5, 0, 36, "smooth_quartz")
+            b.fill(x1 + 1, 0, 28, x1 + 4, 0, 35, "water", level=0)
+            for x in (x1 + 1, x1 + 3):
+                b.set(x, 0, 32, "smooth_quartz")
+        rng = random.Random(8)
+        for x in range(14, 35):
+            for z in range(24, 40):
+                if b.get((x, 0, z)) == "minecraft:grass_block" and rng.random() < 0.3:
+                    b.set(x, 1, z, "jalandao:spirit_grass")
+    else:
+        # lapangan latihan: tonggak kayu berjajar
+        for x in (17, 20, 28, 31):
+            for z in (28, 32, 36):
+                b.fill(x, 1, z, x, 2, z, "stripped_oak_log", axis="y")
+
+    # balai alkimia (barat) dan asrama murid (timur)
+    balai(b, 2, 25, 12, 37, 0, lapis=4)
+    for z in (28, 31, 34):
+        b.set(4, 1, z, "jalandao:alchemy_furnace")
+    b.chest(4, 1, 35, "sekte")
+    balai(b, 36, 25, 46, 37, 0, lapis=4)
+    for z in (28, 31, 34):
+        for x in (40, 43):
+            b.mat(x, 1, z)
+
+    # 4. aula utama, beratap susun dua
+    balai(b, 12, 42, 36, 53, 1)
+    for x in range(22, 27):
+        b.set(x, 1, 41, "stone_brick_stairs", facing="south", half="bottom", shape="straight", waterlogged=False)
+    b.fill(22, 2, 52, 26, 5, 52, "calcite")
+    b.fill(17, 10, 45, 31, 11, 50, "mangrove_planks")
+    b.roof(15, 43, 33, 52, 12, layers=5)
+    b.set(24, 2, 51, "jalandao:spirit_vein_core")
+    for x, z in ((24, 49), (19, 46), (29, 46), (19, 49), (29, 49)):
+        b.mat(x, 2, z)
+    # pintu belakang aula ke bagian kitab
+    b.air(14, 2, 52, 16, 4, 52)
+
+    # 5. paviliun kitab di belakang, dua tingkat
+    balai(b, 16, 54, 32, 63, 0, lapis=1)
+    b.fill(18, 6, 56, 30, 6, 61, "mangrove_planks")
+    for x in (18, 24, 30):
+        for z in (56, 61):
+            b.fill(x, 7, z, x, 9, z, "stripped_mangrove_log", axis="y")
+    b.roof(16, 54, 32, 63, 10, layers=4)
+    b.fill(19, 1, 61, 29, 3, 61, "bookshelf")
+    b.fill(20, 7, 60, 28, 8, 60, "bookshelf")
+    b.chest(18, 1, 60, "sekte_pusaka", facing="north")
+    b.chest(30, 1, 60, "sekte", facing="north")
+
+    # kebun herba (barat belakang)
+    b.fill(3, 0, 44, 11, 0, 60, "grass_block", snowy=False)
+    b.fill(3, 0, 52, 11, 0, 52, "water", level=0)
+    for x in range(3, 12):
+        for z in range(44, 61):
+            if z != 52 and (x + z) % 2 == 0:
                 b.set(x, 1, z, "jalandao:spirit_grass")
 
-    # pohon rindang di sudut dan tepi tembok
-    for x, z in ((11, 6), (21, 6), (3, 19), (29, 19), (3, 27), (29, 27), (3, 22), (29, 22)):
+    # kolam dan pondok meditasi (timur belakang)
+    b.fill(37, 0, 44, 46, 0, 61, "smooth_quartz")
+    b.fill(38, 0, 45, 45, 0, 60, "water", level=0)
+    paviliun_kecil(b, 42, 52, 0, 2)
+    b.fill(37, 0, 52, 39, 0, 52, "polished_andesite")
+    b.mat(42, 1, 52)
+
+    # pohon peneduh
+    pohon = [(3, 3), (45, 3), (14, 12), (34, 12), (3, 22), (45, 22), (14, 62), (34, 62), (3, 62), (45, 62)]
+    if taman:
+        pohon += [(13, 27), (35, 27), (13, 38), (35, 38), (3, 15), (45, 15)]
+    for x, z in pohon:
         b.cherry_tree(x, 1, z)
+
+    for x, y, z, kind in ((21, 1, 2, "penjaga"), (27, 1, 2, "penjaga"), (18, 1, 10, "murid_luar"),
+                          (30, 1, 10, "murid_luar"), (20, 1, 26, "murid_luar"), (28, 1, 38, "murid_dalam"),
+                          (41, 1, 31, "murid_dalam"), (20, 2, 47, "tetua"), (24, 2, 47, "ketua_sekte"),
+                          (6, 1, 31, "tabib")):
+        b.npc(x, y, z, kind)
+    # kuil Tionghoa menghadap selatan: balik supaya gerbang ada di sisi selatan
+    b.balik()
+    b.save("sekte_sejuk" if taman else "sekte")
 
 
 # ---------- 5. Perkemahan tempat lahir ----------

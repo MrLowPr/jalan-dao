@@ -19,7 +19,8 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = JalanDao.MODID)
 public final class SectBuilder {
     private static final int BUILD_RANGE = 200;
-    private static final int SIZE = 33;
+    private static final int WIDTH = 49;
+    private static final int DEPTH = 65;
 
     private SectBuilder() {}
 
@@ -68,7 +69,7 @@ public final class SectBuilder {
 
     /** @return sudut halaman yang dipakai */
     public static BlockPos build(ServerLevel level, SectLayout.Place place) {
-        BlockPos at = SpawnSites.flattest(level, place.x() - SIZE / 2, place.z() - SIZE / 2, SIZE, SIZE, 3);
+        BlockPos at = SpawnSites.flattest(level, place.x() - WIDTH / 2, place.z() - DEPTH / 2, WIDTH, DEPTH, 3);
         String template = place.region() == Region.CENTRAL ? "sekte_sejuk" : "sekte";
         SpawnSites.place(level, StructureBlocks.FOUNDATION_STONE.get(), template, at, 0);
         return at;

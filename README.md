@@ -116,6 +116,9 @@ sampai dasar, dan pulau melayang hanya dibuat di atas daratan. Berlaku untuk chu
 
 ## Sekte
 
+Tiap sekte (49×65) terdiri dari gerbang gunung, menara lonceng dan genderang, balai penjaga, pelataran utama, balai
+alkimia, asrama, aula utama, paviliun kitab, kebun herba, dan kolam meditasi.
+
 28 sekte: 10 di Central Plains (pelataran taman), 4 di utara, 7 di selatan, 3 di barat, 4 di timur. Dibangun saat
 pemain pertama kali mendekat (±200 blok). `/kultivasi sekte` menampilkan nama dan letaknya.
 
