@@ -282,7 +282,7 @@ def makam():
 
 
 # ---------- 4. Halaman Sekte ----------
-def sekte():
+def sekte(taman=False):
     b = Build(33, 17, 33)
     b.fill(0, 0, 0, 32, 0, 32, "grass_block", snowy=False)
     b.air(0, 1, 0, 32, 16, 32)
@@ -368,12 +368,57 @@ def sekte():
         b.lantern(x, 2, z)
     b.set(16, 1, 11, "jalandao:seal_demon", dormant=False)
     b.set(11, 1, 2, "jalandao:quest_board")
-    for x, y, z, kind in ((13, 1, 2, "penjaga"), (19, 1, 2, "penjaga"), (7, 1, 12, "murid_luar"),
-                          (25, 1, 12, "murid_luar"), (9, 1, 17, "murid_luar"), (23, 1, 16, "murid_dalam"),
-                          (23, 1, 10, "murid_dalam"), (12, 2, 25, "tetua"), (20, 2, 25, "ketua_sekte"),
-                          (6, 1, 5, "tabib")):
+    murid = ((7, 12), (25, 12), (9, 17), (23, 16), (23, 10))
+    if taman:
+        halaman_sejuk(b)
+        murid = ((12, 9), (20, 9), (9, 18), (23, 18), (20, 15))
+    for x, y, z, kind in ((13, 1, 2, "penjaga"), (19, 1, 2, "penjaga"), (murid[0][0], 1, murid[0][1], "murid_luar"),
+                          (murid[1][0], 1, murid[1][1], "murid_luar"), (murid[2][0], 1, murid[2][1], "murid_luar"),
+                          (murid[3][0], 1, murid[3][1], "murid_dalam"), (murid[4][0], 1, murid[4][1], "murid_dalam"),
+                          (12, 2, 25, "tetua"), (20, 2, 25, "ketua_sekte"), (6, 1, 5, "tabib")):
         b.npc(x, y, z, kind)
-    b.save("sekte")
+    b.save("sekte_sejuk" if taman else "sekte")
+
+
+def halaman_sejuk(b):
+    """Pelataran taman untuk sekte Central Plains: rumput, kolam kembar, jalan batu, dan pohon rindang."""
+    # lantai batu diganti rumput, sisakan jalan utama dan pelataran segel
+    b.fill(1, 0, 1, 31, 0, 18, "grass_block", snowy=False)
+    b.fill(3, 0, 3, 9, 0, 7, "bricks")
+    b.fill(14, 0, 0, 18, 0, 19, "smooth_stone")
+    b.fill(13, 0, 9, 19, 0, 13, "polished_andesite")
+    b.fill(15, 0, 10, 17, 0, 12, "chiseled_stone_bricks")
+    for x in range(23, 30):
+        b.set(x, 0, 5, "water", level=0)
+    # pohon lama berdiri di tempat kolam: dihapus dulu
+    for x0 in (3, 25):
+        b.air(x0, 1, 11, x0 + 4, 8, 15)
+
+    # kolam kembar berbingkai giok
+    for x1, x2 in ((3, 11), (21, 29)):
+        b.fill(x1, 0, 10, x2, 0, 16, "smooth_quartz")
+        b.fill(x1 + 1, 0, 11, x2 - 1, 0, 15, "water", level=0)
+        # batu pijakan melintasi kolam
+        for x in range(x1 + 1, x2, 2):
+            b.set(x, 0, 13, "smooth_quartz")
+
+    # tiang lentera di sepanjang jalan
+    for z in (3, 7, 16):
+        for x in (13, 19):
+            b.set(x, 1, z, "stone_brick_wall", up=True, north="none", south="none", east="none", west="none",
+                  waterlogged=False)
+            b.lantern(x, 2, z)
+
+    # rumpun rumput spirit
+    rng = random.Random(8)
+    for x in range(2, 31):
+        for z in range(2, 19):
+            if b.get((x, 0, z)) == "minecraft:grass_block" and b.get((x, 1, z)) == "minecraft:air" and rng.random() < 0.18:
+                b.set(x, 1, z, "jalandao:spirit_grass")
+
+    # pohon rindang di sudut dan tepi tembok
+    for x, z in ((11, 6), (21, 6), (3, 19), (29, 19), (3, 27), (29, 27), (3, 22), (29, 22)):
+        b.cherry_tree(x, 1, z)
 
 
 # ---------- 5. Perkemahan tempat lahir ----------
@@ -510,6 +555,7 @@ if __name__ == "__main__":
     altar()
     makam()
     sekte()
+    sekte(taman=True)
     pulau_sekte()
     pulau_roh()
     pulau_kecil()

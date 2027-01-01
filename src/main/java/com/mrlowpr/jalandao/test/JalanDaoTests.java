@@ -152,7 +152,7 @@ public class JalanDaoTests {
         var server = helper.getLevel().getServer();
         var structures = server.registryAccess().registryOrThrow(Registries.STRUCTURE);
         var sets = server.registryAccess().registryOrThrow(Registries.STRUCTURE_SET);
-        for (String name : new String[]{"paviliun", "altar_urat", "makam_kuno", "sekte"}) {
+        for (String name : new String[]{"paviliun", "altar_urat", "makam_kuno"}) {
             helper.assertTrue(structures.containsKey(ResourceKey.create(Registries.STRUCTURE, JalanDao.id(name))),
                     "struktur hilang: " + name);
             helper.assertTrue(sets.containsKey(ResourceKey.create(Registries.STRUCTURE_SET, JalanDao.id(name))),
@@ -165,7 +165,7 @@ public class JalanDaoTests {
         seals.forEach((name, seal) -> helper.assertTrue(!server.getStructureManager().get(JalanDao.id(name)).orElseThrow()
                         .filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), seal.get()).isEmpty(),
                 "segel hilang dari struktur: " + name));
-        var expected = java.util.Map.of("paviliun", 1, "altar_urat", 1, "sekte", 10);
+        var expected = java.util.Map.of("paviliun", 1, "altar_urat", 1, "sekte", 10, "sekte_sejuk", 10);
         expected.forEach((name, count) -> {
             var saved = server.getStructureManager().get(JalanDao.id(name)).orElseThrow().save(new net.minecraft.nbt.CompoundTag());
             helper.assertTrue(saved.getList("entities", 10).size() == count, "jumlah NPC salah di " + name);
@@ -601,6 +601,18 @@ public class JalanDaoTests {
         com.mrlowpr.jalandao.npc.NpcRespawn.revive(level, entry.due());
         helper.assertTrue(data.waiting.stream().noneMatch(e -> e.home().equals(at)), "NPC tidak muncul lagi");
         level.getEntitiesOfClass(CultivatorEntity.class, new net.minecraft.world.phys.AABB(at).inflate(2)).forEach(e -> e.discard());
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void sectLayoutCounts(GameTestHelper helper) {
+        var region = com.mrlowpr.jalandao.worldgen.Region.class;
+        var counts = new java.util.EnumMap<com.mrlowpr.jalandao.worldgen.Region, Integer>(region);
+        for (var place : com.mrlowpr.jalandao.path.SectLayout.all(helper.getLevel().getSeed())) {
+            helper.assertTrue(com.mrlowpr.jalandao.worldgen.Region.at(place.x(), place.z()) == place.region(), "sekte salah wilayah: " + place.name());
+            counts.merge(place.region(), 1, Integer::sum);
+        }
+        helper.assertTrue(counts.toString().equals("{CENTRAL=10, NORTH=4, SOUTH=7, EAST=4, WEST=3}"), "jumlah sekte: " + counts);
         helper.succeed();
     }
 

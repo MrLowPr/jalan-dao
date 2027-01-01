@@ -62,7 +62,7 @@ def cmd(text):
     return answer
 
 
-for name in ("paviliun", "altar_urat", "makam_kuno", "sekte", "pulau_sekte", "pulau_roh", "pulau_kecil"):
+for name in ("paviliun", "altar_urat", "makam_kuno", "pulau_sekte", "pulau_roh", "pulau_kecil"):
     if not re.search(r"\[-?\d+, ~, -?\d+\]", cmd("locate structure jalandao:" + name)):
         fail("struktur tidak ditemukan di dunia normal: " + name)
 
@@ -108,7 +108,7 @@ for origin in ("bamboo", "peach", "snow", "desert", "swamp", "plains"):
     marks = {"paviliun": (5, 1, 5, "jalandao:meditation_mat"), "altar_urat": (6, 1, 6, "jalandao:spirit_vein_core"),
              "makam_kuno": (6, 1, 12, "jalandao:seal_remnant"), "sekte": (16, 1, 11, "jalandao:seal_demon")}
     structures = [s.split() for s in found.group(6).strip().split(";") if s]
-    if len(structures) != 4:
+    if len(structures) != 3:
         fail(f"{origin}: struktur penting tidak lengkap: {structures}")
     for name, sx, sy, sz in structures:
         dx, dy, dz, block = marks[name]

@@ -8,12 +8,14 @@
     "id_id": [
       "Central Plains ada di tengah dunia, sekitar 1500 blok dari titik 0,0.",
       "Ke utara Northern Tundra yang bersalju, ke selatan Southern Wilds yang berhutan lebat.",
-      "Ke timur Eastern Shores dengan sakura dan bambu, ke barat Western Desert."
+      "Ke timur Eastern Shores dengan sakura dan bambu, ke barat Western Desert.",
+      "Ada 28 sekte: 10 di tengah, 4 utara, 7 selatan, 3 barat, 4 timur. Ketik /kultivasi sekte untuk melihat letaknya."
     ],
     "en_us": [
       "The Central Plains lie in the middle, about 1500 blocks around 0,0.",
       "North is the snowy Northern Tundra, south the dense Southern Wilds.",
-      "East are the Eastern Shores with cherry and bamboo, west the Western Desert."
+      "East are the Eastern Shores with cherry and bamboo, west the Western Desert.",
+      "There are 28 sects: 10 central, 4 north, 7 south, 3 west, 4 east. Type /kultivasi sekte to see where they are."
     ]
   }
 }

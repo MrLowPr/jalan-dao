@@ -114,6 +114,11 @@ Central Plains (tengah, ±1500 blok dari 0,0), Northern Tundra, Southern Wilds, 
 Bentuk tanah tetap bawaan; yang berbeda biomanya. Struktur tidak menggantung di atas air: di pesisir diberi fondasi
 sampai dasar, dan pulau melayang hanya dibuat di atas daratan. Berlaku untuk chunk yang baru dibuat.
 
+## Sekte
+
+28 sekte: 10 di Central Plains (pelataran taman), 4 di utara, 7 di selatan, 3 di barat, 4 di timur. Dibangun saat
+pemain pertama kali mendekat (±200 blok). `/kultivasi sekte` menampilkan nama dan letaknya.
+
 ## NPC (21 jenis)
 
 NPC hidup memakai pohon perilaku: berjalan, bersila, terbang dengan pedang, berbelanja, mendatangi papan quest, mengobrol,

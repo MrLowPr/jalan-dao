@@ -355,6 +355,18 @@ perintah '/kultivasi npc pendekar'
 perintah '/tag @e[type=jalandao:cultivator,limit=1] add jalandao_terbang'
 sleep 5; foto 72-npc-terbang
 sleep 2; foto 73-npc-terbang
+# halaman sekte taman (Central Plains)
+perintah '/kill @e[type=!player]'
+perintah '/tp @s 300 -40 300'
+sleep 6
+perintah '/place template jalandao:sekte_sejuk 284 -61 284'
+sleep 8
+perintah '/tp @s 300 -38 270 0 35'
+sleep 8; tombol F1 2; foto 74-sekte-taman-depan; tombol F1 1
+perintah '/tp @s 300 -35 306 180 60'
+sleep 6; tombol F1 2; foto 75-sekte-taman-atas; tombol F1 1
+perintah '/tp @s 295 -56 292 -30 25'
+sleep 6; tombol F1 2; foto 76-sekte-taman-kolam; tombol F1 1
 # mob bawaan dengan rupa dan nama baru, serta blok bawaan
 perintah '/kill @e[type=!player]'
 perintah '/difficulty easy'

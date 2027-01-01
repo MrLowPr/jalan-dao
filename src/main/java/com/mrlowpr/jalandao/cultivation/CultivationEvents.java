@@ -241,6 +241,14 @@ public final class CultivationEvents {
             }));
         }
         event.getDispatcher().register(Commands.literal("kultivasi")
+                // daftar 28 sekte beserta letaknya
+                .then(Commands.literal("sekte").executes(c -> {
+                    for (var sect : com.mrlowpr.jalandao.path.SectLayout.all(c.getSource().getServer().overworld().getSeed())) {
+                        c.getSource().sendSuccess(() -> Component.translatable(sect.region().nameKey())
+                                .append(": " + sect.name() + "  x=" + sect.x() + " z=" + sect.z()), false);
+                    }
+                    return 28;
+                }))
                 .then(Commands.literal("info").executes(c -> {
                     ServerPlayer player = c.getSource().getPlayerOrException();
                     CultivationData data = CultivationData.get(player);

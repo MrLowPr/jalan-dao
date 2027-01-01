@@ -70,7 +70,7 @@ public final class SpawnSites {
         BlockPos camp = flattest(level, wantedX, wantedZ, CAMP, CAMP, first && !flat ? 5 : 2);
         // lapis 0 templat adalah ruang harta di bawah lantai
         BlockPos corner = camp.below();
-        place(level, origin, "lahir_" + origin.id(), corner, 1);
+        place(level, origin.foundation(), "lahir_" + origin.id(), corner, 1);
         BlockPos spawn = corner.offset(CAMP / 2, 2, CAMP / 2);
         sites.addCamp(origin, camp);
 
@@ -78,7 +78,7 @@ public final class SpawnSites {
         int npcs = 0;
         if (first && !flat) {
             double angle = random.nextDouble() * Math.PI * 2;
-            String[] names = {"paviliun", "altar_urat", "makam_kuno", "sekte"};
+            String[] names = {"paviliun", "altar_urat", "makam_kuno"};
             for (int i = 0; i < names.length; i++) {
                 // satu struktur per perempat lingkaran supaya tidak saling menimpa
                 double a = angle + i * Math.PI / 2 + (random.nextDouble() - 0.5) * 0.5;
@@ -89,7 +89,7 @@ public final class SpawnSites {
                 // makam terkubur: lapis 8 templatnya sejajar tanah
                 boolean buried = names[i].equals("makam_kuno");
                 BlockPos origin0 = buried ? at.below(8) : at;
-                place(level, origin, names[i], origin0, buried ? 8 : 0);
+                place(level, origin.foundation(), names[i], origin0, buried ? 8 : 0);
                 placed.add(names[i] + " " + origin0.getX() + " " + origin0.getY() + " " + origin0.getZ());
             }
         }
@@ -108,18 +108,20 @@ public final class SpawnSites {
             }
         }
         if (first) npcs = scatterNpcs(level, spawn, random);
-        for (String entry : placed) {
-            String[] part = entry.split(" ");
-            if (part[0].equals("sekte")) {
-                sites.hall(origin, new BlockPos(Integer.parseInt(part[1]) + 16, Integer.parseInt(part[2]) + 1,
-                        Integer.parseInt(part[3])));
+        if (first) {
+            // halaman sekte terdekat dari tempat lahir, untuk ditunjukkan ke anggota sekte
+            SectLayout.Place nearest = null;
+            for (SectLayout.Place sect : SectLayout.all(level.getSeed())) {
+                if (nearest == null || spawn.distSqr(new BlockPos(sect.x(), spawn.getY(), sect.z()))
+                        < spawn.distSqr(new BlockPos(nearest.x(), spawn.getY(), nearest.z()))) nearest = sect;
             }
+            sites.hall(origin, new BlockPos(nearest.x(), level.getSeaLevel() + 1, nearest.z()));
         }
         return new Result(spawn, foundBiome, placed, npcs);
     }
 
     /** Mencari petak paling rata di sekitar titik; y yang dikembalikan adalah blok permukaan tanah. */
-    private static BlockPos flattest(ServerLevel level, int x, int z, int width, int depth, int rings) {
+    static BlockPos flattest(ServerLevel level, int x, int z, int width, int depth, int rings) {
         BlockPos best = null;
         int bestScore = Integer.MAX_VALUE;
         for (int r = 0; r <= rings && bestScore > 2; r++) {
@@ -166,10 +168,9 @@ public final class SpawnSites {
     }
 
     /** Menaruh templat; kolom di bawahnya ditopang supaya bangunan tidak menggantung. */
-    private static void place(ServerLevel level, Origin origin, String name, BlockPos corner, int groundLayer) {
+    static void place(ServerLevel level, Block foundation, String name, BlockPos corner, int groundLayer) {
         StructureTemplate template = level.getStructureManager().getOrCreate(JalanDao.id(name));
         Vec3i size = template.getSize();
-        Block foundation = origin.foundation();
         for (int x = 0; x < size.getX(); x++) {
             for (int z = 0; z < size.getZ(); z++) {
                 BlockPos.MutableBlockPos below = corner.offset(x, -1, z).mutable();
