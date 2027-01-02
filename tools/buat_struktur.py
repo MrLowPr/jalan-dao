@@ -81,7 +81,7 @@ class Build:
 
     def spawner(self, x, y, z, mob):
         self.set(x, y, z, "spawner", nbt={"id": "minecraft:mob_spawner",
-                                          "SpawnData": {"entity": {"id": "minecraft:" + mob}}})
+                                          "SpawnData": {"entity": {"id": mob}}})
 
     def mat(self, x, y, z):
         self.set(x, y, z, "jalandao:meditation_mat")
@@ -310,8 +310,8 @@ def makam():
                 b.lantern(x, 5, z + 1, hanging=True, soul=True)
     b.fill(5, 1, 15, 7, 1, 17, "smooth_quartz")
     b.fill(5, 2, 15, 7, 2, 17, "smooth_stone_slab", type="bottom", waterlogged=False)
-    b.spawner(3, 1, 17, "skeleton")
-    b.spawner(9, 1, 13, "zombie")
+    b.spawner(3, 1, 17, "jalandao:duwu_mang")
+    b.spawner(9, 1, 13, "jalandao:fenglan")
     b.chest(6, 1, 19, "makam")
     b.set(6, 1, 12, "jalandao:seal_remnant", dormant=False)
     b.chest(2, 1, 19, "makam_kecil")

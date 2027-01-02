@@ -660,6 +660,24 @@ public class JalanDaoTests {
     }
 
     @GameTest(template = "empty")
+    public static void beastsReplaceHostiles(GameTestHelper helper) {
+        for (var kind : com.mrlowpr.jalandao.beast.BeastKind.values()) {
+            var beast = helper.spawn(com.mrlowpr.jalandao.registry.ModEntities.beast(kind), new net.minecraft.core.BlockPos(1, 2, 1));
+            helper.assertTrue(beast.getMaxHealth() == (float) kind.health, "nyawa salah: " + kind.id);
+            helper.assertTrue(helper.getLevel().getServer().getResourceManager().getResource(
+                    com.mrlowpr.jalandao.JalanDao.id("loot_tables/entities/" + kind.id + ".json")).isPresent(), "tanpa hasil buruan: " + kind.id);
+            beast.discard();
+        }
+        for (var type : java.util.List.of(net.minecraft.world.entity.EntityType.ZOMBIE, net.minecraft.world.entity.EntityType.CREEPER,
+                net.minecraft.world.entity.EntityType.ENDERMAN)) {
+            var mob = type.create(helper.getLevel());
+            mob.setPos(net.minecraft.world.phys.Vec3.atCenterOf(helper.absolutePos(new net.minecraft.core.BlockPos(1, 2, 1))));
+            helper.assertTrue(!helper.getLevel().addFreshEntity(mob), "mob bawaan masih muncul: " + type);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void worldRegions(GameTestHelper helper) {
         helper.assertTrue(com.mrlowpr.jalandao.worldgen.Region.at(0, 0) == com.mrlowpr.jalandao.worldgen.Region.CENTRAL
                 && com.mrlowpr.jalandao.worldgen.Region.at(0, -9000) == com.mrlowpr.jalandao.worldgen.Region.NORTH

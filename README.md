@@ -131,6 +131,20 @@ Tiap permukiman punya tembok atau pagar dengan empat gerbang, jalan utama, balai
 toko, penginapan dua lantai, dan taman. Jalan batu berlampu menghubungkan desa, kota, ibu kota, dan sekte, dengan
 jembatan bertiang di atas air. `/kultivasi peta` menampilkan letaknya. Butuh dunia baru.
 
+## Monster
+
+Mob hostile bawaan Minecraft tidak lagi muncul (kecuali Naga Ender dan Wither). Penggantinya 17 monster:
+
+| Tingkat | Monster | Kemunculan |
+|---|---|---|
+| Biasa | Fenglan, Heiti Hu, Duwu Mang, Xiangya Zhu | alami di tempat gelap, Overworld dan Nether |
+| Penguasa wilayah | Jialong, Zilei Diao, Jiuwei Yaohu, Jinsha Xie, Xuanbing Xiong | langka, menurut bioma/wilayah, mulai ranah Qi |
+| Legenda | Zhenlong, Fenghuang, Qilin (netral), Xuanwu | sangat langka, mulai ranah Nascent |
+| Monster purba | Taotie, Qiongqi, Taowu, Hundun | sangat langka, malam hari, mulai ranah Nascent |
+
+Operator bisa memanggilnya dengan `/kultivasi monster <id>`. Hasil buruan menggantikan bahan dari mob lama
+(tulang, benang, bubuk mesiu, mutiara ender, batang blaze, dan lainnya).
+
 ## Sekte
 
 Tiap sekte punya denah dan bentuk sendiri dengan bangunan berruang (14 sekte utama; 14 lainnya memakai denah serupa

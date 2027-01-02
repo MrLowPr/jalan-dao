@@ -292,8 +292,8 @@ klik_kanan 3; foto 48-dialog-misi
 klik_tombol 0; foto 49-misi-diterima
 tombol Escape 2
 for _ in 1 2 3 4 5; do
-  perintah '/summon minecraft:zombie 66 -60 200 {NoAI:1b}'
-  perintah '/damage @e[type=minecraft:zombie,limit=1] 1000 minecraft:player_attack by @s'
+  perintah '/summon jalandao:fenglan 66 -60 200 {NoAI:1b}'
+  perintah '/damage @e[type=jalandao:fenglan,limit=1] 1000 minecraft:player_attack by @s'
 done
 perintah '/tp @s 60 -60 200 0 10'
 sleep 2
@@ -377,12 +377,22 @@ perintah '/difficulty easy'
 perintah '/time set midnight'
 perintah '/tp @s 60 -60 700 0 8'
 sleep 5
-i=57
-for mob in zombie skeleton creeper spider; do
-  perintah "/summon minecraft:$mob $i -60 704 {NoAI:1b,Rotation:[180f,0f],PersistenceRequired:1b}"
-  i=$((i+2))
-done
-foto 74-mob
+# tiga foto berisi semua monster, berjajar dan diam
+monster() { # monster <foto> <jarak> <id...>
+  nama=$1; jarak=$2; shift 2
+  perintah '/kill @e[type=!player]'
+  x=$((60 - ($# - 1) * jarak / 2))
+  for id in "$@"; do
+    perintah "/summon jalandao:$id $x -60 $((706 + jarak)) {NoAI:1b,Rotation:[150f,0f],PersistenceRequired:1b}"
+    x=$((x + jarak))
+  done
+  sleep 2; tombol F1 2; foto "$nama"; tombol F1 1
+}
+monster 74-monster-biasa 3 fenglan heiti_hu duwu_mang xiangya_zhu
+monster 74b-monster-penguasa 5 jialong zilei_diao jiuwei_yaohu jinsha_xie xuanbing_xiong
+monster 74c-monster-legenda 8 zhenlong fenghuang qilin xuanwu
+monster 74d-monster-purba 6 taotie qiongqi taowu hundun
+perintah '/kill @e[type=!player]'
 perintah '/time set noon'
 perintah '/kill @e[type=!player]'
 x=55

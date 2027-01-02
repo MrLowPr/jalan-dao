@@ -2,6 +2,7 @@ package com.mrlowpr.jalandao.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mrlowpr.jalandao.JalanDao;
+import com.mrlowpr.jalandao.beast.BeastKind;
 import com.mrlowpr.jalandao.registry.ModEntities;
 import net.minecraft.client.KeyMapping;
 import net.minecraftforge.api.distmarker.Dist;
@@ -41,6 +42,9 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        for (BeastKind kind : BeastKind.values()) {
+            event.registerLayerDefinition(BeastModel.layer(kind), () -> BeastModel.create(kind));
+        }
         event.registerLayerDefinition(BossModels.TIGER, BossModels::tiger);
         event.registerLayerDefinition(BossModels.REMNANT, BossModels::remnant);
         event.registerLayerDefinition(BossModels.ELDER, BossModels::elder);
@@ -49,6 +53,9 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
+        for (BeastKind kind : BeastKind.values()) {
+            event.registerEntityRenderer(ModEntities.beast(kind), context -> new BeastRenderer(context, kind));
+        }
         event.registerEntityRenderer(ModEntities.CULTIVATOR.get(), CultivatorRenderer::new);
         event.registerEntityRenderer(ModEntities.JADE_TIGER.get(), BossRenderers.Tiger::new);
         event.registerEntityRenderer(ModEntities.TOMB_REMNANT.get(),

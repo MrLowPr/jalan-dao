@@ -24,7 +24,8 @@ import java.util.List;
 
 /** Arwah Kultivator Kuno: penghuni makam yang belum rela. */
 public class TombRemnantEntity extends BossEntity {
-    private static final String SERVANT = "jalandao_servant";
+    
+    public static final String SERVANT = "jalandao_servant";
 
     public TombRemnantEntity(EntityType<? extends Monster> type, Level level) {
         super(type, level, BossKind.REMNANT);

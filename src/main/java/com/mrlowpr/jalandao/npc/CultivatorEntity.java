@@ -255,7 +255,9 @@ public class CultivatorEntity extends PathfinderMob implements Merchant {
         });
         // kultivator baik ikut menghalau monster di dekatnya
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Monster.class, 10, true, false,
-                target -> !(target instanceof Creeper) && !(target instanceof BossEntity)) {
+                target -> !(target instanceof Creeper) && !(target instanceof BossEntity)
+                        && !(target instanceof com.mrlowpr.jalandao.beast.BeastEntity beast
+                        && beast.kind() == com.mrlowpr.jalandao.beast.BeastKind.QILIN)) {
             @Override
             public boolean canUse() {
                 return fights() && !kind().hostile() && duelist == null && super.canUse();
