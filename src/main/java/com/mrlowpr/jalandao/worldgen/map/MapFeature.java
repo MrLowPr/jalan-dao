@@ -1,14 +1,11 @@
 package com.mrlowpr.jalandao.worldgen.map;
 
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.Codec;
 import com.mrlowpr.jalandao.npc.CultivatorEntity;
 import com.mrlowpr.jalandao.npc.NpcKind;
 import com.mrlowpr.jalandao.path.SectLayout;
 import com.mrlowpr.jalandao.registry.ModEntities;
-import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldGenLevel;
@@ -22,18 +19,11 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /** Membangun bagian kota dan jalan yang jatuh di chunk yang sedang dibuat. */
 public class MapFeature extends Feature<NoneFeatureConfiguration> {
     private static final int CLEAR = 30;
     private static final int PIECE = 2;
-    private final Map<String, BlockState> states = new ConcurrentHashMap<>();
-    private record Plan(long seed, List<MapPlan.Segment> roads, List<SectLayout.Place> sects) {}
-
-    private volatile Plan plan;
-
     public MapFeature(Codec<NoneFeatureConfiguration> codec) {
         super(codec);
     }
@@ -45,7 +35,7 @@ public class MapFeature extends Feature<NoneFeatureConfiguration> {
         if (generator instanceof FlatLevelSource || level.getLevel().dimension() != Level.OVERWORLD) return false;
         int minX = context.origin().getX() >> 4 << 4;
         int minZ = context.origin().getZ() >> 4 << 4;
-        Plan world = plan(level.getSeed());
+        SectSites.Plan world = SectSites.of(level.getLevel());
         List<MapPlan.Segment> near = world.roads().stream().filter(s -> distance(s, minX + 8, minZ + 8)[0] < 20).toList();
         boolean made = false;
         for (int x = minX; x < minX + 16; x++) {
@@ -55,19 +45,11 @@ public class MapFeature extends Feature<NoneFeatureConfiguration> {
                     city(level, generator, context, town, x, z);
                     made = true;
                 } else if (!near.isEmpty()) {
-                    made |= road(level, world.sects(), near, x, z);
+                    made |= road(level, world, near, x, z);
                 }
             }
         }
         return made;
-    }
-
-    private Plan plan(long seed) {
-        Plan current = plan;
-        if (current == null || current.seed() != seed) {
-            plan = current = new Plan(seed, MapPlan.roads(seed), SectLayout.all(seed));
-        }
-        return current;
     }
 
     /** @return jarak ke ruas jalan dan posisi sepanjang ruas */
@@ -114,20 +96,23 @@ public class MapFeature extends Feature<NoneFeatureConfiguration> {
         });
     }
 
-    private boolean road(WorldGenLevel level, List<SectLayout.Place> sects, List<MapPlan.Segment> near, int x, int z) {
+    private boolean road(WorldGenLevel level, SectSites.Plan world, List<MapPlan.Segment> near, int x, int z) {
         double best = Double.MAX_VALUE;
         double along = 0;
+        MapPlan.Segment closest = near.get(0);
         for (MapPlan.Segment s : near) {
             double[] d = distance(s, x, z);
             if (d[0] < best) {
                 best = d[0];
                 along = d[1];
+                closest = s;
             }
         }
         boolean post = best > 4.2 && best <= 5.2 && ((int) along) % 24 == 0;
         if (best > 3.5 && !post) return false;
-        for (SectLayout.Place sect : sects) {
-            if (Math.abs(x - sect.x()) <= 25 && Math.abs(z - sect.z()) <= 33) return false;
+        for (SectLayout.Place sect : world.sects()) {
+            boolean turned = world.facing(sect).sideways();
+            if (Math.abs(x - sect.x()) <= (turned ? 32 : 24) && Math.abs(z - sect.z()) <= (turned ? 24 : 32)) return false;
         }
         int floor = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z) - 1;
         int water = level.getSeaLevel() - 1;
@@ -145,7 +130,15 @@ public class MapFeature extends Feature<NoneFeatureConfiguration> {
             // tiang jembatan sampai dasar
             for (int y = deck - 1; y > floor; y--) level.setBlock(pos.set(x, y, z), state("jalandao:dao_bricks"), PIECE);
         }
-        if (post) {
+        if (bridge && best > 2.5) {
+            // pagar jembatan, dengan lentera tiap beberapa langkah
+            boolean eastWest = Math.abs(closest.x2() - closest.x1()) > Math.abs(closest.z2() - closest.z1());
+            String rail = "jalandao:crimson_fence" + (eastWest ? "[east=true,west=true]" : "[north=true,south=true]");
+            level.setBlock(pos.set(x, deck + 1, z), state(rail), PIECE);
+            if (((int) along) % 16 == 0) level.setBlock(pos.set(x, deck + 2, z), state("jalandao:dao_lantern"), PIECE);
+        }
+        // di atas air tiang lampu di luar badan jalan akan melayang
+        if (post && !bridge) {
             level.setBlock(pos.set(x, deck + 1, z), state("jalandao:crimson_pillar"), PIECE);
             level.setBlock(pos.set(x, deck + 2, z), state("jalandao:crimson_pillar"), PIECE);
             level.setBlock(pos.set(x, deck + 3, z), state("jalandao:dao_lantern"), PIECE);
@@ -157,13 +150,7 @@ public class MapFeature extends Feature<NoneFeatureConfiguration> {
         return state.isAir() || state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS) || state.canBeReplaced() && state.getFluidState().isEmpty();
     }
 
-    private BlockState state(String text) {
-        return states.computeIfAbsent(text, key -> {
-            try {
-                return BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK.asLookup(), key, false).blockState();
-            } catch (CommandSyntaxException error) {
-                throw new IllegalStateException("blok peta tidak dikenal: " + key, error);
-            }
-        });
+    private static BlockState state(String text) {
+        return SectSites.state(text);
     }
 }

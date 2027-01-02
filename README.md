@@ -133,6 +133,10 @@ jembatan bertiang di atas air. `/kultivasi peta` menampilkan letaknya. Butuh dun
 
 ## Sekte
 
+Tiap sekte punya denah dan bentuk sendiri dengan bangunan berruang (14 sekte utama; 14 lainnya memakai denah serupa
+dengan bahan berbeda). Bila letaknya di laut atau gerbang selatannya menghadap air, sekte diputar sehingga gerbang
+menghadap daratan terdekat, dan jalannya menjadi jembatan berpagar dengan tiang sampai dasar.
+
 Tiap sekte (49×65) terdiri dari gerbang gunung, menara lonceng dan genderang, balai penjaga, pelataran utama, balai
 alkimia, asrama, aula utama, paviliun kitab, kebun herba, dan kolam meditasi.
 

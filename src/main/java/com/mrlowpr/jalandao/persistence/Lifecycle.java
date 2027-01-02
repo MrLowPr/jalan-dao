@@ -28,5 +28,6 @@ public final class Lifecycle {
         com.mrlowpr.jalandao.alchemy.Alchemy.clear();
         com.mrlowpr.jalandao.quest.QuestBoard.clear();
         com.mrlowpr.jalandao.worldgen.RegionNotice.clear();
+        com.mrlowpr.jalandao.worldgen.map.SectSites.clear();
     }
 }

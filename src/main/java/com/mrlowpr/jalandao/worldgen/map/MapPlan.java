@@ -4,6 +4,7 @@ import com.mrlowpr.jalandao.path.SectLayout;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 /**
  * Peta dunia: dua kekaisaran, delapan benua, sepuluh kerajaan, permukimannya, dan jalan yang
@@ -79,7 +80,7 @@ public final class MapPlan {
     }
 
     /** Jalan: kursi kerajaan ke ibu kota kekaisarannya, desa ke kursinya, sekte ke permukiman terdekat. */
-    public static List<Segment> roads(long seed) {
+    public static List<Segment> roads(long seed, Function<SectLayout.Place, Coast.Gate> gates) {
         List<Segment> out = new ArrayList<>();
         Settlement yuan = SETTLEMENTS.get(0);
         Settlement tang = SETTLEMENTS.get(1);
@@ -93,18 +94,49 @@ public final class MapPlan {
                 link(out, s.x(), s.z(), s, seat);
             }
         }
-        for (SectLayout.Place sect : SectLayout.all(seed)) {
-            Settlement near = null;
-            for (Settlement s : SETTLEMENTS) {
-                if (near == null || distance(s, sect) < distance(near, sect)) near = s;
-            }
-            // keluar dari gerbang selatan sekte dulu
-            int gx = sect.x();
-            int gz = sect.z() + 48;
-            out.add(new Segment(gx, sect.z() + 30, gx, gz));
-            link(out, gx, gz, null, near);
-        }
+        for (SectLayout.Place sect : SectLayout.all(seed)) sectRoad(out, sect, gates.apply(sect));
         return out;
+    }
+
+    /** Dari gerbang lurus ke depan (melewati air bila perlu), lalu ke permukiman terdekat tanpa memotong sekte. */
+    private static void sectRoad(List<Segment> out, SectLayout.Place sect, Coast.Gate gate) {
+        Coast.Facing f = gate.facing();
+        int reach = 32 + Math.max(16, gate.bridge() + 24);
+        int x = sect.x() + f.x(0, reach);
+        int z = sect.z() + f.z(0, reach);
+        out.add(new Segment(sect.x() + f.x(0, 30), sect.z() + f.z(0, 30), x, z));
+        Settlement near = null;
+        for (Settlement s : SETTLEMENTS) {
+            if (near == null || distance(s, sect) < distance(near, sect)) near = s;
+        }
+        int[] end = gate(near, x, z);
+        if (crosses(sect, x, z, end[0], end[1])) {
+            // memutar lewat samping, lalu bila perlu lewat belakang
+            int side = (end[0] - sect.x()) * f.x(1, 0) + (end[1] - sect.z()) * f.z(1, 0) < 0 ? -1 : 1;
+            int x1 = sect.x() + f.x(side * 56, reach);
+            int z1 = sect.z() + f.z(side * 56, reach);
+            out.add(new Segment(x, z, x1, z1));
+            x = x1;
+            z = z1;
+            end = gate(near, x, z);
+            if (crosses(sect, x, z, end[0], end[1])) {
+                int x2 = sect.x() + f.x(side * 56, -56);
+                int z2 = sect.z() + f.z(side * 56, -56);
+                out.add(new Segment(x, z, x2, z2));
+                x = x2;
+                z = z2;
+            }
+        }
+        link(out, x, z, null, near);
+    }
+
+    private static boolean crosses(SectLayout.Place sect, int x1, int z1, int x2, int z2) {
+        int steps = (int) Math.hypot(x2 - x1, z2 - z1) / 4 + 1;
+        for (int i = 0; i <= steps; i++) {
+            if (Math.abs(x1 + (x2 - x1) * i / steps - sect.x()) <= 38
+                    && Math.abs(z1 + (z2 - z1) * i / steps - sect.z()) <= 38) return true;
+        }
+        return false;
     }
 
     private static double distance(Settlement s, SectLayout.Place p) {

@@ -641,6 +641,25 @@ public class JalanDaoTests {
     }
 
     @GameTest(template = "empty")
+    public static void sectShapes(GameTestHelper helper) {
+        var blocks = net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup();
+        for (var place : com.mrlowpr.jalandao.path.SectLayout.all(1)) {
+            var canvas = com.mrlowpr.jalandao.worldgen.map.SectShape.build(place.name());
+            helper.assertTrue(canvas.npcs.size() == 9, "jumlah NPC salah di " + place.name());
+            for (var facing : com.mrlowpr.jalandao.worldgen.map.Coast.Facing.values()) {
+                for (String block : new java.util.HashSet<>(canvas.blocks.values())) {
+                    try {
+                        net.minecraft.commands.arguments.blocks.BlockStateParser.parseForBlock(blocks, facing.turn(block), false);
+                    } catch (com.mojang.brigadier.exceptions.CommandSyntaxException error) {
+                        helper.fail("blok sekte tidak dikenal: " + block);
+                    }
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void worldRegions(GameTestHelper helper) {
         helper.assertTrue(com.mrlowpr.jalandao.worldgen.Region.at(0, 0) == com.mrlowpr.jalandao.worldgen.Region.CENTRAL
                 && com.mrlowpr.jalandao.worldgen.Region.at(0, -9000) == com.mrlowpr.jalandao.worldgen.Region.NORTH
