@@ -69,8 +69,8 @@ karakter() {
 # ========== dunia normal: pembuatan karakter dan tempat lahir ==========
 mulai normal asal server-asal.log client-asal.log
 foto a0-layar-pertama
-# Jalan Buddha, Biara Teratai Putih, Bukit Persik
-karakter 'Li Wei Han' 'Wei' 3 2 794 208 a 60
+# Jalan Buddha, Misty Cloud Sect (satu-satunya sekte awal Buddha, urutan 1), Bukit Persik
+karakter 'Li Wei Han' 'Wei' 3 1 794 208 a 60
 foto a5-tiba
 perintah '/time set noon'
 perintah '/gamerule doDaylightCycle false'
