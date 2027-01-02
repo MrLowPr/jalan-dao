@@ -51,6 +51,13 @@ public final class NpcTrades {
                 offers.add(offer(stack(coin, 40), stack(Items.ENDER_PEARL, 2), 6));
                 offers.add(offer(stack(coin, 60), stack(ModContent.TALISMAN_TIGER.get(), 1), 2));
             }
+            case GEROBAK -> {
+                // pedagang keliling menjual bekal perjalanan dengan harga terjangkau
+                offers.add(offer(stack(coin, 2), stack(Items.BREAD, 8), 16));
+                offers.add(offer(stack(coin, 3), stack(Items.TORCH, 16), 16));
+                offers.add(offer(stack(coin, 5), stack(Items.COOKED_BEEF, 6), 12));
+                offers.add(offer(stack(coin, 8), stack(Items.OAK_BOAT, 1), 6));
+            }
             case PANDAI_ARTEFAK -> {
                 offers.add(new MerchantOffer(stack(stone, 24), stack(Items.IRON_SWORD, 1),
                         stack(ModContent.FLYING_SWORD.get(), 1), 1, 1, 0f));
