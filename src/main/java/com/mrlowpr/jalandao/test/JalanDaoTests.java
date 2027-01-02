@@ -443,6 +443,32 @@ public class JalanDaoTests {
     }
 
     @GameTest(template = "empty")
+    public static void herbsAndContests(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        int i = 0;
+        for (var kind : com.mrlowpr.jalandao.herb.HerbKind.values()) {
+            var block = ModContent.HERBS.get(kind).get();
+            BlockPos ground = new BlockPos(1 + i++, 1, 1);
+            helper.setBlock(ground, net.minecraft.world.level.block.Blocks.STONE);
+            helper.setBlock(ground.above(), block);
+            helper.assertBlockPresent(block, ground.above());
+            helper.assertTrue(server.getLootData().getLootTable(block.getLootTable())
+                    != net.minecraft.world.level.storage.loot.LootTable.EMPTY, "herba tanpa loot: " + kind.id);
+        }
+        for (String recipe : new String[]{"pil_qi_lingzhi", "pil_fondasi_ginseng", "pil_inti_teratai", "pil_sumsum_naga"}) {
+            helper.assertTrue(server.getRecipeManager().byKey(JalanDao.id(recipe)).isPresent(), "resep hilang: " + recipe);
+        }
+        var contests = com.mrlowpr.jalandao.contest.Contests.class;
+        helper.assertTrue(com.mrlowpr.jalandao.contest.Contests.start(server,
+                com.mrlowpr.jalandao.contest.ContestRules.Type.PANEN), "kompetisi tidak mulai: " + contests.getSimpleName());
+        helper.assertTrue(!com.mrlowpr.jalandao.contest.Contests.start(server,
+                com.mrlowpr.jalandao.contest.ContestRules.Type.LARI), "dua kompetisi sekaligus");
+        com.mrlowpr.jalandao.contest.Contests.finish(server);
+        helper.assertTrue(!com.mrlowpr.jalandao.contest.Contests.active(), "kompetisi tidak selesai");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void birthplaces(GameTestHelper helper) {
         var level = helper.getLevel();
         var server = level.getServer();
@@ -550,7 +576,7 @@ public class JalanDaoTests {
         helper.assertTrue(arena.getBlockState(center).is(com.mrlowpr.jalandao.registry.StructureBlocks.COURTYARD_STONE.get()), "lantai arena hilang");
         helper.assertTrue(com.mrlowpr.jalandao.protection.Protection.isProtected(arena, center), "arena harus terlindungi");
         helper.assertTrue(com.mrlowpr.jalandao.combat.duel.Arena.outside(center, center.getX() + 20, center.getY() + 1, center.getZ()), "batas arena");
-        helper.assertTrue(com.mrlowpr.jalandao.guide.Guide.size() == 7, "halaman panduan: " + com.mrlowpr.jalandao.guide.Guide.size());
+        helper.assertTrue(com.mrlowpr.jalandao.guide.Guide.size() == 8, "halaman panduan: " + com.mrlowpr.jalandao.guide.Guide.size());
         helper.succeed();
     }
 

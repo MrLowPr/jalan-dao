@@ -34,6 +34,11 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
+import com.mrlowpr.jalandao.herb.HerbBlock;
+import com.mrlowpr.jalandao.herb.HerbKind;
+
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.function.Supplier;
 
 public final class ModContent {
@@ -53,6 +58,8 @@ public final class ModContent {
     public static final RegistryObject<Block> SPIRIT_GRASS = block("spirit_grass", () -> new SpiritGrassBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().instabreak()
                     .sound(SoundType.GRASS).lightLevel(s -> 6).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY)));
+    public static final Map<HerbKind, RegistryObject<Block>> HERBS = herbs();
+
     public static final RegistryObject<Block> MEDITATION_MAT = block("meditation_mat", () -> new MeditationMatBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.3f).sound(SoundType.WOOL).noOcclusion()));
 
@@ -91,6 +98,16 @@ public final class ModContent {
     }
 
     private ModContent() {}
+
+    private static Map<HerbKind, RegistryObject<Block>> herbs() {
+        Map<HerbKind, RegistryObject<Block>> herbs = new EnumMap<>(HerbKind.class);
+        for (HerbKind kind : HerbKind.values()) {
+            herbs.put(kind, block(kind.id, () -> new HerbBlock(kind, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.PLANT).noCollission().instabreak().sound(SoundType.GRASS)
+                    .lightLevel(s -> kind.points >= 3 ? 7 : 0).pushReaction(PushReaction.DESTROY))));
+        }
+        return herbs;
+    }
 
     static RegistryObject<Block> block(String name, Supplier<Block> supplier) {
         RegistryObject<Block> block = BLOCKS.register(name, supplier);

@@ -40,6 +40,15 @@ Tiap jalan punya lima teknik sendiri (jurus, gerak, seni raga), ditambah jurus e
 Tiap tempat punya perkemahan, peti bekal, harta tersembunyi, anugerah rahasia, serta struktur penting dan kultivator
 acak di sekitarnya.
 
+## Muncul di balai kota
+Di dunia normal, pemain baru muncul (dan respawn) di dalam balai kota ibu kota Yuan. Perkemahan tempat lahir beserta peti hartanya tetap dibuat; koordinatnya muncul di chat.
+
+## Tanaman obat
+Enam tanaman obat bermodel 3D tumbuh di pegunungan (Y 90 ke atas): Lingzhi Merah, Ginseng Seribu Tahun, Anggrek Giok, Rumput Api, Teratai Salju, dan Buah Darah Naga. Bisa dijual ke Tabib atau diracik jadi pil.
+
+## Kompetisi sekte
+Sekte besar menggelarnya secara acak: panen obat, berburu, memancing, atau lomba ringan tubuh. Hadiah juara: Biasa, Bagus, Langka, atau Fantastis. `/kultivasi kompetisi` untuk status; operator: `/kultivasi kompetisi mulai <jenis>` dan `selesai`.
+
 ## Duel arena
 Tantang kultivator lewat dialog. Aturan, hadiah, dan hukuman ditampilkan sebelum kamu menyetujui, lalu kamu dan lawan
 dipindah ke arena dengan wasit dan penonton. `/duel menyerah` untuk mundur, `/duel tonton <nama>` untuk menonton,

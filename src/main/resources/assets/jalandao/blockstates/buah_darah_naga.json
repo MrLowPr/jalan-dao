@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "placed=false": {
+      "model": "jalandao:block/buah_darah_naga"
+    },
+    "placed=true": {
+      "model": "jalandao:block/buah_darah_naga"
+    }
+  }
+}

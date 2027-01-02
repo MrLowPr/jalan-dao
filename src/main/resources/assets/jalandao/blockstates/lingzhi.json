@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "placed=false": {
+      "model": "jalandao:block/lingzhi"
+    },
+    "placed=true": {
+      "model": "jalandao:block/lingzhi"
+    }
+  }
+}

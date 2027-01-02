@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "placed=false": {
+      "model": "jalandao:block/rumput_api"
+    },
+    "placed=true": {
+      "model": "jalandao:block/rumput_api"
+    }
+  }
+}

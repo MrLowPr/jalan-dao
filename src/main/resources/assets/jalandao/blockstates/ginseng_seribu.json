@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "placed=false": {
+      "model": "jalandao:block/ginseng_seribu"
+    },
+    "placed=true": {
+      "model": "jalandao:block/ginseng_seribu"
+    }
+  }
+}

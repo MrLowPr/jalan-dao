@@ -1,5 +1,6 @@
 package com.mrlowpr.jalandao.npc;
 
+import com.mrlowpr.jalandao.herb.HerbKind;
 import com.mrlowpr.jalandao.registry.ModContent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -35,12 +36,18 @@ public final class NpcTrades {
             case PEMETIK_HERBA -> {
                 offers.add(offer(stack(coin, 10), stack(grass, 3), 8));
                 offers.add(offer(stack(grass, 4), stack(coin, 5), 12));
+                offers.add(offer(stack(coin, 12), stack(ModContent.HERBS.get(HerbKind.LINGZHI).get(), 1), 6));
+                offers.add(offer(stack(coin, 15), stack(ModContent.HERBS.get(HerbKind.GINSENG).get(), 1), 4));
             }
             case TABIB -> {
                 // pil dibeli dengan batu spirit
                 offers.add(offer(stack(stone, 6), stack(ModContent.QI_PILL.get(), 2), 8));
                 offers.add(offer(stack(stone, 16), stack(ModContent.FOUNDATION_PILL.get(), 1), 2));
                 offers.add(offer(stack(stone, 32), stack(ModContent.GOLDEN_CORE_PILL.get(), 1), 1));
+                // tabib membeli semua tanaman obat
+                for (HerbKind herb : HerbKind.values()) {
+                    offers.add(offer(stack(ModContent.HERBS.get(herb).get(), 2), stack(coin, herb.coins * 2), 16));
+                }
             }
             case PEDAGANG -> {
                 // penukaran uang

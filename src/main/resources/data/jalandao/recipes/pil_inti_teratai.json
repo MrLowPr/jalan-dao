@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "jalandao:teratai_salju"
+    },
+    {
+      "item": "jalandao:teratai_salju"
+    },
+    {
+      "item": "jalandao:rumput_api"
+    },
+    {
+      "item": "jalandao:rumput_api"
+    },
+    {
+      "item": "jalandao:beast_core"
+    }
+  ],
+  "result": {
+    "item": "jalandao:golden_core_pill",
+    "count": 1
+  }
+}

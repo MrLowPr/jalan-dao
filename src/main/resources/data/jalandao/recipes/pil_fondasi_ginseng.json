@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "jalandao:ginseng_seribu"
+    },
+    {
+      "item": "jalandao:ginseng_seribu"
+    },
+    {
+      "item": "jalandao:ginseng_seribu"
+    },
+    {
+      "item": "jalandao:anggrek_giok"
+    },
+    {
+      "item": "jalandao:spirit_stone"
+    },
+    {
+      "item": "jalandao:spirit_stone"
+    }
+  ],
+  "result": {
+    "item": "jalandao:foundation_pill",
+    "count": 1
+  }
+}

@@ -18,6 +18,10 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
+import com.mrlowpr.jalandao.worldgen.map.MapFeature;
+import com.mrlowpr.jalandao.worldgen.map.MapPlan;
+import net.minecraft.world.level.levelgen.FlatLevelSource;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -116,12 +120,20 @@ public final class CharacterCreation {
                     Component.translatable(origin.key()));
             SpawnSites.Result site = SpawnSites.create(overworld, origin,
                     player.level() == overworld ? player.blockPosition() : overworld.getSharedSpawnPos());
-            BlockPos spawn = site.spawn();
-            data.home = spawn.asLong();
+            BlockPos birth = site.spawn();
+            // "home" tetap tanah kelahiran (anugerah Lembah Bambu); pemain muncul di balai kota
+            data.home = birth.asLong();
             data.save(player);
-            player.teleportTo(overworld, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, 0, 0);
+            boolean flat = overworld.getChunkSource().getGenerator() instanceof FlatLevelSource;
+            BlockPos spawn = flat ? birth : capitalHall(overworld);
+            // di balai, hadap utara ke arah tetua
+            player.teleportTo(overworld, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, flat ? 0 : 180, 0);
             player.fallDistance = 0;
-            player.setRespawnPosition(Level.OVERWORLD, spawn, 0, true, false);
+            player.setRespawnPosition(Level.OVERWORLD, spawn, flat ? 0 : 180, true, false);
+            if (!flat) {
+                Cultivation.say(player, ChatFormatting.AQUA, "message.jalandao.birthplace",
+                        birth.getX(), birth.getY(), birth.getZ());
+            }
             if (!site.foundBiome()) Cultivation.say(player, ChatFormatting.YELLOW, "message.jalandao.no_biome");
         }
 
@@ -139,6 +151,17 @@ public final class CharacterCreation {
             Cultivation.say(player, ChatFormatting.AQUA, "message.jalandao.sect.hall", hall.getX(), hall.getY(), hall.getZ());
         }
         Guide.openFirstTime(player);
+    }
+
+    /** Titik muncul di dalam balai kota ibu kota Kekaisaran Yuan. */
+    public static BlockPos capitalHall(ServerLevel overworld) {
+        MapPlan.Settlement capital = MapPlan.SETTLEMENTS.get(0);
+        int x = capital.x();
+        int z = capital.z() - 15;
+        // chunk harus jadi dulu supaya balainya sudah berdiri saat pemain tiba
+        overworld.getChunk(x >> 4, z >> 4);
+        int base = MapFeature.baseY(overworld, overworld.getChunkSource().getGenerator(), capital);
+        return new BlockPos(x, base + 1, z);
     }
 
     private static void announceName(ServerPlayer player, CultivationData data) {

@@ -1,0 +1,21 @@
+{
+  "urutan": 8,
+  "judul": {
+    "id_id": "Tanaman Obat dan Kompetisi",
+    "en_us": "Herbs and Contests"
+  },
+  "isi": {
+    "id_id": [
+      "Di pegunungan (ketinggian 90 ke atas) tumbuh enam tanaman obat. Makin tinggi gunungnya, makin langka yang bisa ditemukan.",
+      "Jual ke Tabib, atau racik jadi pil di meja kerja bersama batu spirit atau inti binatang.",
+      "Sekte besar menggelar kompetisi secara acak: panen obat, berburu, memancing, atau lomba ringan tubuh. Semua pemain otomatis ikut.",
+      "Juara pertama mendapat hadiah Biasa, Bagus, Langka, atau FANTASTIS. Ketik /kultivasi kompetisi untuk melihat jadwalnya."
+    ],
+    "en_us": [
+      "Six medicinal herbs grow in the mountains (height 90 and above). The higher you climb, the rarer the finds.",
+      "Sell them to a Physician, or craft them into pills with spirit stones or beast cores.",
+      "Great sects hold random contests: herb gathering, beast hunting, fishing or a lightness race. Every player joins automatically.",
+      "First place wins a Common, Fine, Rare or FANTASTIC prize. Type /kultivasi kompetisi to see the schedule."
+    ]
+  }
+}

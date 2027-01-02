@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "placed=false": {
+      "model": "jalandao:block/teratai_salju"
+    },
+    "placed=true": {
+      "model": "jalandao:block/teratai_salju"
+    }
+  }
+}

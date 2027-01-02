@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "jalandao:lingzhi"
+    },
+    {
+      "item": "jalandao:lingzhi"
+    },
+    {
+      "item": "jalandao:spirit_stone"
+    }
+  ],
+  "result": {
+    "item": "jalandao:qi_pill",
+    "count": 3
+  }
+}

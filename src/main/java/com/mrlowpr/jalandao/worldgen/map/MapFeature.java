@@ -18,6 +18,8 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
+import net.minecraft.server.level.ServerLevel;
+
 import java.util.List;
 
 /** Membangun bagian kota dan jalan yang jatuh di chunk yang sedang dibuat. */
@@ -61,11 +63,16 @@ public class MapFeature extends Feature<NoneFeatureConfiguration> {
         return new double[]{Math.hypot(x - s.x1() - t * dx, z - s.z1() - t * dz), t * Math.sqrt(length)};
     }
 
+    /** Tinggi lantai dasar sebuah kota. */
+    public static int baseY(ServerLevel level, ChunkGenerator generator, MapPlan.Settlement town) {
+        return Math.max(level.getSeaLevel(), generator.getBaseHeight(town.x(), town.z(),
+                Heightmap.Types.OCEAN_FLOOR_WG, level, level.getChunkSource().randomState()) - 1);
+    }
+
     private void city(WorldGenLevel level, ChunkGenerator generator, FeaturePlaceContext<?> context,
                       MapPlan.Settlement town, int x, int z) {
         // tinggi dasar sama untuk seluruh kota, dihitung dari pusatnya
-        int base = Math.max(level.getSeaLevel(), generator.getBaseHeight(town.x(), town.z(),
-                Heightmap.Types.OCEAN_FLOOR_WG, level, level.getLevel().getChunkSource().randomState()) - 1);
+        int base = baseY(level.getLevel(), generator, town);
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         // gunung di atas kota dipangkas habis supaya tidak ada sisa yang menggantung
         int top = Math.max(base + CLEAR, level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z));
@@ -121,9 +128,12 @@ public class MapFeature extends Feature<NoneFeatureConfiguration> {
         while (floor > level.getMinBuildHeight() && isGrowth(level.getBlockState(pos.set(x, floor, z)))) floor--;
         boolean bridge = floor < water;
         int deck = bridge ? level.getSeaLevel() : floor;
+        // di pegunungan jalan menyempit jadi setapak supaya lereng tidak tertutup
+        if (!bridge && deck > level.getSeaLevel() + 20 && best > 1.5) return false;
         for (int y = deck + 1; y <= deck + 8; y++) {
             BlockState there = level.getBlockState(pos.set(x, y, z));
-            if (!there.isAir() && there.getFluidState().isEmpty()) level.setBlock(pos, Blocks.AIR.defaultBlockState(), PIECE);
+            // hanya tumbuhan yang dibersihkan; batu dan tanah gunung tidak pernah dipotong
+            if (!there.isAir() && there.getFluidState().isEmpty() && isGrowth(there)) level.setBlock(pos, Blocks.AIR.defaultBlockState(), PIECE);
         }
         level.setBlock(pos.set(x, deck, z), state(best > 2.5 ? "jalandao:dao_bricks" : "jalandao:courtyard_stone"), PIECE);
         if (bridge && ((int) along) % 8 == 0 && best > 2.5) {

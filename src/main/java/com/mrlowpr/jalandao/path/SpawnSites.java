@@ -53,9 +53,10 @@ public final class SpawnSites {
             if (!flat) {
                 BlockPos sea = new BlockPos(from.getX(), level.getSeaLevel(), from.getZ());
                 // utamakan bioma khasnya (sakura, hutan bambu, dst.), baru penggantinya
-                var found = level.findClosestBiome3d(biome -> biome.is(origin.biomes.get(0)), sea, 9600, 64, 64);
+                // radius kecil dan satu lapisan tinggi: pencarian ini menahan server, jadi harus cepat
+                var found = level.findClosestBiome3d(biome -> biome.is(origin.biomes.get(0)), sea, 3200, 96, 384);
                 if (found == null) {
-                    found = level.findClosestBiome3d(biome -> origin.biomes.stream().anyMatch(biome::is), sea, 12800, 64, 64);
+                    found = level.findClosestBiome3d(biome -> origin.biomes.stream().anyMatch(biome::is), sea, 4800, 127, 384);
                 }
                 if (found != null) {
                     center = found.getFirst();

@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "jalandao:buah_darah_naga"
+    },
+    {
+      "item": "jalandao:buah_darah_naga"
+    },
+    {
+      "item": "jalandao:teratai_salju"
+    },
+    {
+      "item": "jalandao:teratai_salju"
+    },
+    {
+      "item": "jalandao:beast_core"
+    },
+    {
+      "item": "jalandao:beast_core"
+    }
+  ],
+  "result": {
+    "item": "jalandao:marrow_pill",
+    "count": 1
+  }
+}
