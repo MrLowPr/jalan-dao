@@ -39,7 +39,7 @@ public enum NpcKind {
 
     LELUHUR("leluhur", Realm.EMPEROR, 2, 1, () -> Items.END_ROD, "crown,long_hair,sword", Cap.TEACH, Cap.DUEL),
     ORAKEL("orakel", Realm.RADIANT, 1, 1, () -> Items.AMETHYST_SHARD, "crown,bun,long_hair", Cap.TEACH, Cap.DUEL),
-    GEROBAK("pedagang_gerobak", Realm.MORTAL, 1, 0, () -> Items.AIR, "hat,backpack");
+    GEROBAK("pedagang_gerobak", Realm.MORTAL, 1, 0, () -> Items.AIR, "hat,backpack", Cap.TRADE);
 
     public enum Cap { TRADE, QUEST, DUEL, TEACH, HEAL, HOSTILE }
 
