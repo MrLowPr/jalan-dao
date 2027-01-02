@@ -44,7 +44,7 @@ public class GroundedStructure extends Structure {
             Heightmap.Types.CODEC.optionalFieldOf("project_start_to_heightmap").forGetter(s -> s.projection),
             Codec.floatRange(0f, 1f).fieldOf("max_water").forGetter(s -> s.maxWater),
             Codec.BOOL.fieldOf("foundation").forGetter(s -> s.foundation),
-            EntranceMode.CODEC.optionalFieldOf("entrance_mode").forGetter(s -> s.entranceMode)
+            Codec.optionalFieldOf("entrance_mode", EntranceMode.CODEC).forGetter(s -> s.entranceMode)
     ).apply(instance, GroundedStructure::new));
 
     private final Holder<StructureTemplatePool> pool;
